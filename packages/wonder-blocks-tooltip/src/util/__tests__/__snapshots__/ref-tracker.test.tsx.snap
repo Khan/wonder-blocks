@@ -1,3 +1,0 @@
-// Rstest Snapshot v1
-
-exports[`RefTracker > #setCallback > called with non-function, throws 1`] = `[Error: targetFn must be a function]`;

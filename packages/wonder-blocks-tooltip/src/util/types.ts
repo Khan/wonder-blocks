@@ -1,50 +1,6 @@
-import * as React from "react";
-
-import type {
-    FloatingReferenceProps,
-    StyleType,
-} from "@khanacademy/wonder-blocks-core";
-import type {State as PopperState} from "@popperjs/core";
-
-export type getRefFn = (
-    arg1?: React.Component<any> | Element | null | undefined,
-) => void;
-
-export type Offset = {
-    bottom: React.CSSProperties["bottom"];
-    top: React.CSSProperties["top"];
-    left: React.CSSProperties["left"];
-    right: React.CSSProperties["right"];
-    transform: React.CSSProperties["transform"];
-};
+import type {CSSProperties} from "aphrodite";
 
 export type Placement = "top" | "bottom" | "right" | "left";
-
-/**
- * The props that `Tooltip` injects into its anchored content (`children`).
- *
- * A custom component used as a tooltip anchor should include these in its
- * props and pass them along to its root element (unless it attaches the ref it
- * is given to that element instead), e.g.:
- *
- * ```tsx
- * type Props = TooltipAnchorProps & {label: string};
- *
- * function Badge({label, ...anchorProps}: Props) {
- *     return <View {...anchorProps}>{label}</View>;
- * }
- * ```
- *
- * Declaring them (rather than spreading untyped props) documents that the
- * component can be used as an anchor, and lets TypeScript check that only
- * these props are passed along.
- */
-export type TooltipAnchorProps = FloatingReferenceProps & {
-    /**
-     * Links the anchored element to the tooltip bubble for screen readers.
-     */
-    "aria-describedby"?: string;
-};
 
 /**
  * The visual style of the tooltip.
@@ -60,25 +16,6 @@ export type TooltipVariant = "subtle" | "strong";
  * Subset of CSS properties to allow overriding some of the default styles
  */
 export type ContentStyle = {
-    color?: React.CSSProperties["color"];
-    padding?: React.CSSProperties["padding"];
-};
-
-export type PopperUpdateFn = () => Promise<null | Partial<PopperState>>;
-
-export type PopperElementProps = {
-    /** The placement of the bubble with respect to the anchor. */
-    placement: Placement;
-    /** Whether the bubble is out of bounds or not. */
-    isReferenceHidden?: boolean | null | undefined;
-    /** A callback for updating the ref of the bubble itself. */
-    updateBubbleRef?: getRefFn;
-    /** A callback for updating the ref of the bubble's tail. */
-    updateTailRef?: getRefFn;
-    /** Where the tail is to be rendered. */
-    tailOffset?: Offset;
-    /** Additional styles to be applied by the bubble. */
-    style?: StyleType;
-    /** A callback to update the popper. */
-    update?: PopperUpdateFn;
+    color?: CSSProperties["color"];
+    padding?: CSSProperties["padding"];
 };

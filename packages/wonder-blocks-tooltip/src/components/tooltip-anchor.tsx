@@ -4,12 +4,10 @@
  */
 import * as React from "react";
 
-import {
-    FloatingReferenceAttributeName,
-    Text as WBText,
-} from "@khanacademy/wonder-blocks-core";
+import {Text as WBText} from "@khanacademy/wonder-blocks-core";
 import {
     canAcceptRef,
+    FloatingReferenceAttributeName,
     getElementRef,
     useMergeRefs,
 } from "@khanacademy/wonder-blocks-floating";
@@ -21,7 +19,6 @@ import {
 } from "../util/constants";
 
 import type {IActiveTrackerSubscriber} from "../util/active-tracker";
-import type {TooltipAnchorProps} from "../util/types";
 
 type Props = {
     /**
@@ -31,7 +28,7 @@ type Props = {
      * We allow children to be a string so that we can add tooltips to
      * words within a large block of text easily.
      */
-    children: React.ReactElement<TooltipAnchorProps> | string;
+    children: React.ReactElement<any> | string;
     /**
      * When true, if a tabindex attribute is not already present on the element
      * wrapped by the anchor, the element will be given tabindex=0 to make it
@@ -59,28 +56,17 @@ type Props = {
      * This ID will reference the text in the tooltip bubble.
      * It should only be set to `undefined` when the tooltip bubble
      * is not visible.
-     *
-     * It is added to the anchored content's own `aria-describedby` (if any),
-     * rather than replacing it.
      */
     "aria-describedby": string | undefined;
+    /**
+     * Injected by `Floating` to identify the anchor's element in the DOM. It is
+     * passed along to the anchored content so that `Floating` (and this
+     * component) can find that element when the content can't receive a ref.
+     */
+    [FloatingReferenceAttributeName]?: string;
 };
 
 const TRACKER = new ActiveTracker();
-
-/**
- * Combines space-separated lists of ids (e.g. `aria-describedby` values),
- * skipping empty values and duplicates. Returns `undefined` when there are no
- * ids, so that no empty attribute is rendered.
- */
-function mergeIds(
-    ...idLists: ReadonlyArray<string | undefined>
-): string | undefined {
-    const ids = idLists
-        .flatMap((idList) => idList?.split(/\s+/) ?? [])
-        .filter(Boolean);
-    return ids.length > 0 ? [...new Set(ids)].join(" ") : undefined;
-}
 
 type ActiveStateManager = {
     /**
@@ -315,23 +301,11 @@ function useAnchorFocusivity(
  * The anchored content of a tooltip. It shows the tooltip when the content is
  * hovered or focused.
  *
- * The ref it receives is set to the anchored content's DOM element, which is
- * the element the tooltip is positioned against. No wrapper element is
- * rendered around the content, so the DOM hierarchy stays as the consumer
- * wrote it.
- *
- * The anchored content has to do one of two things for the tooltip to find
- * that element (the same contract as `Floating`'s trigger):
- *
- * - Pass the props it is given (`TooltipAnchorProps`, which it needs to do
- *   anyway for `aria-describedby`) along to its element. The element that receives the
- *   injected `FloatingReferenceAttributeName` attribute is preferred, so a
- *   component can point the tooltip at its root element even when its ref
- *   points at an inner element (e.g. `Switch`).
- * - Attach the ref it is given (host elements and `React.forwardRef`
- *   components). Its own ref is kept.
- *
- * In development, a warning is logged when neither resolves an element.
+ * The ref it receives comes from `Floating` and resolves the element the
+ * tooltip is anchored to. It is passed along to the anchored content, alongside
+ * the attribute that lets `Floating` resolve that element from the DOM instead,
+ * so that the content only has to do one of the two (see `Floating`'s
+ * `children` prop).
  */
 const TooltipAnchor = React.forwardRef(function TooltipAnchor(
     props: Props,
@@ -342,79 +316,54 @@ const TooltipAnchor = React.forwardRef(function TooltipAnchor(
         forceAnchorFocusivity = true,
         onActiveChanged,
         "aria-describedby": ariaDescribedBy,
+        [FloatingReferenceAttributeName]: floatingReferenceId,
     } = props;
 
     const anchorableChildren =
         typeof children === "string" ? <WBText>{children}</WBText> : children;
 
-    // Identifies the anchored element in the DOM. `React.useId` values are
-    // unique for every component instance, so anchors (including nested ones)
-    // never resolve each other's element.
-    const referenceId = React.useId();
-
     // The DOM element of the anchored content. The hover and focus listeners
     // are attached to it.
     const [anchorNode, setAnchorNode] = React.useState<Element | null>(null);
 
-    // Reports the anchored element to the ref this component was given. Only
-    // DOM elements (or `null`) are reported.
-    const reportAnchor = useMergeRefs<Element>([ref, setAnchorNode]);
-
     // The element the anchored content attached the ref to, if any.
     const anchorFromRef = React.useRef<Element | null>(null);
 
-    const setAnchorFromRef = React.useCallback((node: unknown) => {
-        anchorFromRef.current = node instanceof Element ? node : null;
+    const setAnchorNodeFromRef = React.useCallback((node: unknown) => {
+        const element = node instanceof Element ? node : null;
+
+        anchorFromRef.current = element;
+        setAnchorNode(element);
     }, []);
 
     // Give the anchored content's own ref (if it has one) back to its owner,
-    // so that injecting ours doesn't take it away. It always gets the raw
-    // value (e.g. an imperative handle).
-    const contentRef = useMergeRefs([
-        getElementRef(anchorableChildren),
-        setAnchorFromRef,
+    // and the ref from `Floating` back to it, so that injecting ours doesn't
+    // take them away.
+    const anchorRef = useMergeRefs<Element>([
+        ref,
+        getElementRef<Element>(anchorableChildren),
+        setAnchorNodeFromRef,
     ]);
 
-    // The element that was last reported, and whether we already warned about
-    // not finding one.
-    const reportedNodeRef = React.useRef<Element | null>(null);
-    const warnedRef = React.useRef(false);
-
-    // Resolve the anchored element: the element that received the attribute
-    // (preferred), or the element the ref resolved.
+    // Resolve the element from the DOM when the anchored content can't receive
+    // a ref (or doesn't attach the one it is given), using the attribute that
+    // `Floating` injected.
     //
     // NOTE: This runs after every render (no dependency array) so that the
     // element stays in sync if the anchored content renders a different DOM
-    // element. Refs are attached before this effect runs, and the element is
-    // only reported when it changes, so this can't loop.
+    // element. Setting the same element again is a no-op (React bails out of
+    // state updates with the same value), so this can't loop.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     React.useLayoutEffect(() => {
-        const node =
+        if (anchorFromRef.current || !floatingReferenceId) {
+            return;
+        }
+
+        setAnchorNode(
             document.querySelector(
-                `[${FloatingReferenceAttributeName}="${referenceId}"]`,
-            ) ?? anchorFromRef.current;
-
-        if (node !== reportedNodeRef.current) {
-            reportedNodeRef.current = node;
-            reportAnchor?.(node);
-        }
-
-        if (process.env.NODE_ENV !== "production" && !node) {
-            if (!warnedRef.current) {
-                warnedRef.current = true;
-                // eslint-disable-next-line no-console
-                console.warn(
-                    "Tooltip: could not find the anchored element in the DOM, " +
-                        "so the tooltip can't be shown. Make sure the " +
-                        "anchored content either passes the props it is " +
-                        "given (`TooltipAnchorProps`) along to its root " +
-                        "element, or attaches the ref it is given to it " +
-                        "(e.g. with `React.forwardRef`). " +
-                        "Alternatively, wrap it in a `View`.",
-                );
-            }
-        } else {
-            warnedRef.current = false;
-        }
+                `[${FloatingReferenceAttributeName}="${floatingReferenceId}"]`,
+            ),
+        );
     });
 
     const {handleFocusIn, handleFocusOut, handleMouseEnter, handleMouseLeave} =
@@ -455,19 +404,16 @@ const TooltipAnchor = React.forwardRef(function TooltipAnchor(
     ]);
 
     return React.cloneElement(anchorableChildren, {
-        // Keep the anchored content's own description (e.g. a hint) and add
-        // the tooltip's to it, so that screen readers announce both.
-        "aria-describedby": mergeIds(
-            anchorableChildren.props["aria-describedby"],
-            ariaDescribedBy,
-        ),
-        // Passed along so that the anchored element can be found in the DOM.
-        // This is why anchored content that doesn't attach the ref below has
-        // to spread the props it is given.
-        [FloatingReferenceAttributeName]: referenceId,
+        "aria-describedby": ariaDescribedBy,
+        // Passed along so that the `Floating` component this anchor is rendered
+        // in can find the anchored element in the DOM and position the tooltip
+        // against it. This is why anchored content that doesn't attach the ref
+        // below has to spread the props it is given.
+        [FloatingReferenceAttributeName]: floatingReferenceId,
         // Only injected when the anchored content can receive a ref: giving
-        // one to a plain function component would log a React error.
-        ...(canAcceptRef(anchorableChildren) ? {ref: contentRef} : undefined),
+        // one to a plain function component would log a React error, and such
+        // content is resolved from the DOM instead.
+        ...(canAcceptRef(anchorableChildren) ? {ref: anchorRef} : undefined),
     });
 });
 
