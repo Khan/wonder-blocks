@@ -635,9 +635,11 @@ export default function Floating({
                                 constrainSize && styles.constrained,
                                 floatingStyles,
                                 stylesProp?.root,
-                                {
-                                    visibility: isHidden ? "hidden" : "visible",
-                                },
+                                // A class, not an inline style, so consumer
+                                // tests (which mock CSS) aren't affected by
+                                // jsdom always reporting the reference as
+                                // hidden. See `.hidden` in floating.module.css.
+                                isHidden && styles.hidden,
                             ]}
                             {...getFloatingProps({
                                 onFocus: handleFocus,

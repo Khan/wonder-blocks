@@ -22,3 +22,13 @@
     display: flex;
     flex-direction: column;
 }
+
+/* Applied while the reference element is out of view (see `isHidden` in
+ * `floating.tsx`). This is a class rather than an inline style on purpose:
+ * jsdom has no layout, so floating-ui always reports the reference as hidden
+ * in tests. Consumer test setups mock CSS, so a class keeps the content
+ * visible there, while an inline `visibility: hidden` would hide it from
+ * Testing Library queries. */
+.hidden {
+    visibility: hidden;
+}
