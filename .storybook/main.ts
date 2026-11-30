@@ -48,6 +48,13 @@ const config: StorybookConfig = {
             // Prevent Vite from inlining phosphor-icons
             build: {
                 assetsInlineLimit: 0,
+                // Vite 8 minifies CSS with Lightning CSS by default, which
+                // rewrites values (e.g. `#FFFFFF` -> `#fff`,
+                // `rgba(33,36,44,.16)` -> `#21242c29`). The token docs
+                // display the CSS variable values as authored, and the
+                // rounded alpha values cause visual diffs, so keep using
+                // esbuild for CSS minification.
+                cssMinify: "esbuild",
             },
         });
     },

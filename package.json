@@ -122,6 +122,7 @@
     "ancesdir": "^6.0.0",
     "chalk": "^4.1.2",
     "chromatic": "^18.15.5",
+    "esbuild": "^0.28.2",
     "eslint": "8.57.1",
     "eslint-config-prettier": "^10.0.1",
     "eslint-import-resolver-typescript": "^3.5.5",
