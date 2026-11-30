@@ -222,6 +222,89 @@ describe("processStyleList", () => {
         });
     });
 
+    describe("shorthand and longhand properties", () => {
+        // React updates `style` properties one at a time, so a shorthand and
+        // one of its longhands can't share the `style` attribute safely. Those
+        // objects go into a generated class instead.
+        it("emits no inline style when a shorthand and its longhand are set", () => {
+            // Arrange
+            const input = {padding: 8, paddingTop: 0};
+
+            // Act
+            const result = processStyleList(input);
+
+            // Assert
+            expect(result.style).toEqual({});
+        });
+
+        it("generates a class when a shorthand and its longhand are set", () => {
+            // Arrange
+            const input = {padding: 8, paddingTop: 0};
+
+            // Act
+            const result = processStyleList(input);
+
+            // Assert
+            expect(result.className).not.toEqual("");
+        });
+
+        it("emits no inline style when the shorthand and longhand come from different objects", () => {
+            // Arrange
+            const input = [{padding: 8}, {paddingTop: 0}];
+
+            // Act
+            const result = processStyleList(input);
+
+            // Assert
+            expect(result.style).toEqual({});
+        });
+
+        it("emits no inline style when two shorthands share a longhand", () => {
+            // Arrange
+            const input = {border: "1px solid", borderColor: "red"};
+
+            // Act
+            const result = processStyleList(input);
+
+            // Assert
+            expect(result.style).toEqual({});
+        });
+
+        it("returns longhands without their shorthand as `style`", () => {
+            // Arrange
+            const input = {paddingTop: 0, paddingBottom: 0};
+
+            // Act
+            const result = processStyleList(input);
+
+            // Assert
+            expect(result.style).toEqual({paddingTop: 0, paddingBottom: 0});
+        });
+
+        it("returns a shorthand next to a longhand of a different shorthand as `style`", () => {
+            // Arrange
+            // `flexDirection` is a longhand of `flexFlow`, not of `flex`.
+            const input = {flex: 1, flexDirection: "row"} as const;
+
+            // Act
+            const result = processStyleList(input);
+
+            // Assert
+            expect(result.style).toEqual({flex: 1, flexDirection: "row"});
+        });
+
+        it("ignores longhands with null or undefined values", () => {
+            // Arrange
+            const input = {padding: 8, paddingTop: undefined} as any;
+
+            // Act
+            const result = processStyleList(input);
+
+            // Assert
+            expect(result.style).toEqual({padding: 8, paddingTop: undefined});
+        });
+    });
+
     describe("mixed inputs", () => {
         // Aphrodite class first, then string class. Inline styles are wrapped
         // into the (single) aphrodite class, so the className contains the

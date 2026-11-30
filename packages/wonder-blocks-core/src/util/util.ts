@@ -117,7 +117,13 @@ export function processStyleList(style?: StyleType): StyledExport {
     const useStyleAttribute =
         !shouldInlineStyles &&
         aphroditeStyles.length === 0 &&
-        inlineStylesList.every(canUseStyleAttribute);
+        inlineStylesList.every(canUseStyleAttribute) &&
+        // React sets `style` properties one at a time and, on rerender,
+        // updates only the ones that changed. When a shorthand and one of its
+        // longhands are both set (e.g. `padding` and `paddingTop`), that can
+        // leave the wrong value applied, and React warns about it. The
+        // generated class keeps the declarations in order, so use it instead.
+        !mixesShorthandAndLonghand(inlineStylesObject);
 
     // TODO(somewhatabstract): When aphrodite no longer puts "!important" on
     // all the styles, remove this <ADD JIRA ISSUE HERE IF THIS PASSES REVIEW>
@@ -174,4 +180,115 @@ function canUseStyleAttribute(styleObject: Record<any, any>): boolean {
             typeof value === "string" ||
             typeof value === "number",
     );
+}
+
+const SIDES = ["Top", "Right", "Bottom", "Left"] as const;
+const borderSide = (side: string) =>
+    ["Color", "Style", "Width"].map((prop) => `border${side}${prop}`);
+
+/**
+ * The longhands that each common CSS shorthand sets.
+ *
+ * A subset of React DOM's `shorthandToLonghand` map, with the same longhands,
+ * covering the shorthands that consumers most often mix with their
+ * longhands.
+ */
+const SHORTHAND_LONGHANDS: Record<string, ReadonlyArray<string>> = {
+    margin: SIDES.map((side) => `margin${side}`),
+    padding: SIDES.map((side) => `padding${side}`),
+    border: [
+        ...SIDES.flatMap(borderSide),
+        "borderImageOutset",
+        "borderImageRepeat",
+        "borderImageSlice",
+        "borderImageSource",
+        "borderImageWidth",
+    ],
+    borderTop: borderSide("Top"),
+    borderRight: borderSide("Right"),
+    borderBottom: borderSide("Bottom"),
+    borderLeft: borderSide("Left"),
+    borderColor: SIDES.map((side) => `border${side}Color`),
+    borderStyle: SIDES.map((side) => `border${side}Style`),
+    borderWidth: SIDES.map((side) => `border${side}Width`),
+    borderRadius: [
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius",
+    ],
+    outline: ["outlineColor", "outlineStyle", "outlineWidth"],
+    gap: ["columnGap", "rowGap"],
+    flex: ["flexBasis", "flexGrow", "flexShrink"],
+    flexFlow: ["flexDirection", "flexWrap"],
+    background: [
+        "backgroundAttachment",
+        "backgroundClip",
+        "backgroundColor",
+        "backgroundImage",
+        "backgroundOrigin",
+        "backgroundPositionX",
+        "backgroundPositionY",
+        "backgroundRepeat",
+        "backgroundSize",
+    ],
+    font: [
+        "fontFamily",
+        "fontFeatureSettings",
+        "fontKerning",
+        "fontLanguageOverride",
+        "fontSize",
+        "fontSizeAdjust",
+        "fontStretch",
+        "fontStyle",
+        "fontVariant",
+        "fontVariantAlternates",
+        "fontVariantCaps",
+        "fontVariantEastAsian",
+        "fontVariantLigatures",
+        "fontVariantNumeric",
+        "fontVariantPosition",
+        "fontWeight",
+        "lineHeight",
+    ],
+    overflow: ["overflowX", "overflowY"],
+    textDecoration: [
+        "textDecorationColor",
+        "textDecorationLine",
+        "textDecorationStyle",
+    ],
+    transition: [
+        "transitionDelay",
+        "transitionDuration",
+        "transitionProperty",
+        "transitionTimingFunction",
+    ],
+};
+
+/**
+ * Whether a style object sets the same property through two different keys.
+ *
+ * That happens when it sets a shorthand and one of its longhands (`padding`
+ * and `paddingTop`), or two shorthands that share a longhand (`border` and
+ * `borderColor`). This mirrors the check behind React DOM's "Updating a style
+ * property during rerender" warning, for the shorthands in
+ * `SHORTHAND_LONGHANDS`.
+ */
+function mixesShorthandAndLonghand(styleObject: Record<any, any>): boolean {
+    // Maps each property to the key in `styleObject` that sets it.
+    const setBy: Record<string, string> = {};
+
+    for (const [key, value] of Object.entries(styleObject)) {
+        if (value == null) {
+            continue;
+        }
+        for (const property of [key, ...(SHORTHAND_LONGHANDS[key] ?? [])]) {
+            if (setBy[property] != null && setBy[property] !== key) {
+                return true;
+            }
+            setBy[property] = key;
+        }
+    }
+
+    return false;
 }
