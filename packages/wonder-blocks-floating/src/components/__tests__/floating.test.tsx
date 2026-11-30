@@ -383,6 +383,10 @@ describe("Floating", () => {
             );
 
             // Assert
+            // The root gets the attribute and the inner input gets the ref, so
+            // checking for the attribute wouldn't tell which one Floating
+            // anchors to. Its position does: it's placed below the root
+            // (rootTop), not below the inner input (innerInputTop).
             await waitFor(() => {
                 expect(screen.getByTestId("floating").style.transform).toBe(
                     `translate(50px, ${rootTop + height}px)`,
