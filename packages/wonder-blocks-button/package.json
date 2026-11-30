@@ -50,7 +50,6 @@
     "@khanacademy/wonder-blocks-typography": "workspace:*"
   },
   "peerDependencies": {
-    "aphrodite": "catalog:",
     "react": "catalog:",
     "react-router": "catalog:",
     "react-router-dom": "catalog:",

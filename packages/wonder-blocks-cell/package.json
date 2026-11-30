@@ -48,7 +48,6 @@
     "@khanacademy/wonder-blocks-typography": "workspace:*"
   },
   "peerDependencies": {
-    "aphrodite": "catalog:",
     "react": "catalog:"
   },
   "devDependencies": {

@@ -19,5 +19,5 @@ props, DOM structure and `style` override.
   also applies while the view has keyboard focus, replacing the focus ring.
   Before, the focus ring won while focused.
 - The package now ships `dist/index.css` (auto side-effect import) and marks
-  `**/*.css` as `sideEffects`. The package no longer imports
-  `aphrodite`, but it stays in `peerDependencies` until Phase 6 (WB-2336).
+  `**/*.css` as `sideEffects`. `aphrodite` is dropped from
+  `peerDependencies` (the package no longer imports it).
