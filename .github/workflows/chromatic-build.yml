@@ -43,7 +43,7 @@ on:
 
 jobs:
     chromatic:
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        runs-on: ubuntu-latest
         env:
             CI: true
             LANG: "en-US"
