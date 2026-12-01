@@ -13,7 +13,7 @@ import Floating from "../floating";
 // reference element as hidden. The floating content must still be visible to
 // Testing Library queries in that environment.
 describe("Floating (consumer test environment)", () => {
-    let SNAPSHOT_INLINE_APHRODITE: any;
+    let SNAPSHOT_INLINE_APHRODITE: unknown;
 
     beforeAll(() => {
         // @ts-expect-error: globalThis index signature

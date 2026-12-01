@@ -9,7 +9,7 @@ import TooltipPopper from "../tooltip-popper";
 // WB's own jest config sets it, which inlines every style either way, so this
 // test turns it off to check what consumers see.
 describe("TooltipPopper (consumer test environment)", () => {
-    let SNAPSHOT_INLINE_APHRODITE: any;
+    let SNAPSHOT_INLINE_APHRODITE: unknown;
 
     beforeAll(() => {
         // @ts-expect-error: globalThis index signature
