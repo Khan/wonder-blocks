@@ -6,10 +6,24 @@ Warn about hardcoded color values in various formats to support theming and dark
 
 This rule flags hardcoded color values in:
 
-- Aphrodite `StyleSheet.create()` calls
-- Inline JSX `style` and `styles` props
+- Object literals, including Aphrodite `StyleSheet.create()` calls, inline
+  JSX `style` and `styles` props, and config objects passed to other
+  libraries (e.g. chart options)
+- Array literals
 - SVG presentation attributes used as JSX props (`fill`, `stroke`, `stopColor`, `floodColor`, `lightingColor`)
 - The `color` prop on WB components such as `PhosphorIcon`
+
+How a value in an object or array is checked depends on its key:
+
+- **Color-like keys** (CSS color properties such as `backgroundColor`, plus
+  any key ending in `color`, `colour` or `colors`, such as `chartColor`):
+  every color format below is flagged, including named colors and colors
+  inside shorthands like `"1px solid #fff"`. This also applies to the
+  elements of an array under one of these keys.
+- **Any other key, and array elements**: only values that are entirely a hex
+  or functional color (e.g. `"#FEBFB1"`, `"rgba(0, 0, 0, 0.5)"`) are flagged.
+  Named colors are not, since words like `"green"` or `"tan"` are common
+  non-color values.
 
 Hardcoded colors prevent the UI from adapting to themes (including dark mode) and bypass the Wonder Blocks design system's semantic color layer.
 
@@ -57,6 +71,24 @@ const styles = StyleSheet.create({
 ```
 
 ```tsx
+// Style objects defined outside of StyleSheet.create
+const styleObject = {
+    backgroundColor: "white",
+};
+<div style={styleObject} />;
+```
+
+```tsx
+// Config objects and arrays, including non-standard color keys
+const chartOptions = {
+    chartColor: "#5753FA",
+    tooltip: {backgroundColor: "white"},
+};
+const pattern = {primary: "#FEBFB1", secondary: "#F8551A"};
+const palette = ["#fff", "rgb(0, 0, 0)"];
+```
+
+```tsx
 // SVG presentation attributes
 <path fill="#ff0000" />
 <circle stroke="blue" />
@@ -83,6 +115,11 @@ const styles = StyleSheet.create({
         outlineColor: semanticColor.core.transparent,
     },
 });
+```
+
+```tsx
+// Named colors are only flagged for color-like keys
+const config = {status: "green"};
 ```
 
 ```tsx

@@ -396,6 +396,7 @@ export const WithStyle: StoryComponentType = {
             <View style={[styles.centered, styles.row]}>
                 <Tooltip
                     contentStyle={{
+                        // eslint-disable-next-line @khanacademy/wonder-blocks/no-hardcoded-color
                         color: "white", // This is a hardcoded color since this example shows a background using a primitive color.
                         padding: sizing.size_320,
                     }}

@@ -269,6 +269,24 @@ function containsHardcodedColor(value: string): boolean {
     return COLOR_VALUE_PATTERNS.some((re) => re.test(stripped));
 }
 
+// A string that is entirely a hex or functional color (e.g. "#fff",
+// "rgba(0, 0, 0, 0.5)"). Named colors are excluded because words like "red"
+// or "tan" are common non-color values outside of color-like keys.
+const STANDALONE_COLOR_RE =
+    /^\s*(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgba?|hsla?|hwb|(?:ok)?(?:lab|lch)|color)\s*\(.*\))\s*$/i;
+
+// Non-standard keys that hold colors, e.g. `chartColor`, `textColour` or
+// `colors`.
+const COLOR_KEY_RE = /colou?rs?$/i;
+
+function isStandaloneColorValue(value: string): boolean {
+    return STANDALONE_COLOR_RE.test(value);
+}
+
+function isColorKey(keyName: string): boolean {
+    return COLOR_PROPERTIES.has(keyName) || COLOR_KEY_RE.test(keyName);
+}
+
 function getStringValue(node: TSESTree.Node | null | undefined): string | null {
     if (!node) {
         return null;
@@ -314,72 +332,40 @@ export default createRule<Options, MessageIds>({
         type: "suggestion",
     },
     create(context) {
-        function checkProperties(
-            properties: Array<TSESTree.ObjectLiteralElement>,
-        ) {
-            for (const property of properties) {
-                if (property.type !== "Property") {
-                    continue;
-                }
-                if (property.method) {
-                    continue;
-                }
-
-                const keyName = getKeyName(property);
-
-                if (keyName && COLOR_PROPERTIES.has(keyName)) {
-                    const strVal = getStringValue(property.value);
-                    if (strVal !== null && containsHardcodedColor(strVal)) {
-                        context.report({
-                            node: property.value,
-                            messageId: "noHardcodedColor",
-                            data: {value: strVal},
-                        });
-                    }
-                }
-
-                // Recurse into nested objects (e.g. pseudo-selector keys like
-                // ":hover" or media query keys).
-                if (property.value.type === "ObjectExpression") {
-                    checkProperties(property.value.properties);
-                }
-            }
+        function report(node: TSESTree.Node, value: string) {
+            context.report({
+                node,
+                messageId: "noHardcodedColor",
+                data: {value},
+            });
         }
 
-        function handleStyleExpression(expr: TSESTree.Expression) {
-            if (expr.type === "ObjectExpression") {
-                checkProperties(expr.properties);
+        /**
+         * Check a string value found in an object or array literal.
+         *
+         * @param node The node holding the value.
+         * @param colorContext Whether the value belongs to a color-like key,
+         * in which case every color format (including named colors and colors
+         * embedded in shorthands) is flagged. Otherwise, only values that are
+         * entirely a hex or functional color are flagged.
+         */
+        function checkLiteral(
+            node: TSESTree.Node | null,
+            colorContext: boolean,
+        ) {
+            const strVal = getStringValue(node);
+            if (strVal === null || !node) {
                 return;
             }
-            if (expr.type === "ArrayExpression") {
-                for (const el of expr.elements) {
-                    if (!el) {
-                        continue;
-                    }
-                    if (el.type === "ObjectExpression") {
-                        checkProperties(el.properties);
-                    } else if (el.type === "ConditionalExpression") {
-                        if (el.consequent.type === "ObjectExpression") {
-                            checkProperties(el.consequent.properties);
-                        }
-                        if (el.alternate.type === "ObjectExpression") {
-                            checkProperties(el.alternate.properties);
-                        }
-                    } else if (
-                        el.type === "LogicalExpression" &&
-                        el.operator === "&&"
-                    ) {
-                        if (el.right.type === "ObjectExpression") {
-                            checkProperties(el.right.properties);
-                        }
-                    }
-                }
+            const isColor = colorContext
+                ? containsHardcodedColor(strVal)
+                : isStandaloneColorValue(strVal);
+            if (isColor) {
+                report(node, strVal);
             }
         }
 
         return {
-            // Inline style prop: style={{color: "#fff"}}
-            // Multi-part styles prop: styles={{root: {color: "#fff"}, tab: {...}}}
             // SVG/WB color attrs: fill="#fff", color="#3C6D4A"
             JSXAttribute(node) {
                 if (node.name.type !== "JSXIdentifier") {
@@ -437,77 +423,35 @@ export default createRule<Options, MessageIds>({
                         strVal = getStringValue(propValue.expression);
                     }
                     if (strVal !== null && containsHardcodedColor(strVal)) {
-                        context.report({
-                            node: propValue,
-                            messageId: "noHardcodedColor",
-                            data: {value: strVal},
-                        });
-                    }
-                    return;
-                }
-
-                if (propValue.type !== "JSXExpressionContainer") {
-                    return;
-                }
-                if (propValue.expression.type === "JSXEmptyExpression") {
-                    return;
-                }
-
-                if (propName === "style") {
-                    handleStyleExpression(propValue.expression);
-                } else if (propName === "styles") {
-                    // The `styles` prop used by WB components maps part names
-                    // to style objects: styles={{ root: {...}, tab: {...} }}
-                    const expr = propValue.expression;
-                    if (expr.type === "ObjectExpression") {
-                        for (const property of expr.properties) {
-                            if (property.type === "Property") {
-                                handleStyleExpression(
-                                    property.value as TSESTree.Expression,
-                                );
-                            }
-                        }
+                        report(propValue, strVal);
                     }
                 }
             },
-            // Aphrodite StyleSheet.create({...})
-            CallExpression(node) {
-                if (
-                    node.callee.type === "MemberExpression" &&
-                    node.callee.object.type === "Identifier" &&
-                    node.callee.object.name === "StyleSheet" &&
-                    node.callee.property.type === "Identifier" &&
-                    node.callee.property.name === "create"
-                ) {
-                    const stylesObject = node.arguments[0];
-                    if (stylesObject?.type === "ObjectExpression") {
-                        for (const styleProperty of stylesObject.properties) {
-                            if (
-                                styleProperty.type === "Property" &&
-                                styleProperty.value.type === "ObjectExpression"
-                            ) {
-                                checkProperties(styleProperty.value.properties);
-                            }
-                        }
-                    }
-                }
-            },
-            // Object property named "styles" with a multi-part value:
-            //   args: { styles: { root: { color: "#fff" } } }
-            // This covers Storybook args and any other non-JSX usage of the
-            // WB multi-part styles pattern.
-            "Property[key.name='styles'], Property[key.value='styles']"(
-                node: TSESTree.Property,
-            ) {
-                if (node.value.type !== "ObjectExpression") {
+            // Any object literal property, e.g. style objects, Aphrodite
+            // StyleSheet.create() calls, WB multi-part `styles` props, or
+            // config objects passed to third-party libraries:
+            //   {backgroundColor: "white"}, {chartColor: "#5753FA"},
+            //   {primary: "#FEBFB1"}
+            Property(node) {
+                if (node.parent.type !== "ObjectExpression") {
                     return;
                 }
-                for (const property of node.value.properties) {
-                    if (property.type === "Property") {
-                        handleStyleExpression(
-                            property.value as TSESTree.Expression,
-                        );
-                    }
+                const keyName = getKeyName(node);
+                if (keyName === null) {
+                    return;
+                }
+                checkLiteral(node.value, isColorKey(keyName));
+            },
+            // Array elements, e.g. ["#fff", "#000"] or {colors: ["red"]}
+            ArrayExpression(node) {
+                const parent = node.parent;
+                let colorContext = false;
+                if (parent.type === "Property" && parent.value === node) {
+                    const keyName = getKeyName(parent);
+                    colorContext = keyName !== null && isColorKey(keyName);
+                }
+                for (const el of node.elements) {
+                    checkLiteral(el, colorContext);
                 }
             },
         };

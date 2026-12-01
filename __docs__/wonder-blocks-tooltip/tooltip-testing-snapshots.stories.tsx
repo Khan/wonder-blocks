@@ -83,9 +83,11 @@ const rows = [
             //
             // Note: This won't look right in syl-dark. We include this to ensure
             // existing behaviour is not broken.
+            // eslint-disable-next-line @khanacademy/wonder-blocks/no-hardcoded-color
             backgroundColor: "darkBlue",
             contentStyle: {
                 // This is a hardcoded color since this example uses a primitive color for the background
+                // eslint-disable-next-line @khanacademy/wonder-blocks/no-hardcoded-color
                 color: "white",
             },
         },

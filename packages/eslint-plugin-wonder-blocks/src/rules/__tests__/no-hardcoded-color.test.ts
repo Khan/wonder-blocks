@@ -123,6 +123,24 @@ ruleTester.run(ruleName, rule, {
                 </svg>
             `,
         },
+        // ── Object and array literals outside of style contexts ───────
+        // Named colors are only flagged for color-like keys
+        {code: `const config = {status: "green", size: "tan"}`},
+        {code: `const options = ["red", "blue"]`},
+        // Non-color strings for non-color keys
+        {code: `const link = {href: "#main", label: "Go"}`},
+        {code: `const ids = ["#main-content", "#footer"]`},
+        // Colors embedded in shorthands are only flagged for color-like keys
+        {code: `const config = {line: "1px solid #fff"}`},
+        // Token references in objects and arrays
+        {
+            code: `const config = {chartColor: semanticColor.core.foreground.primary}`,
+        },
+        {code: `const palette = [semanticColor.core.background.base.default]`},
+        // CSS keywords for color-like keys
+        {code: `const config = {textColor: "currentColor"}`},
+        // Destructuring defaults are not object literals
+        {code: `function f({color = "red"}) {}`},
     ],
     invalid: [
         // ── Hex colors ────────────────────────────────────────────────
@@ -374,6 +392,76 @@ ruleTester.run(ruleName, rule, {
         },
         {
             code: `<PhosphorIcon color="green" />`,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        // ── Object and array literals outside of style contexts ───────
+        {
+            code: `
+                export function Test() {
+                    const styleObject = {
+                        backgroundColor: "white",
+                    };
+                    return <div style={styleObject} />;
+                }
+            `,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        // Config objects for third-party libraries
+        {
+            code: `const options = {tooltip: {backgroundColor: "white"}}`,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        // Non-standard color-like keys
+        {
+            code: `const config = {chartColor: "#5753FA"}`,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        {
+            code: `const config = {textColour: "red"}`,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        {
+            code: `const config = {"gridColor": "rgba(0, 0, 0, 0.1)"}`,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        // Hex and functional colors are flagged for any key
+        {
+            code: `const pattern = {primary: "#FEBFB1", secondary: "#F8551A"}`,
+            errors: [
+                {messageId: "noHardcodedColor"},
+                {messageId: "noHardcodedColor"},
+            ],
+        },
+        {
+            code: `const theme = {accent: "hsl(120, 100%, 50%)"}`,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        {
+            code: "const theme = {accent: `#fff`}",
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        // Arrays of colors
+        {
+            code: `const palette = ["#fff", "rgb(0, 0, 0)"]`,
+            errors: [
+                {messageId: "noHardcodedColor"},
+                {messageId: "noHardcodedColor"},
+            ],
+        },
+        {
+            code: `const config = {colors: ["red", "blue"]}`,
+            errors: [
+                {messageId: "noHardcodedColor"},
+                {messageId: "noHardcodedColor"},
+            ],
+        },
+        {
+            code: `const datasets = [{borderColor: "#123456", data: []}]`,
+            errors: [{messageId: "noHardcodedColor"}],
+        },
+        // Objects passed as function arguments
+        {
+            code: `setOptions({fill: "black"})`,
             errors: [{messageId: "noHardcodedColor"}],
         },
     ],

@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
         userSelect: "none",
         ":focus": {
             // Mobile: Removes a blue highlight style shown when the user clicks a button
+            // eslint-disable-next-line @khanacademy/wonder-blocks/no-hardcoded-color
             WebkitTapHighlightColor: "rgba(0,0,0,0)",
         },
     },

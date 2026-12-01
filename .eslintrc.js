@@ -55,6 +55,15 @@ module.exports = {
                 "import/no-deprecated": "off",
                 "@typescript-eslint/no-require-imports": "off",
                 "@khanacademy/wonder-blocks/no-raw-button": "off",
+                // Tests use hardcoded colors as fixtures
+                "@khanacademy/wonder-blocks/no-hardcoded-color": "off",
+            },
+        },
+        {
+            // The tokens package is where the color values are defined
+            files: ["packages/wonder-blocks-tokens/src/**"],
+            rules: {
+                "@khanacademy/wonder-blocks/no-hardcoded-color": "off",
             },
         },
         {

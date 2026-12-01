@@ -238,7 +238,7 @@ const _generateStyles = (
             ["@media not (hover: hover)"]: {
                 ":hover": {
                     // reset hover styles on non-touch devices
-                    backgroundColor: "transparent",
+                    backgroundColor: semanticColor.core.transparent,
                 },
             },
 

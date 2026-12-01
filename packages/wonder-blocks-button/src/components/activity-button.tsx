@@ -355,7 +355,7 @@ const _generateStyles = (
             // theming
             // Applying a transparent background to allow the chonky box to show
             // through.
-            background: "transparent",
+            background: semanticColor.core.transparent,
             // Used for the focus ring.
             borderRadius: theme.root.border.radius,
             color: theme.label.color[actionType],
