@@ -1,5 +1,62 @@
 # @khanacademy/wonder-blocks-layout
 
+## 5.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- bcc10a1: Migrate `Spring` and `ScrollableView` from Aphrodite to CSS Modules (WB-2486,
+  CSS Modules Phase 5 / Wave I). The public component API is unchanged: same
+  props, DOM structure and `style` override.
+
+    - `Spring`'s `flex-grow: 1` and `ScrollableView`'s scroll, focus and fade
+      styles now live in `spring.module.css` and `scrollable-view.module.css`.
+      `View` doesn't set any of these properties, so single classes are enough.
+    - The fades are still toggled through the
+      `--wb-scrollable-view-fade-{top,bottom}-opacity` custom properties set inline
+      on the element; their `0` defaults are now declared on the root class.
+    - `Strut` already didn't use Aphrodite. (`MediaLayout` was removed separately,
+      in WB-2401.)
+    - **Behavior change (edge case):** an `outline` or `box-shadow` passed to
+      `ScrollableView` through `style` (plain object or Aphrodite `StyleSheet`) now
+      also applies while the view has keyboard focus, replacing the focus ring.
+      Before, the focus ring won while focused.
+    - The package now ships `dist/index.css` (auto side-effect import) and marks
+      `**/*.css` as `sideEffects`. `aphrodite` is dropped from
+      `peerDependencies` (the package no longer imports it).
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- aa5a8e1: Drop `aphrodite` from `peerDependencies`. These packages no longer import it
+  since their move to CSS Modules. Aphrodite styles passed through `style` props
+  still work: `@khanacademy/wonder-blocks-core`, which processes them, keeps
+  `aphrodite` as a peer dependency.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
 ## 4.0.0
 
 ### Major Changes
