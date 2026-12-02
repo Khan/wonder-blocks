@@ -1,5 +1,164 @@
 # @khanacademy/wonder-blocks-tabs
 
+## 2.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- c8d0485: Migrate `TabsDropdown` and `NavigationTabsDropdown` (the dropdown layouts of
+  `ResponsiveTabs` and `ResponsiveNavigationTabs`) from Aphrodite to CSS Modules
+  (WB-2618, CSS Modules Phase 5 / Wave J). The public component API is
+  unchanged: same props, same DOM structure, and the same `styles.*` overrides.
+
+    - Styling now lives in colocated `*.module.css` files. The overrides of
+      `ActionMenu`'s wrapper, the `Button` opener and its label are nested under a
+      `.root` marker class on each component's root element, so they win over the
+      dropdown, button and core rules on specificity rather than stylesheet load
+      order.
+    - `wonder-blocks-tabs` no longer uses Aphrodite, so `aphrodite` is dropped from
+      its `peerDependencies`. The package now declares CSS `sideEffects` and
+      exposes its stylesheet as `@khanacademy/wonder-blocks-tabs/css`.
+
+- fb6a044: Migrate `Tabs`, `Tab`, `Tablist`, `TabPanel`, `NavigationTabs`,
+  `NavigationTabItem`, `ResponsiveTabs` and `ResponsiveNavigationTabs` from
+  Aphrodite to CSS Modules (WB-2334, CSS Modules Phase 5 / Wave F). The public
+  component API is unchanged — same props, same DOM structure, and the same
+  `style` / `styles.*` overrides.
+
+    - Styling now lives in colocated `*.module.css` files. The fade-in between the
+      tabs and dropdown layouts is now a CSS `@keyframes` animation scoped to the
+      module.
+    - `Tab` qualifies its rules with a `root` marker class so they outrank the
+      typography classes on the same button (`display`, `margin`).
+    - `NavigationTabItem` styles its child link with rules nested inside the list
+      item, so they outrank `Link`'s own CSS Modules rules on specificity. The link
+      rule now declares the BodyText medium typography itself instead of applying
+      the Aphrodite `styles.BodyTextMediumMediumWeight` from
+      `wonder-blocks-typography`.
+    - **Behavior change for `style` / `styles.tab` overrides:** as with `Link`, a
+      consumer override of a property the tab changes on hover / press (most
+      commonly `color`) now applies in every state, rather than being replaced
+      by the built-in hover / press colour.
+    - The package now ships `dist/index.css` (auto side-effect import).
+
+### Patch Changes
+
+- 0b6c478: Add breakpoint custom media queries for CSS. `@khanacademy/wonder-blocks-tokens/custom-media.css`
+  defines one `@custom-media` per `breakpoint.mediaQuery` token (e.g.
+  `@media (--wb-breakpoint-mediaQuery-mdOrLarger)`). Expand them at build time by
+  adding `@csstools/postcss-global-data` (with
+  `files: [require.resolve("@khanacademy/wonder-blocks-tokens/custom-media.css")]`)
+  and `postcss-custom-media` to your PostCSS config. `NavigationTabItem` now uses the `mdOrLarger` breakpoint;
+  its emitted query changes from `(width >= 682px)` to the equivalent
+  `(min-width: 682px)`, matching the Aphrodite token and supporting Safari < 16.4.
+
+    `BirthdayPicker` now stacks its selects at the `xsOrSmaller` breakpoint
+    (`max-width: 567px`, previously a hard-coded `max-width: 520px`).
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- a1002be: Add `typographyClassNames` to `@khanacademy/wonder-blocks-typography`: a CSS
+  Modules counterpart of the Aphrodite `styles` export, with the same keys (for
+  example `typographyClassNames.BodyTextMediumMediumWeight`). Each value is the
+  class (or pair of classes) that `Heading`, `BodyText` and `BodyMonospace`
+  already render with, so it declares exactly the same properties. Pass it
+  through the Wonder Blocks `style` prop.
+
+    The Aphrodite `styles` export is unchanged and still exported, as it is still
+    consumed outside this repo (including as a spreadable object).
+
+    `TextField`, `TextArea`, `SearchField` and `Tab` now use `typographyClassNames`
+    instead of `styles`. Rendered output is unchanged. Unlike the Aphrodite styles,
+    the classes are emitted in `@layer shared`, so Aphrodite styles on the same
+    element win regardless of their position in the `style` array. That's why:
+
+    - `SearchField` drops `display: flex` from its input reset; the typography
+      style that followed it in the array always overrode it to `display: block`,
+      so it never applied.
+
+- e4f0a12: Declare `@khanacademy/wonder-blocks-styles` as a direct dependency in `wonder-blocks-card`, `wonder-blocks-form`, and `wonder-blocks-tabs`. These packages were already importing `focusStyles` from the styles package but were resolving it transitively through the workspace symlink — once `wonder-blocks-styles` gained an explicit `exports` map, Rollup tried to load its `dist/es/index.js` instead of externalizing the import. Making the dep declaration explicit fixes the build and matches what npm-installed consumers actually need at runtime.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [bfd43de]
+- Updated dependencies [e5b3a5e]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [be9c311]
+- Updated dependencies [b8a32c8]
+- Updated dependencies [14e0d32]
+- Updated dependencies [d5316c4]
+- Updated dependencies [0c3b48d]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [b9156f8]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-button@12.0.0
+    - @khanacademy/wonder-blocks-dropdown@12.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-link@11.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
+## 1.0.14
+
+### Patch Changes
+
+- @khanacademy/wonder-blocks-dropdown@11.0.4
+
+## 1.0.13
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+    - @khanacademy/wonder-blocks-button@11.7.15
+    - @khanacademy/wonder-blocks-dropdown@11.0.3
+    - @khanacademy/wonder-blocks-icon@6.0.5
+    - @khanacademy/wonder-blocks-link@10.5.5
+    - @khanacademy/wonder-blocks-typography@5.0.8
+
 ## 1.0.12
 
 ### Patch Changes

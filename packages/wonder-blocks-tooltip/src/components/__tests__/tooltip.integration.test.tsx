@@ -49,7 +49,11 @@ describe("tooltip integration tests", () => {
         jest.runAllTimers();
 
         // Assert
-        expect(screen.queryByRole("tooltip")).toBeNull();
+        await waitFor(() =>
+            expect(
+                screen.queryByRole("tooltip", {hidden: true}),
+            ).not.toBeInTheDocument(),
+        );
     });
 
     it("should close TooltipBubble on mouseleave on TooltipBubble", async () => {

@@ -8,6 +8,9 @@ import Floating from "../floating";
 // jsdom doesn't do layout, so we mock the `hide` middleware to report the
 // reference element as hidden (e.g. scrolled out of view, or covered by the
 // virtual keyboard on mobile devices).
+//
+// The hidden state is applied as the `hidden` CSS Module class (CSS Modules
+// map to their class names in jest), not as an inline style.
 jest.mock("@floating-ui/react", () => {
     const actual = jest.requireActual("@floating-ui/react");
     return {
@@ -27,17 +30,18 @@ describe("Floating (hide)", () => {
                 content="Floating content"
                 open={true}
                 focusManagerEnabled={false}
+                testId="floating"
             >
                 <button>Trigger</button>
             </Floating>,
         );
 
         // Act
-        const floating = screen.getByText("Floating content");
+        const floating = screen.getByTestId("floating");
 
         // Assert
         await waitFor(() => {
-            expect(floating).toHaveStyle({visibility: "hidden"});
+            expect(floating).toHaveClass("hidden");
         });
     });
 
@@ -59,9 +63,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "visible",
-            });
+            expect(screen.getByTestId("floating")).not.toHaveClass("hidden");
         });
     });
 
@@ -84,9 +86,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "hidden",
-            });
+            expect(screen.getByTestId("floating")).toHaveClass("hidden");
         });
     });
 
@@ -114,9 +114,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "visible",
-            });
+            expect(screen.getByTestId("floating")).not.toHaveClass("hidden");
         });
     });
 
@@ -138,9 +136,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "hidden",
-            });
+            expect(screen.getByTestId("floating")).toHaveClass("hidden");
         });
     });
 
@@ -172,9 +168,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "hidden",
-            });
+            expect(screen.getByTestId("floating")).toHaveClass("hidden");
         });
     });
 
@@ -202,9 +196,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "visible",
-            });
+            expect(screen.getByTestId("floating")).not.toHaveClass("hidden");
         });
     });
 
@@ -239,9 +231,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "visible",
-            });
+            expect(screen.getByTestId("floating")).not.toHaveClass("hidden");
         });
     });
 
@@ -265,9 +255,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "hidden",
-            });
+            expect(screen.getByTestId("floating")).toHaveClass("hidden");
         });
     });
 
@@ -289,9 +277,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "hidden",
-            });
+            expect(screen.getByTestId("floating")).toHaveClass("hidden");
         });
     });
 
@@ -320,9 +306,7 @@ describe("Floating (hide)", () => {
 
         // Assert
         await waitFor(() => {
-            expect(screen.getByTestId("floating")).toHaveStyle({
-                visibility: "hidden",
-            });
+            expect(screen.getByTestId("floating")).toHaveClass("hidden");
         });
     });
 });
