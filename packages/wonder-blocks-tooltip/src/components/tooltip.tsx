@@ -12,21 +12,21 @@
  *             and draws its borders, background, shadow and tail)
  *   - TooltipAnchor (provides hover/focus behaviors on anchored content)
  * --------------------------- [PORTAL BOUNDARY] ------------------------------
- *   (the `Floating` root is exposed as the tooltip, and reports when it is
- *   hovered, so the tooltip stays open while hovered)
- *   - View (keeps the content's layout)
+ *   - TooltipBubble (exposes the callout as a tooltip and keeps it open while
+ *                    hovered)
  *     - TooltipContent (renders the callout content; the actual information)
  */
 import * as React from "react";
+import {StyleSheet} from "aphrodite";
 
 import {Floating} from "@khanacademy/wonder-blocks-floating";
 import type {Typography} from "@khanacademy/wonder-blocks-typography";
-import {View, type AriaProps} from "@khanacademy/wonder-blocks-core";
+import type {AriaProps} from "@khanacademy/wonder-blocks-core";
 import {color, semanticColor} from "@khanacademy/wonder-blocks-tokens";
 
 import TooltipAnchor from "./tooltip-anchor";
+import TooltipBubble from "./tooltip-bubble";
 import TooltipContent from "./tooltip-content";
-import styles from "./tooltip.module.css";
 import type {
     ContentStyle,
     Placement,
@@ -199,9 +199,13 @@ export default function Tooltip(props: Props) {
      */
     const [bubbleActive, setBubbleActive] = React.useState(false);
 
-    // The `opened` prop makes the tooltip a controlled component.
-    const active = typeof opened === "boolean" ? opened : anchorActive;
-    const isVisible = active || bubbleActive;
+    // The `opened` prop makes the tooltip a controlled component. A
+    // controlled tooltip's visibility only depends on `opened`, so hovering
+    // the bubble doesn't keep it open, and there's no need for the bridge
+    // between the anchor and the bubble (which would otherwise catch pointer
+    // events over the content below it, e.g. draggable points in a graph).
+    const isControlled = typeof opened === "boolean";
+    const isVisible = isControlled ? opened : anchorActive || bubbleActive;
 
     // The placement used after floating-ui's middleware ran (e.g. after
     // flipping to the opposite side), which determines where the gap between
@@ -270,29 +274,21 @@ export default function Tooltip(props: Props) {
             focusManagerEnabled={false}
             // Keep the tooltip open while the bubble (including its border and
             // tail) is hovered.
-            onMouseEnter={handleBubbleMouseEnter}
-            onMouseLeave={handleBubbleMouseLeave}
-            // The role goes on the `Floating` root, so the element exposed as
-            // the tooltip covers the whole bubble (padding, border and tail),
-            // not just its content. `Floating` also points the anchor's
-            // `aria-describedby` at this id while the tooltip is open (keeping
-            // the anchor's own ids), so the anchor doesn't need it from us.
-            id={ariaContentId}
-            role="tooltip"
+            onMouseEnter={isControlled ? undefined : handleBubbleMouseEnter}
+            onMouseLeave={isControlled ? undefined : handleBubbleMouseLeave}
             content={
-                // The bubble chrome (background, border, shadow) and the tail
-                // are rendered by `Floating`. The `View` keeps the content's
-                // flex layout.
-                <View>{renderBubbleContent()}</View>
+                <TooltipBubble id={ariaContentId}>
+                    {renderBubbleContent()}
+                </TooltipBubble>
             }
             styles={{
                 root: [
                     styles.bubble,
-                    bridgeStyles[resolvedPlacement],
+                    !isControlled && bridgeStyles[resolvedPlacement],
                     !!customBackgroundColor && {
                         backgroundColor: customBackgroundColor,
                     },
-                    isStrong && styles.strong,
+                    isStrong && styles.bubbleStrong,
                 ],
                 arrow: isStrong
                     ? {
@@ -306,6 +302,7 @@ export default function Tooltip(props: Props) {
             <TooltipAnchor
                 forceAnchorFocusivity={forceAnchorFocusivity}
                 onActiveChanged={setAnchorActive}
+                aria-describedby={isVisible ? ariaContentId : undefined}
             >
                 {children}
             </TooltipAnchor>
@@ -315,18 +312,72 @@ export default function Tooltip(props: Props) {
 
 /**
  * The distance (in pixels) between the anchor and the bubble, where the tail
- * is rendered. Keep in sync with the bridge sizes in `tooltip.module.css`.
+ * is rendered.
  */
 const BUBBLE_OFFSET = 20;
 
 /**
  * A transparent area that covers the gap between the bubble and the anchor,
  * so that the tooltip stays open while the pointer moves from the anchor to
- * the bubble. See `tooltip.module.css`.
+ * the bubble.
  */
-const bridgeStyles = {
-    top: styles.bridgeTop,
-    bottom: styles.bridgeBottom,
-    left: styles.bridgeLeft,
-    right: styles.bridgeRight,
+const bridge = {
+    content: "''",
+    position: "absolute",
 } as const;
+
+const bridgeStyles = StyleSheet.create({
+    top: {
+        "::before": {
+            ...bridge,
+            insetBlockStart: "100%",
+            insetInline: 0,
+            blockSize: BUBBLE_OFFSET,
+        },
+    },
+    bottom: {
+        "::before": {
+            ...bridge,
+            insetBlockEnd: "100%",
+            insetInline: 0,
+            blockSize: BUBBLE_OFFSET,
+        },
+    },
+    // NOTE: The left and right bridges use physical properties because the
+    // resolved placement is physical (it is already mirrored for RTL layouts).
+    left: {
+        "::before": {
+            ...bridge,
+            // eslint-disable-next-line @khanacademy/wonder-blocks/require-logical-properties-for-rtl
+            left: "100%",
+            insetBlock: 0,
+            inlineSize: BUBBLE_OFFSET,
+        },
+    },
+    right: {
+        "::before": {
+            ...bridge,
+            // eslint-disable-next-line @khanacademy/wonder-blocks/require-logical-properties-for-rtl
+            right: "100%",
+            insetBlock: 0,
+            inlineSize: BUBBLE_OFFSET,
+        },
+    },
+});
+
+const styles = StyleSheet.create({
+    bubble: {
+        maxInlineSize: 472,
+    },
+
+    /**
+     * The strong variant uses a higher-emphasis inverse/knockout treatment.
+     * The text color is set here so it cascades to the `TooltipContent`
+     * typography, which inherits the CSS `color`.
+     */
+    bubbleStrong: {
+        backgroundColor: semanticColor.feedback.neutral.strong.background,
+        borderColor: semanticColor.feedback.neutral.strong.border,
+        color: semanticColor.feedback.neutral.strong.text,
+    },
+});
