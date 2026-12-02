@@ -3,7 +3,7 @@
   "description": "Reusable Wonder Blocks styles.",
   "author": "Khan Academy",
   "license": "MIT",
-  "version": "0.4.3",
+  "version": "1.0.0",
   "publishConfig": {
     "access": "public"
   },
@@ -29,7 +29,10 @@
     },
     "./*.css": "./src/styles/*.css"
   },
-  "files": ["dist", "src/styles/*.css"],
+  "files": [
+    "dist",
+    "src/styles/*.css"
+  ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "prepublishOnly": "../../utils/publish/package-pre-publish-check.sh"

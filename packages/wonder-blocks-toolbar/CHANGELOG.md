@@ -1,5 +1,51 @@
 # @khanacademy/wonder-blocks-toolbar
 
+## 6.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- b1ba830: Migrate `Toolbar` from Aphrodite to CSS Modules (WB-2335, CSS Modules Phase 5 /
+  Wave G). The public component API is unchanged: same props and DOM structure.
+
+    - Styling now lives in `toolbar.module.css`. Theming is unchanged: the module
+      reads the same `semanticColor` / `sizing` CSS variables.
+    - Every rule is nested inside a `root` marker class on the outermost element,
+      so the toolbar's `display`, padding, border and flex rules beat `View`'s (and
+      the subtitle colour beats `BodyText`'s) on specificity rather than stylesheet
+      load order.
+    - The package now ships `dist/index.css` (auto side-effect import) and marks
+      `**/*.css` as `sideEffects`. `aphrodite` is dropped from `peerDependencies`
+      (the package no longer imports it).
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ea22448]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [a1002be]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+
 ## 5.1.67
 
 ### Patch Changes

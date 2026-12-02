@@ -1,5 +1,87 @@
 # @khanacademy/wonder-blocks-search-field
 
+## 6.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- 958a36b: Migrate `SearchField` from Aphrodite to CSS Modules (WB-2332, CSS Modules Phase
+  5 / Wave D). The public component API is unchanged — same props, same DOM
+  structure, and the same `style` override — so this is an internal styling
+  refactor.
+
+    - Styling now lives in `search-field.module.css`. Every rule is nested inside a
+      `root` marker class so the container, icon, input and clear-button overrides
+      beat the rules `View`, `PhosphorIcon`, `TextField` and `IconButton` ship in
+      the same `@layer shared` on specificity rather than stylesheet load order.
+    - The search icon's colour (default / error / disabled) is now set by a class
+      (the icon masks its glyph with `currentColor`) rather than through the
+      `color` prop.
+    - The package now ships `dist/index.css` (auto side-effect import). `aphrodite`
+      is dropped from `peerDependencies` (the package no longer imports it).
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- a1002be: Add `typographyClassNames` to `@khanacademy/wonder-blocks-typography`: a CSS
+  Modules counterpart of the Aphrodite `styles` export, with the same keys (for
+  example `typographyClassNames.BodyTextMediumMediumWeight`). Each value is the
+  class (or pair of classes) that `Heading`, `BodyText` and `BodyMonospace`
+  already render with, so it declares exactly the same properties. Pass it
+  through the Wonder Blocks `style` prop.
+
+    The Aphrodite `styles` export is unchanged and still exported, as it is still
+    consumed outside this repo (including as a spreadable object).
+
+    `TextField`, `TextArea`, `SearchField` and `Tab` now use `typographyClassNames`
+    instead of `styles`. Rendered output is unchanged. Unlike the Aphrodite styles,
+    the classes are emitted in `@layer shared`, so Aphrodite styles on the same
+    element win regardless of their position in the `style` array. That's why:
+
+    - `SearchField` drops `display: flex` from its input reset; the typography
+      style that followed it in the array always overrode it to `display: block`,
+      so it never applied.
+
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [b43cd7b]
+- Updated dependencies [3e08381]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [7afdf5c]
+- Updated dependencies [378e580]
+- Updated dependencies [6eb8e6d]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-form@8.0.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+
 ## 5.2.9
 
 ### Patch Changes

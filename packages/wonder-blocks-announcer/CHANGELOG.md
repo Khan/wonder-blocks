@@ -1,5 +1,17 @@
 # @khanacademy/wonder-blocks-announcer
 
+## 1.1.3
+
+### Patch Changes
+
+- Updated dependencies [185dbbc]
+- Updated dependencies [9652f57]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ad52f4b]
+    - @khanacademy/wonder-blocks-core@13.0.0
+
 ## 1.1.2
 
 ### Patch Changes

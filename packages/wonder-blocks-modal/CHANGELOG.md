@@ -1,5 +1,127 @@
 # @khanacademy/wonder-blocks-modal
 
+## 9.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- 64734d2: Migrate `wonder-blocks-modal` from Aphrodite to CSS Modules (WB-2333, CSS
+  Modules Phase 5 / Wave E). The public component API is unchanged: same props,
+  same DOM structure, and the same `style` / `styles` overrides.
+
+    - Styling now lives in a colocated `*.module.css` per component. Theming is
+      unchanged: the theme-dependent values still come from the `--wb-c-modal-*`
+      variables that `build:css` emits from `src/theme/*`.
+    - Every rule is nested under a `.root` marker class on its component's root
+      `View`, so the overrides of `View`, typography and `IconButton` styles win on
+      specificity rather than stylesheet load order.
+    - Styles that one component passes into another (`OnePaneDialog` →
+      `ModalDialog`, `ModalPanel` → `ModalContent`, `DrawerDialog` →
+      `FlexibleDialog`) live in the receiving component's module, so source order
+      reproduces the old Aphrodite merge order.
+    - `DrawerBackdrop`'s fade is now a CSS `@keyframes` animation. The `animated`
+      prop still gates it, and the drawer panel's slide animation is unchanged.
+    - The small-screen rules for elements a consumer can style (screens ≤ 767px
+      wide or ≤ 500px tall, and ≤ 681px for `DrawerDialog`) stay plain style
+      objects in `util/small-screen-styles.ts`. A consumer's `style` still goes
+      through Aphrodite, which would outrank any `@layer shared` rule, so this keeps
+      today's behavior: those rules still beat a consumer's base `width`, `height`,
+      `overflow`, `flex-direction`, `padding-inline` and min/max inline size on
+      small screens.
+    - **Behavior change:** a consumer override that sets one of those properties
+      inside its _own_ media query (as an Aphrodite `StyleSheet` style) no longer
+      wins on small screens; Modal's small-screen rule does. Plain-object
+      overrides are unaffected.
+    - The package now ships `dist/index.css` (auto side-effect import) and exposes
+      it via the new `@khanacademy/wonder-blocks-modal/css` subpath. `aphrodite` is
+      dropped from `peerDependencies`.
+
+### Patch Changes
+
+- 0c6d97d: Add `breakpoint.width` CSS variables to `@khanacademy/wonder-blocks-tokens/styles.css`
+  (e.g. `--wb-breakpoint-width-mdMin: 682px`), defined once on `:root`.
+  `DrawerDialog` now uses `--wb-breakpoint-width-xsMax` / `--wb-breakpoint-width-smMax`
+  instead of hard-coded pixel widths.
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- b66b7b7: Extend `processStyleList` to accept CSS Module class names (WB-2325, CSS
+  Modules Phase 1).
+
+    - `StyleType` is widened to also accept `string` (and nested arrays of
+      strings). Existing `CSSProperties` / falsy / nested-array values continue
+      to work unchanged.
+    - `processStyleList` now sorts each leaf into one of three buckets:
+      Aphrodite stylesheets (detected via the existing `_definition` symbol)
+      → `css(...)`; plain strings → appended to `className`; plain objects
+      without `_definition` → forwarded as inline `style`. Non-string,
+      non-object truthy leaves are silently ignored.
+
+    The Cell / DatePicker / Modal patches are call-site fixes for latent
+    spread-of-`StyleType` bugs that the widened union now flags at type-check
+    time. Behavior is preserved or improved (no more accidental `{0: 'f',
+1: 'o', ...}` results when a non-object slips into a spread).
+
+- 9c09ca7: Fix Stylelint warnings: use the `border.width.thin` and `border.width.medium` tokens, the `semanticColor.core.transparent` token, and logical properties (`inline-size`/`block-size`) instead of raw values and physical properties, and document the intentional raw values. Rendering is unchanged; the hashed class names change.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [b43cd7b]
+- Updated dependencies [3f9b565]
+- Updated dependencies [3e08381]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [378e580]
+- Updated dependencies [bcc10a1]
+- Updated dependencies [6eb8e6d]
+- Updated dependencies [ea22448]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-breadcrumbs@4.0.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.0
+    - @khanacademy/wonder-blocks-layout@5.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+    - @khanacademy/wonder-blocks-announcer@1.1.3
+
 ## 8.10.7
 
 ### Patch Changes

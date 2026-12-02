@@ -1,5 +1,92 @@
 # @khanacademy/wonder-blocks-link
 
+## 11.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- 0c3b48d: Migrate `Link` from Aphrodite to CSS Modules (WB-2334, CSS Modules Phase 5 /
+  Wave F). The public component API is unchanged — same props, same DOM
+  structure, and the same `style` override.
+
+    - Styling now lives in `link-core.module.css`. Theming is unchanged: the font
+      family and weight still come from the `--wb-c-link-*` variables that
+      `build:css` emits from `src/theme/*`.
+    - The start/end icon rules are nested inside the anchor's `shared` class, so
+      their `vertical-align` and margins beat `PhosphorIcon`'s own rules on
+      specificity rather than stylesheet load order.
+    - The min-target-size hit area still uses `minTargetSizeStyles` from
+      `wonder-blocks-styles`, as `Clickable` does.
+    - **Behavior change for `style` overrides:** Link's hover / press / focus rules
+      now sit in `@layer shared`, while a consumer's `style` still goes through
+      Aphrodite (unlayered and `!important`). A consumer override of a property
+      Link also changes on interaction (most commonly `color`) now applies in every
+      state. Previously, Link's hover and press colours replaced it. To keep a
+      different colour on hover or press, pass it in the override's `:hover` /
+      `:active` keys.
+    - The package now ships `dist/index.css` (auto side-effect import) and exposes
+      it via the new `@khanacademy/wonder-blocks-link/css` subpath. `aphrodite` is
+      dropped from `peerDependencies`.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [126a604]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-clickable@9.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
 ## 10.5.5
 
 ### Patch Changes
