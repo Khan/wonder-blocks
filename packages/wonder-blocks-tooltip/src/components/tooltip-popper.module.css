@@ -1,0 +1,9 @@
+/* Styles for `TooltipPopper`. The build wraps these rules in
+ * `@layer shared { … }` via the wrap-in-layer plugin in `postcss.config.cjs`. */
+
+/* Hides the bubble until popper has positioned it for the first time. This is
+ * a class rather than an inline style so that consumer test setups, which
+ * mock CSS, don't see the bubble as hidden before popper's first update. */
+.hidden {
+    visibility: hidden;
+}

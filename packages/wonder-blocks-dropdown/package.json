@@ -3,7 +3,7 @@
   "description": "Dropdown variants for Wonder Blocks.",
   "author": "Khan Academy",
   "license": "MIT",
-  "version": "11.0.2",
+  "version": "12.0.0",
   "publishConfig": {
     "access": "public"
   },
@@ -19,11 +19,19 @@
   "main": "dist/index.js",
   "module": "dist/es/index.js",
   "types": "dist/index.d.ts",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/es/index.js",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.js"
+    },
+    "./css": {
+      "import": "./dist/es/index.css",
+      "require": "./dist/index.css",
+      "default": "./dist/index.css"
     },
     "./styles.css": "./dist/css/vars.css"
   },
@@ -52,7 +60,6 @@
   "peerDependencies": {
     "@phosphor-icons/core": "catalog:",
     "@popperjs/core": "catalog:",
-    "aphrodite": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-popper": "catalog:",
