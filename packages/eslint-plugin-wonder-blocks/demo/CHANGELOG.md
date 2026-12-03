@@ -1,5 +1,51 @@
 # eslint-plugin-wonder-blocks-demo
 
+## 0.4.34
+
+### Patch Changes
+
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [126a604]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [bfd43de]
+- Updated dependencies [e5b3a5e]
+- Updated dependencies [b43cd7b]
+- Updated dependencies [3e08381]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [be9c311]
+- Updated dependencies [b8a32c8]
+- Updated dependencies [14e0d32]
+- Updated dependencies [d5316c4]
+- Updated dependencies [7afdf5c]
+- Updated dependencies [378e580]
+- Updated dependencies [0c3b48d]
+- Updated dependencies [6eb8e6d]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [b9156f8]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-clickable@9.0.0
+    - @khanacademy/wonder-blocks-button@12.0.0
+    - @khanacademy/wonder-blocks-dropdown@12.0.0
+    - @khanacademy/wonder-blocks-form@8.0.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-link@11.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+
 ## 0.4.33
 
 ### Patch Changes

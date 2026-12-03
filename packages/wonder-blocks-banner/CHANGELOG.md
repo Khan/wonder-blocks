@@ -1,5 +1,92 @@
 # @khanacademy/wonder-blocks-banner
 
+## 6.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- 6807da2: Migrate `Banner` from Aphrodite to CSS Modules (WB-2333, CSS Modules Phase 5 /
+  Wave E). The public component API is unchanged: same props, same DOM
+  structure, and the same `styles.root` override.
+
+    - Styling now lives in `banner.module.css`. Theming is unchanged: the
+      theme-dependent values still come from the `--wb-c-banner-*` variables that
+      `build:css` emits from `src/theme/*`.
+    - Every rule is nested under a `.root` marker class on the outer `View`, so
+      Banner's overrides of `View`, `PhosphorIcon`, `Link`, `Button` and
+      `IconButton` styles win on specificity rather than stylesheet load order.
+    - The package now ships `dist/index.css` (auto side-effect import) and exposes
+      it via the new `@khanacademy/wonder-blocks-banner/css` subpath. `aphrodite`
+      is dropped from `peerDependencies`.
+
+### Patch Changes
+
+- 0c3b48d: Keep the hover/press underline on Banner's link actions after `Link`'s move to
+  CSS Modules. Banner's link style overrides `textDecoration` and
+  `textUnderlineOffset`; those overrides now apply in every state, so the link
+  style restates `Link`'s hover/press values.
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [bfd43de]
+- Updated dependencies [e5b3a5e]
+- Updated dependencies [b43cd7b]
+- Updated dependencies [3e08381]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [378e580]
+- Updated dependencies [0c3b48d]
+- Updated dependencies [6eb8e6d]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-button@12.0.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-link@11.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+
 ## 5.2.4
 
 ### Patch Changes

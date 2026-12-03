@@ -1,5 +1,194 @@
 # @khanacademy/wonder-blocks-icon-button
 
+## 13.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- b43cd7b: Migrate `ActivityIconButton` from Aphrodite to CSS Modules (WB-2329, CSS Modules
+  Phase 5 / Wave A). The public component API is unchanged — same props, same DOM
+  structure, and the same `styles.root` / `styles.box` / `styles.label` overrides
+  — so this is an internal styling refactor.
+
+    - The `actionType × kind` variant matrix now lives in
+      `activity-icon-button.module.css`, expressed with
+      `--wb-c-activity-icon-button--*` component tokens assigned by per-axis
+      classes, so each interactive state (hover / press / disabled / focus) is
+      declared once instead of once-per-cell. The per-variant `StyleSheet.create`
+      cache (`_generateStyles`) is gone. Theming is unchanged — the module
+      references the same `--wb-semanticColor-chonky-*` and
+      `--wb-c-icon-button-activityIconButton-label-color-progressive` variables
+      that switch on `[data-wb-theme]`.
+    - The "chonky" box's hover / press / disabled styling is now driven by
+      descendant selectors from the root element rather than by classes toggled in
+      JS. The box keeps its plain `chonky` class name in the DOM as a
+      consumer/test hook, it just no longer drives styling.
+    - A focused _and_ hovered disabled button now keeps the full global focus ring.
+      Previously the disabled hover reset stripped its outline (leaving only the
+      inner box-shadow), which was an artifact of Aphrodite's rule ordering rather
+      than an intentional design. `Button`, `ActivityButton`, `IconButton` and
+      `ConversationIconButton` already made the same call.
+
+- 3e08381: Migrate `ConversationIconButton` from Aphrodite to CSS Modules (WB-2329, CSS
+  Modules Phase 5 / Wave A). The public component API is unchanged — same props,
+  same DOM structure, and the same `style` overrides — so this is an internal
+  styling refactor.
+
+    - The `kind × actionType` variant matrix now lives in
+      `conversation-icon-button.module.css`, expressed with
+      `--wb-c-conversation-icon-button--*` component tokens assigned by per-axis
+      classes, so each interactive state (hover / press / disabled / focus) is
+      declared once instead of once-per-cell. The per-variant `StyleSheet.create`
+      cache (`_generateStyles`) is gone. Theming is unchanged — the module
+      references the same `--wb-semanticColor-action-*` variables that switch on
+      `[data-wb-theme]`.
+    - The border widths and radius are assigned once on the base rule rather than
+      once per kind: the Aphrodite `theme` object spelled out all three kinds with
+      identical values. Its unused `root.sizing` entry is dropped.
+    - A focused _and_ hovered disabled button now keeps the full global focus ring.
+      Previously the disabled hover reset stripped its outline, which was an
+      artifact of Aphrodite's rule ordering rather than an intentional design.
+      `Button`, `ActivityButton` and `IconButton` already made the same call.
+
+- 378e580: Migrate `IconButton` from Aphrodite to CSS Modules (WB-2329, CSS Modules Phase
+  5 / Wave A). The public component API is unchanged — same props, same DOM
+  structure, and the same `style` overrides — so this is an internal styling
+  refactor.
+
+    - The `kind × actionType × size` variant matrix is now expressed in
+      `icon-button.module.css` around a component-token surface: every value a
+      variant axis can change is a `--wb-c-icon-button--*` custom property, assigned
+      by one class per axis value (`.primary`, `.progressive`, `.medium`) and read by
+      the base and state rules, so each interactive state is declared once instead
+      of once-per-cell. The per-variant `StyleSheet.create` cache
+      (`_generateStyles`) is gone. Theming (default / thunderblocks / syl-dark) is
+      unchanged — the module references the same `--wb-c-icon-button-iconButton-*`
+      and `--wb-semanticColor-action-*` variables that switch on `[data-wb-theme]`.
+    - The icon is sized by a `--wb-c-icon-button--icon-size` component token rather
+      than an inline style read from the theme object in JS, so `IconChooser` no
+      longer imports the theme.
+    - `data-kind` is still set on the rendered element and remains available as a
+      consumer/test hook, but it no longer drives any styling.
+    - The shared element reset (`icon-button-unstyled`) also moves to a CSS Module
+      (`icon-button-unstyled.module.css`) rather than staying as unlayered
+      Aphrodite (which would otherwise override the layered focus ring and
+      borders). It is emitted into the nested layer `shared.reset`, so the
+      component styles — which sit directly in `shared` — always outrank it
+      regardless of the order the bundler emits the two stylesheets in.
+    - A focused _and_ hovered disabled `IconButton` now keeps the full global focus
+      ring. Previously the disabled hover reset stripped its outline, which was an
+      artifact of Aphrodite's rule ordering rather than an intentional design.
+      `Button` and `ActivityButton` already made the same call.
+    - The package now ships its bundled stylesheet at `dist/index.css` (imported
+      automatically as a side-effect of the JS entry) and exposes it explicitly via
+      the new `@khanacademy/wonder-blocks-icon-button/css` subpath. `sideEffects` is
+      set so bundlers keep the side-effect import. Standard webpack / Vite / Next.js
+      setups pick this up with no changes; SSR consumers that can't process CSS
+      imports may need a CSS loader / mock in their build.
+    - Note for consumers who override `IconButton` styles: Aphrodite emitted these
+      rules unlayered and with `!important`, whereas the CSS Modules build emits
+      them in `@layer shared`. Unlayered consumer CSS now wins over `IconButton`'s
+      own styles regardless of specificity, so overrides that previously needed
+      `!important` may no longer, and stylesheets that were previously losing to
+      `IconButton` may now start taking effect. Overrides passed through the `style`
+      prop are unaffected — those still route through Aphrodite and continue to win.
+
+- 6eb8e6d: Migrate `NodeIconButton` from Aphrodite to CSS Modules (WB-2329, CSS Modules
+  Phase 5 / Wave A). This completes the `wonder-blocks-icon-button` package — it
+  now has zero `aphrodite` imports. The public component API is unchanged — same
+  props, same DOM structure, and the same `styles.root` / `styles.box` /
+  `styles.icon` and `tokens` overrides — so this is an internal styling refactor.
+
+    - `NodeIconButton` already had a `--wb-c-node-icon-button--*` component-token
+      surface (it's the component the convention was named after), so the migration
+      mostly moves that surface from JS objects (`DEFAULT_TOKENS` + `variants`) into
+      `node-icon-button.module.css` variant classes. The two axes are fully
+      orthogonal — `size` owns the geometry, `actionType` owns the colours — so
+      there's no compound colour matrix. Theming is unchanged.
+    - The `tokens` prop keeps working exactly as before: it still routes through
+      `mapTokensToVariables` and Aphrodite, whose unlayered declarations override
+      the `@layer shared` variant classes.
+    - `DEFAULT_TOKENS` is dropped. The component always applies exactly one size
+      class and one actionType class, and those duplicated the defaults verbatim.
+    - The "chonky" box's hover / press / disabled styling is now driven by
+      descendant selectors from the root element rather than by classes toggled in
+      JS. The box keeps its plain `chonky` class name in the DOM as a
+      consumer/test hook, it just no longer drives styling.
+    - A focused _and_ hovered disabled button now keeps the full global focus ring.
+      Previously the disabled hover reset stripped its outline, which was an
+      artifact of Aphrodite's rule ordering rather than an intentional design.
+      `Button`, `ActivityButton`, `IconButton` and `ConversationIconButton` already
+      made the same call.
+    - Pressing a disabled button with the pointer still applies the pressed "drop"
+      styling to the box, keeping its disabled colours. The Aphrodite version reset
+      `:hover` on the box but not `:active`, and that behaviour is deliberately
+      preserved rather than harmonised with `ActivityIconButton` (which resets
+      both).
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- aa5a8e1: Drop `aphrodite` from `peerDependencies`. These packages no longer import it
+  since their move to CSS Modules. Aphrodite styles passed through `style` props
+  still work: `@khanacademy/wonder-blocks-core`, which processes them, keeps
+  `aphrodite` as a peer dependency.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- 9c09ca7: Fix Stylelint warnings: use the `border.width.thin` and `border.width.medium` tokens, the `semanticColor.core.transparent` token, and logical properties (`inline-size`/`block-size`) instead of raw values and physical properties, and document the intentional raw values. Rendering is unchanged; the hashed class names change.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [126a604]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-clickable@9.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
 ## 12.0.4
 
 ### Patch Changes

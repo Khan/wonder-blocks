@@ -1,5 +1,190 @@
 # @khanacademy/wonder-blocks-dropdown
 
+## 12.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- be9c311: Migrate `Combobox` (with its live region and selected-items group) from
+  Aphrodite to CSS Modules (WB-2485, CSS Modules Phase 5 / Wave H). The public
+  API is unchanged, including the `style` override on the input, which still
+  wins over the built-in styles.
+
+    - `combobox.module.css`, `combobox-multiple-selection.module.css` and
+      `combobox-live-region.module.css` replace the Aphrodite stylesheets. They
+      read the same `--wb-*` / `--wb-c-dropdown-*` variables, so theming is
+      unchanged.
+    - Combobox overrides `View`, `TextField`, `IconButton`, `Button`, `Listbox`
+      and `Cell` classes in the same `@layer shared`. Its rules nest under marker
+      classes (`.root` on the wrapper and the selected-items group, `.menu` on the
+      portaled listbox) so they win on specificity rather than stylesheet load
+      order. The input and toggle-button state resets repeat the `TextField` /
+      `IconButton` state selectors under the marker, so they keep beating them as
+      the unlayered Aphrodite styles did.
+    - The package now ships its bundled stylesheet at `dist/index.css`, which the
+      JS entry imports automatically.
+
+- b8a32c8: Migrate `DropdownCore` (the menu shared by `SingleSelect`, `MultiSelect` and
+  `ActionMenu`) and `ActionMenu` from Aphrodite to CSS Modules (WB-2485, CSS
+  Modules Phase 5 / Wave H). The public API is unchanged, including the `style` and
+  `dropdownStyle` overrides, which still win over the built-in styles.
+
+    - `dropdown-core.module.css` and `action-menu.module.css` replace the
+      Aphrodite stylesheets. They read the same `--wb-*` / `--wb-c-dropdown-*`
+      variables, so theming is unchanged.
+    - The menu container is portaled, so its rules nest under a `.menu` marker
+      class on the container. They override `View`, `BodyText` and `SearchField`
+      classes in the same `@layer shared` on specificity, not stylesheet load
+      order.
+    - Removed unused Aphrodite styles (`srOnly` in DropdownCore; `caret` and
+      `opener` in ActionMenu).
+    - The package now ships its bundled stylesheet at `dist/index.css`, which the
+      JS entry imports automatically.
+
+- 14e0d32: Migrate `OptionItem`, `ActionItem`, `SeparatorItem` and `Listbox` (plus the
+  internal `Check` / `Checkbox` indicators) from Aphrodite to CSS Modules
+  (WB-2485, CSS Modules Phase 5 / Wave H). The public API is unchanged: same
+  props, same DOM structure, same `style` overrides.
+
+    - Each component gets its own module (`option-item`, `check`, `checkbox`,
+      `action-item`, `separator-item` and `listbox` `.module.css`), replacing
+      the Aphrodite stylesheets. They read the same `--wb-*` / `--wb-c-dropdown-*` variables, so
+      theming (default / thunderblocks / syl-dark) is unchanged.
+    - The items override `Cell`, `View`, `PhosphorIcon` and `BodyText` classes,
+      which live in the same `@layer shared`. Every rule is nested under a `.root`
+      marker class so it wins on specificity, not on stylesheet load order. The
+      Aphrodite version was unlayered `!important` and beat every Cell state rule,
+      so the item focus/press rules also cover Cell's `:focus-visible:active`
+      combination.
+    - The dropdown theme adds `item.sizing.height` (40px), exposed to CSS as
+      `--wb-c-dropdown-item-sizing-height`. `ActionItem` reads its minimum height
+      from it, and `DROPDOWN_ITEM_HEIGHT` in JS comes from the same value, so the
+      two can't drift apart.
+    - The package now ships its bundled stylesheet at `dist/index.css`, which the
+      JS entry imports automatically.
+    - **Behavior change:** a consumer `style` passed to `Listbox` that sets `color`
+      now also applies when the listbox is disabled. Before, the disabled colour
+      won. Consumer overrides are unlayered and now outrank the component's
+      layered state styles for the same property.
+
+- d5316c4: Migrate `SelectOpener` (the default `SingleSelect` / `MultiSelect` opener) and
+  `CustomOpener` from Aphrodite to CSS Modules (WB-2485, CSS Modules Phase 5 /
+  Wave H). The public API is unchanged.
+
+    - `select-opener.module.css` and `custom-opener.module.css` replace the
+      Aphrodite stylesheets. They read the same `--wb-*` / `--wb-c-dropdown-*`
+      variables, so theming is unchanged. Focus rings use the shared
+      `--wb-focus-visible` mixin.
+    - The opener's modifier classes are declared in the old style-array order, so
+      every combination of disabled / readOnly / error / placeholder / pressed
+      resolves as before.
+    - The package now ships its bundled stylesheet at `dist/index.css`, which the
+      JS entry imports automatically. It's also exported as the
+      `@khanacademy/wonder-blocks-dropdown/css` subpath, and `sideEffects` is set
+      so bundlers keep the side-effect import.
+    - Note for apps with global button CSS: Aphrodite emitted the opener styles
+      unlayered and with `!important`, whereas the CSS Modules build emits them in
+      `@layer shared`. Unlayered page CSS that targets `button` or
+      `[type="button"]` (e.g. Tailwind v3 preflight, normalize.css, legacy
+      `button {}` rules) now wins over `SelectOpener` and `CustomOpener` styles
+      such as border, background, padding and color, regardless of specificity.
+      Scope that CSS or move it into a cascade layer.
+    - **Behavior change:** if a `CustomOpener` consumer's `styles.root` sets
+      `outline` or `box-shadow` at rest, that value now also applies while the
+      opener is focused, replacing the built-in focus ring. Before, the built-in
+      `:focus-visible` ring won. Consumer styles are unlayered and now outrank the
+      component's layered state styles for the same property. Consumers that want
+      a custom resting `box-shadow` and the WB focus ring should set the ring on
+      their own `:focus-visible`.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- aa5a8e1: Drop `aphrodite` from `peerDependencies`. These packages no longer import it
+  since their move to CSS Modules. Aphrodite styles passed through `style` props
+  still work: `@khanacademy/wonder-blocks-core`, which processes them, keeps
+  `aphrodite` as a peer dependency.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- 9c09ca7: Fix Stylelint warnings: use the `border.width.thin` and `border.width.medium` tokens, the `semanticColor.core.transparent` token, and logical properties (`inline-size`/`block-size`) instead of raw values and physical properties, and document the intentional raw values. Rendering is unchanged; the hashed class names change.
+- b9156f8: Declare `@khanacademy/wonder-blocks-button` as a dependency. `ActionMenu`'s
+  opener and `Combobox`'s selected items import `Button`, but the package
+  didn't list it, so the build bundled a private copy of `Button` (its JS and,
+  since Button's move to CSS Modules, its stylesheet) into the dropdown dist.
+  `Button` is now imported from the shared package instead.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [26cbb7b]
+- Updated dependencies [126a604]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [bfd43de]
+- Updated dependencies [e5b3a5e]
+- Updated dependencies [b43cd7b]
+- Updated dependencies [3e08381]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [7afdf5c]
+- Updated dependencies [378e580]
+- Updated dependencies [64734d2]
+- Updated dependencies [6eb8e6d]
+- Updated dependencies [958a36b]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-modal@9.0.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-cell@7.0.0
+    - @khanacademy/wonder-blocks-clickable@9.0.0
+    - @khanacademy/wonder-blocks-button@12.0.0
+    - @khanacademy/wonder-blocks-form@8.0.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-search-field@6.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+    - @khanacademy/wonder-blocks-announcer@1.1.3
+
 ## 11.0.4
 
 ### Patch Changes
