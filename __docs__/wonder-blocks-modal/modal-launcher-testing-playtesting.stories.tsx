@@ -55,13 +55,9 @@ export const SwappingModalContent: Story = {
             "closed",
         );
 
-        // The dialogs are keyed so that, as with two different dialog
-        // components, React replaces the first dialog instead of reusing its
-        // DOM.
         const modal =
             step === "second" ? (
                 <OnePaneDialog
-                    key="second"
                     title="Step 2"
                     content={
                         <BodyText>
@@ -85,7 +81,6 @@ export const SwappingModalContent: Story = {
                 />
             ) : (
                 <OnePaneDialog
-                    key="first"
                     title="Step 1"
                     content={
                         <BodyText>
