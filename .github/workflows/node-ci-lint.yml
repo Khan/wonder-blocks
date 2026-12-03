@@ -7,7 +7,7 @@ on:
 jobs:
     lint:
         name: Lint
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        runs-on: ubuntu-latest
         steps:
             - name: Checkout repository
               uses: actions/checkout@v5
@@ -63,6 +63,10 @@ jobs:
                   full: pnpm lint:ci .
                   limited-trigger: ${{ steps.js-ts-files.outputs.filtered }}
                   limited: pnpm lint:ci {}
+
+            - name: Stylelint
+              if: always() # CSS Modules migration: lint CSS files alongside ESLint
+              run: pnpm lint:css
 
             - name: Typecheck
               if: always() # always run this check until we update the eslint config

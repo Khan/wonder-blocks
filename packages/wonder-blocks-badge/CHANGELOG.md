@@ -1,5 +1,82 @@
 # @khanacademy/wonder-blocks-badge
 
+## 2.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- 514febc: Migrate `Badge`, `StatusBadge`, `NeutralBadge`, `DueBadge`, `GemBadge` and
+  `StreakBadge` from Aphrodite to CSS Modules (WB-2335, CSS Modules Phase 5 /
+  Wave G). The public component API is unchanged: same props, DOM structure, and
+  `styles` overrides.
+
+    - Each component has its own CSS module. `badge.module.css` holds `Badge`'s
+      layout, typography, icon and label styles. The variant colours go through
+      `--wb-c-badge--*` component tokens, as in `Banner`: each variant's module
+      (`status-badge`, `neutral-badge`, `due-badge`, `gem-badge`, `streak-badge`)
+      only assigns the tokens on the root, and `Badge`'s rules read them. Badge's
+      own defaults are assigned in a zero-specificity `:where(.badge)` block, so
+      results don't depend on stylesheet order. The variants no longer pass a
+      separate icon class: the icon reads the inherited `--wb-c-badge--color-icon`.
+      The focus ring uses the shared `--wb-focus-visible` CSS mixin instead of the
+      `focusStyles` JS export.
+    - `showBorder={false}` is applied as an inline style object, so it still wins
+      over the consumer's `styles.root`.
+    - **Behavior change (edge case):** with `showBorder={false}`, a `borderColor`
+      passed in `styles.root` as a _plain object_ used to win over the transparent
+      border, though an Aphrodite `StyleSheet` override did not. Both now lose to
+      `showBorder={false}`, as its documentation intends.
+    - The package now ships `dist/index.css` (auto side-effect import) and marks
+      `**/*.css` as `sideEffects`. `aphrodite` is dropped from `peerDependencies`
+      (the package no longer imports it).
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
+## 1.1.29
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+    - @khanacademy/wonder-blocks-icon@6.0.5
+    - @khanacademy/wonder-blocks-styles@0.4.3
+    - @khanacademy/wonder-blocks-typography@5.0.8
+
 ## 1.1.28
 
 ### Patch Changes

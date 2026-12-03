@@ -1,5 +1,110 @@
 # @khanacademy/wonder-blocks-labeled-field
 
+## 5.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- 87c0fc7: Migrate `LabeledField` from Aphrodite to CSS Modules (WB-2332, CSS Modules
+  Phase 5 / Wave D). The public component API is unchanged — same props, same DOM
+  structure, and the same `styles.root` / `styles.label` / `styles.contextLabel` /
+  `styles.description` / `styles.error` / `styles.readOnlyMessage` /
+  `styles.additionalHelperMessage` overrides — so this is an internal styling
+  refactor.
+
+    - Styling now lives in `labeled-field.module.css`. Theming (default /
+      thunderblocks / syl-dark) is unchanged: the module reads the same
+      `--wb-c-labeled-field-*` variables that `build:css` already emits from
+      `src/theme/*`, switched on `[data-wb-theme]`.
+    - The `error` and `disabled` axes stay in JS as conditional class names — both
+      are derived from the field child's props rather than from the element's own
+      DOM state — and are composed through the existing `style` prop.
+    - Every rule in the module is nested inside a `root` marker class, now applied
+      to the outermost element. The component overrides `font-size`, `line-height`,
+      `font-weight` and `flex-direction` on `BodyText`, `View` and `PhosphorIcon`,
+      which ship single-class rules in the same `@layer shared`; Aphrodite's
+      `!important` used to settle that contest, and the compound selector makes the
+      outcome depend on specificity instead of stylesheet load order.
+    - This is the first Wonder Blocks stylesheet to use CSS nesting, and nothing in
+      the build flattens it, so `dist/index.css` now ships native nesting. Every
+      nested selector is written with an explicit `&`, which puts the browser floor
+      at Chrome 112 / Safari 16.5 / Firefox 117.
+    - The package now ships `dist/index.css` (auto side-effect import) and exposes
+      it via the new `@khanacademy/wonder-blocks-labeled-field/css` subpath.
+    - Packaging fixes that come with the migration: `aphrodite` is dropped from
+      `peerDependencies` (the package no longer imports it), and
+      `@khanacademy/wonder-blocks-icon` is added to `dependencies` — it was already
+      imported for the error and read-only icons but missing from the manifest.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [a1002be]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+
+## 4.3.9
+
+### Patch Changes
+
+- Updated dependencies [5d07224]
+    - @khanacademy/wonder-blocks-layout@4.0.0
+
+## 4.3.8
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+    - @khanacademy/wonder-blocks-layout@3.2.3
+    - @khanacademy/wonder-blocks-typography@5.0.8
+
 ## 4.3.7
 
 ### Patch Changes
