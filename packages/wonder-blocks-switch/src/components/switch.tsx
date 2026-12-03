@@ -1,10 +1,19 @@
 import * as React from "react";
 
-import {AriaProps, View, addStyle} from "@khanacademy/wonder-blocks-core";
+import {
+    AriaProps,
+    FloatingReferenceAttributeName,
+    View,
+    addStyle,
+} from "@khanacademy/wonder-blocks-core";
+import type {FloatingReferenceProps} from "@khanacademy/wonder-blocks-core";
 import {PhosphorIcon} from "@khanacademy/wonder-blocks-icon";
 import {useId} from "react";
 import styles from "./switch.module.css";
 
+// `FloatingReferenceProps` are applied to the root element, so that floating
+// components (e.g. `Tooltip`) are anchored to the whole component rather than
+// to the inner `<input>` that the ref points at.
 type Props = Pick<
     AriaProps,
     "aria-labelledby" | "aria-label" | "aria-describedby"
@@ -42,7 +51,7 @@ type Props = Pick<
      * Adds CSS classes to the component.
      */
     className?: string;
-};
+} & FloatingReferenceProps;
 
 const StyledSpan = addStyle("span");
 const StyledInput = addStyle("input");
@@ -62,6 +71,7 @@ const Switch = React.forwardRef(function Switch(
         id,
         onChange,
         testId,
+        [FloatingReferenceAttributeName]: floatingReferenceId,
     } = props;
 
     const generatedUniqueId = useId();
@@ -103,6 +113,7 @@ const Switch = React.forwardRef(function Switch(
             style={combinedStyles}
             className={className}
             testId={testId}
+            {...{[FloatingReferenceAttributeName]: floatingReferenceId}}
         >
             <StyledInput
                 aria-describedby={ariaDescribedBy}

@@ -3,12 +3,19 @@ import * as React from "react";
 import {DetailCell} from "@khanacademy/wonder-blocks-cell";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
-import type {PropsFor, StyleType} from "@khanacademy/wonder-blocks-core";
+import {FloatingReferenceAttributeName} from "@khanacademy/wonder-blocks-core";
+import type {
+    FloatingReferenceProps,
+    PropsFor,
+    StyleType,
+} from "@khanacademy/wonder-blocks-core";
 
 import type {CellProps} from "../util/types";
 
 import styles from "./action-item.module.css";
 
+// `FloatingReferenceProps` are applied to the root element (the cell), so that
+// the whole item is the anchor of floating components (e.g. `Tooltip`).
 type ActionProps = {
     /**
      * Display text of the action item.
@@ -112,7 +119,7 @@ type ActionProps = {
      * Optional aria-label for the action item.
      */
     "aria-label"?: string;
-};
+} & FloatingReferenceProps;
 
 type DefaultProps = {
     disabled: ActionProps["disabled"];
@@ -160,6 +167,7 @@ class ActionItemInner extends React.Component<ActionItemInnerProps> {
             testId,
             active,
             "aria-label": ariaLabel,
+            [FloatingReferenceAttributeName]: floatingReferenceId,
             forwardedRef,
         } = this.props;
 
@@ -217,6 +225,7 @@ class ActionItemInner extends React.Component<ActionItemInnerProps> {
                 onClick={onClick}
                 active={active}
                 aria-label={ariaLabel}
+                {...{[FloatingReferenceAttributeName]: floatingReferenceId}}
                 ref={forwardedRef}
             />
         );

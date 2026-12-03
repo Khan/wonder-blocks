@@ -118,6 +118,12 @@ This file provides frontend development instructions for the Wonder Blocks desig
 - `AriaProps` includes: `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, etc.
 - Examples: `Breadcrumbs`, `TextField`
 
+**Floating Anchor Props:**
+- Add `FloatingReferenceProps` (from `@khanacademy/wonder-blocks-core`) to interactive components that can be the anchor of a `Tooltip` or `Popover`, and pass the `FloatingReferenceAttributeName` attribute along to the element floating content should anchor to (usually the root)
+- Needed when the component's ref doesn't point at that element (e.g. `Switch` and `Choice`, whose ref is the inner `<input>`). Components whose ref already points at their root (e.g. `DetailCell`, `ActionItem`) add it too, for consistency
+- Launchers pass it to the opener they render (e.g. `ModalLauncher`)
+- Don't add it to non-interactive components (e.g. `Banner`, typography, layout). Keyboard users can't focus them, so they'd never reach the tooltip; anchor it to an interactive element inside them instead
+
 **Styling Props:**
 - `style?: StyleType` - Custom styles for root element
 - `styles?: {root?, icon?}` - Custom styles for multiple elements

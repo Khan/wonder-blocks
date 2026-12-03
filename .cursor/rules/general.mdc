@@ -150,6 +150,14 @@ If it makes sense for a component to support ARIA-related props, include `AriaPr
 
 Examples: `Breadcrumbs`, `TextField`
 
+#### Floating Anchor Props
+
+If a component can be the anchor of a floating component (`Tooltip`, `Popover`), include the `FloatingReferenceProps` type from `@khanacademy/wonder-blocks-core` with the component props, and pass the `FloatingReferenceAttributeName` attribute along to the element the floating content should anchor to (usually the root element).
+
+* Only interactive components should support it. Non-interactive components (e.g. `Banner`, typography, layout) can't be focused, so keyboard users would never reach the tooltip; anchor it to an interactive element inside them instead.
+* It's needed when the component's ref doesn't point at that element (e.g. `Switch` and `Choice`, whose ref points at the inner `<input>`). Components whose ref already points at their root (e.g. `DetailCell`, `ActionItem`) add it too, so every anchor follows the same contract.
+* Launchers pass it to the opener they render (e.g. `ModalLauncher`).
+
 #### Styling Props
 
 * `style?: StyleType` - Custom styles applied to the root element of the component. Use for components with a single styleable element.
