@@ -1,5 +1,96 @@
 # @khanacademy/wonder-blocks-icon
 
+## 7.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- aa5a8e1: Drop `aphrodite` from `peerDependencies`. These packages no longer import it
+  since their move to CSS Modules. Aphrodite styles passed through `style` props
+  still work: `@khanacademy/wonder-blocks-core`, which processes them, keeps
+  `aphrodite` as a peer dependency.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- 82ae405: Migrate `PhosphorIcon`'s internal styles from Aphrodite to CSS Modules,
+  completing the `wonder-blocks-icon` migration (CSS Modules Phase 5 / Wave C,
+  WB-2331) — the package now has zero `aphrodite` imports.
+
+    - The static layout styles and size variants move to a colocated
+      `phosphor-icon.module.css` consuming `--wb-sizing-*` tokens, authored inside
+      the shared `@layer shared` cascade layer.
+    - The dynamic `mask-image` / `background-color` (driven by the `icon` and
+      `color` props) stay inline, and the static `mask-size` / `mask-repeat` /
+      `mask-position` are kept inline alongside them so they continue to route
+      through `processStyleList` → Aphrodite's vendor prefixer. The CSS Modules
+      pipeline has no autoprefixer, and `mask-*` still needs `-webkit-` on older
+      browsers, so this preserves the previous prefixed output exactly.
+
+    Also adopt RTL-safe logical properties (`inline-size` / `block-size` instead
+    of `width` / `height`) for the icon size classes in both `phosphor-icon.module.css`
+    and `icon.module.css`.
+
+    Public API and DOM output are unchanged.
+
+- 44dac93: Internal: migrate the `Icon` component from Aphrodite to CSS Modules as
+  the first real consumer of the new Rollup CSS pipeline (WB-2324 Phase
+  0.1). The public component API is unchanged — same props, same DOM
+  output. Consumers using `@khanacademy/wonder-blocks-icon` automatically
+  pick up the bundled `dist/index.css` via a side-effect import in the
+  JS entry; SSR consumers that can't process CSS imports may need a CSS
+  loader / mock in their build (standard webpack / Vite / Next.js setups
+  handle this out of the box).
+
+    A new package subpath, `@khanacademy/wonder-blocks-icon/css`, exposes
+    the extracted stylesheet for consumers that prefer to load it
+    explicitly.
+
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ad52f4b]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+
+## 6.0.5
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+
 ## 6.0.4
 
 ### Patch Changes

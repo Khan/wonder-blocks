@@ -59,7 +59,7 @@ Wonder Blocks uses [@storybook/addon-mcp](https://storybook.js.org/addons/@story
 In `.storybook/main.ts`:
 
 - **addon-mcp** is enabled with `toolsets: { dev: true, docs: true }`.
-- **experimentalComponentsManifest** is enabled so the addon can expose component metadata.
+- **componentsManifest** is enabled so the addon can expose component metadata.
 
 Typical MCP tools you can use (names may vary by addon version):
 
@@ -76,6 +76,7 @@ For full setup (clone, run locally, configure `mcp.json`), see [Installing the M
 - **Packages:** `packages/wonder-blocks-*/` – each package has `src/`, exports in `src/index.ts`.
 - **Stories & docs:** `__docs__/` – all Storybook stories and MDX live here, grouped by package (e.g. `__docs__/wonder-blocks-button/`).
 - **Conventions:** See `CLAUDE.md` for coding standards and component patterns. Use `pnpm lint` and `pnpm typecheck` before submitting.
+- **Styling:** Component styles are CSS Modules (colocated `*.module.css` files), not Aphrodite. See [Styling Wonder Blocks Components](__docs__/styling-wonder-blocks-components.mdx) for the conventions, and run `pnpm lint:css` before submitting.
 - **Agent skills:** `.agents/skills/storybook/SKILL.md` (for `*.stories.tsx`), `.agents/skills/unit-tests/SKILL.md` (for `*.test.ts(x)`), `.agents/skills/component-spec/SKILL.md` (for taking a new component from spec to a PR stack).
 
 ## Commands
