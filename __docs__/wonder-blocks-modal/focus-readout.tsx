@@ -48,7 +48,7 @@ export const FocusReadout = () => {
     }, []);
 
     return (
-        <View style={styles.focusReadout} aria-live="off">
+        <View style={styles.focusReadout}>
             <BodyText size="small">
                 <strong>Focused:</strong> {focused}
             </BodyText>
