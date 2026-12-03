@@ -1,5 +1,47 @@
 # @khanacademy/wonder-blocks-styles
 
+## 1.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- e4f0a12: Ship a CSS-Mixins-1 focus mixin at
+  `@khanacademy/wonder-blocks-styles/focus-styles.css`. Consumers with a PostCSS
+  pipeline that includes `postcss-import` and `@csstools/postcss-mixins` can
+  write:
+
+    ```css
+    @import "@khanacademy/wonder-blocks-styles/focus-styles.css";
+
+    .my-component:focus-visible {
+        @apply --wb-focus-visible;
+    }
+    ```
+
+    No JS surface or runtime changes; existing `focusStyles` Aphrodite helper is
+    untouched. Foundation for the CSS Modules migration tracked under WB-2120.
+
+- 415b002: - `wonder-blocks-styles`: Add CSS mixin counterparts to the `actionStyles` and `minTargetSizeStyles` JS exports for CSS Modules authors: `@khanacademy/wonder-blocks-styles/action-styles.css` (`--wb-action-inverse`) and `@khanacademy/wonder-blocks-styles/min-target-size-styles.css` (`--wb-min-target-size`).
+    - `wonder-blocks-popover`: `PopoverContentCore`'s light close button (`closeButtonLight`) now uses the `--wb-action-inverse` CSS mixin instead of the Aphrodite `actionStyles.inverse` style. No visual change.
+
+### Patch Changes
+
+- Updated dependencies [0c6d97d]
+- Updated dependencies [0b6c478]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+
+## 0.4.3
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+
 ## 0.4.2
 
 ### Patch Changes

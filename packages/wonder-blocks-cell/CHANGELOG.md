@@ -1,5 +1,144 @@
 # @khanacademy/wonder-blocks-cell
 
+## 7.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- 26cbb7b: Migrate `CompactCell` and `DetailCell` from Aphrodite to CSS Modules (WB-2330,
+  CSS Modules Phase 5 / Wave B). The public component API is unchanged — same
+  props, same DOM structure, and the same `style` / `styles` / `contentStyle`
+  overrides — so this is an internal styling refactor.
+
+    - `cell-core.module.css`, `common.module.css` and `detail-cell.module.css`
+      replace the three Aphrodite stylesheets. They reference the same `--wb-*`
+      token variables the Aphrodite code read from, so theming (default /
+      thunderblocks / syl-dark) is unchanged.
+    - Aphrodite merged the `style` array into a single generated class, so
+      precedence came from array order rather than specificity. The rules are
+      declared in that same order to reproduce it: `wrapper` → `detail` → `active`
+      → `clickable` → `disabled`, and `accessory` → `accessoryLeft` /
+      `accessoryRight` → `accessoryDisabled` → `accessoryActive`. `DetailCell`'s
+      wrapper padding is defined in `cell-core.module.css` (not
+      `detail-cell.module.css`) specifically so it is guaranteed to be emitted
+      after `.wrapper`, which sets the same properties at the same specificity.
+    - The subtitle's per-theme font override and the title's `line-height` override
+      stay as React inline styles rather than becoming CSS Module classes.
+      `BodyText`'s own module sets `font-size` / `line-height` on its variant
+      classes, so as classes these overrides would compete at equal specificity
+      across two packages and the winner would depend on stylesheet emission order.
+    - `width` / `height` become `inline-size` / `block-size` on the wrapper, the
+      horizontal rule and the two indicator bars. These are equivalent in every
+      writing mode Khan Academy ships (RTL locales are still `horizontal-tb`), and
+      the surrounding declarations were already logical (`inset-inline-start`,
+      `min-block-size`, `padding-block`). Two `inset-block-start` /
+      `inset-block-end` pairs also collapse to `inset-block`.
+    - **One deliberate behavior change.** Aphrodite applied `accessoryActive` after
+      the consumer's `styles.rightAccessory`, so on an _active_ cell the built-in
+      active colour beat a consumer-supplied `color`. That ordering was
+      inconsistent with every other slot in the component, where custom styles come
+      last. Consumer overrides now win there too. This only affects a consumer that
+      passes an Aphrodite stylesheet with a `color` to `styles.rightAccessory` on an
+      active cell — a plain style object already won before, since it became an
+      inline style.
+    - The package now ships its bundled stylesheet at `dist/index.css`, imported
+      automatically as a side-effect of the JS entry. Standard webpack / Vite /
+      Next.js setups pick this up with no changes; SSR consumers that can't process
+      CSS imports may need a CSS loader / mock in their build.
+    - Note for consumers who override Cell styles: Aphrodite emitted these rules
+      unlayered, whereas the CSS Modules build emits them in `@layer shared`.
+      Unlayered consumer CSS now wins over Cell's own styles regardless of
+      specificity, so overrides that previously needed `!important` may no longer,
+      and stylesheets that were previously losing to Cell may now start taking
+      effect. Overrides passed through the `style` / `styles` / `contentStyle` props
+      are unaffected — those still route through Aphrodite and continue to win.
+
+- f52e4cd: Add `"sideEffects": ["**/*.css"]` and a conditional `./css` export for the component stylesheet (`import` → `dist/es/index.css`, `require` → `dist/index.css`) to the package.json. List the `types` condition first in the `.` export.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- aa5a8e1: Drop `aphrodite` from `peerDependencies`. These packages no longer import it
+  since their move to CSS Modules. Aphrodite styles passed through `style` props
+  still work: `@khanacademy/wonder-blocks-core`, which processes them, keeps
+  `aphrodite` as a peer dependency.
+- b66b7b7: Extend `processStyleList` to accept CSS Module class names (WB-2325, CSS
+  Modules Phase 1).
+
+    - `StyleType` is widened to also accept `string` (and nested arrays of
+      strings). Existing `CSSProperties` / falsy / nested-array values continue
+      to work unchanged.
+    - `processStyleList` now sorts each leaf into one of three buckets:
+      Aphrodite stylesheets (detected via the existing `_definition` symbol)
+      → `css(...)`; plain strings → appended to `className`; plain objects
+      without `_definition` → forwarded as inline `style`. Non-string,
+      non-object truthy leaves are silently ignored.
+
+    The Cell / DatePicker / Modal patches are call-site fixes for latent
+    spread-of-`StyleType` bugs that the widened union now flags at type-check
+    time. Behavior is preserved or improved (no more accidental `{0: 'f',
+1: 'o', ...}` results when a non-object slips into a spread).
+
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [126a604]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ea22448]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-clickable@9.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
+## 6.4.2
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+    - @khanacademy/wonder-blocks-clickable@8.3.4
+    - @khanacademy/wonder-blocks-styles@0.4.3
+    - @khanacademy/wonder-blocks-typography@5.0.8
+
 ## 6.4.1
 
 ### Patch Changes

@@ -18,6 +18,7 @@ import type {
     PopperUpdateFn,
 } from "../util/types";
 import RefTracker from "../util/ref-tracker";
+import styles from "./tooltip-popper.module.css";
 
 type Props = {
     /**
@@ -230,22 +231,26 @@ export default class TooltipPopper extends React.Component<Props, State> {
         // to our own TooltipBubbleProps.
         const bubbleProps = {
             placement,
-            style: {
-                // NOTE(jeresig): We can't just use `popperProps.style` here
-                // as the TypeScript type doesn't match Aphrodite's CSS TypeScript
-                // props (as it doesn't camelCase props). So we just copy over the
-                // props that we need, instead.
-                top: popperProps.style.top,
-                left: popperProps.style.left,
-                bottom: popperProps.style.bottom,
-                right: popperProps.style.right,
-                position: popperProps.style.position,
-                transform: popperProps.style.transform,
+            style: [
+                {
+                    // NOTE(jeresig): We can't just use `popperProps.style` here
+                    // as the TypeScript type doesn't match Aphrodite's CSS
+                    // TypeScript props (as it doesn't camelCase props). So we
+                    // just copy over the props that we need, instead.
+                    top: popperProps.style.top,
+                    left: popperProps.style.left,
+                    bottom: popperProps.style.bottom,
+                    right: popperProps.style.right,
+                    position: popperProps.style.position,
+                    transform: popperProps.style.transform,
+                },
                 // We hide the content if the popper isn't ready yet. This
                 // makes it so users do not see the tooltip in the wrong place
-                // while it re-positions itself
-                visibility: !isReady ? "hidden" : undefined,
-            },
+                // while it re-positions itself. It's a class rather than an
+                // inline style so consumer tests (which mock CSS) aren't
+                // affected; see tooltip-popper.module.css.
+                !isReady && styles.hidden,
+            ],
             updateBubbleRef: this._bubbleRefTracker.updateRef,
             tailOffset: {
                 bottom: popperProps.arrowProps.style.bottom,
