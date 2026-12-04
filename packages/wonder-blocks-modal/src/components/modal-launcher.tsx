@@ -209,26 +209,16 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
     React.useEffect(() => {
         const wasOpened = prevControlledOpenedRef.current;
         prevControlledOpenedRef.current = controlledOpened;
-        if (wasOpened !== true || controlledOpened !== false) {
-            return;
+        if (wasOpened === true && controlledOpened === false) {
+            // Wait for anything else that moves focus at the same time (e.g.
+            // another modal opening) before checking whether focus was lost.
+            schedule.animationFrame(() => {
+                if (isFocusLost()) {
+                    returnFocus();
+                }
+            });
         }
-
-        const focusElement =
-            (closedFocusId && document.getElementById(closedFocusId)) ||
-            lastElementFocusedOutsideModalRef.current;
-        if (focusElement == null) {
-            return;
-        }
-
-        // Wait for the modal to leave the DOM, and for anything else that
-        // moves focus at the same time (e.g. another modal opening), before
-        // checking whether focus was lost.
-        schedule.animationFrame(() => {
-            if (isFocusLost()) {
-                focusElement.focus();
-            }
-        });
-    }, [controlledOpened, closedFocusId, schedule]);
+    }, [controlledOpened, returnFocus, schedule]);
 
     const renderModal = React.useCallback((): ModalElement => {
         if (typeof modal === "function") {
