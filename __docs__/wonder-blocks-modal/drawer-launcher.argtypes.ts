@@ -101,7 +101,7 @@ export default {
             type: {summary: "boolean"},
         },
         description:
-            "Controls modal visibility. Requires onClose. Forbids children.",
+            "Controls modal visibility. Requires onClose. Forbids children. When `opened` changes to false, focus returns to `closedFocusId` or to the element that opened the drawer, unless focus has already moved to another element.",
     },
 
     onClose: {

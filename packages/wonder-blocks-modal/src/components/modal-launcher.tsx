@@ -13,6 +13,7 @@ import FocusTrap from "./focus-trap";
 import ModalBackdrop from "./modal-backdrop";
 import ScrollDisabler from "./scroll-disabler";
 import type {ModalElement} from "../util/types";
+import {isFocusLost} from "../util/is-focus-lost";
 import ModalContext from "./modal-context";
 import styles from "./modal-launcher.module.css";
 
@@ -73,6 +74,10 @@ type Props = Readonly<{
      * when using this prop.  `onClose` should always be used and `children`
      * should never be used with this prop.  Not doing so will result in an
      * error being thrown.
+     *
+     * When `opened` changes from `true` to `false`, focus returns to
+     * `closedFocusId` or to the element that opened the modal. If focus has
+     * already moved to another element by then, it's left there.
      */
     opened?: boolean;
 
@@ -200,6 +205,25 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
         onClose?.();
         returnFocus();
     }, [onClose, returnFocus]);
+
+    // Also return focus when the parent closes a controlled modal by setting
+    // `opened` to `false` without calling `closeModal`. Only do it if focus
+    // was lost, so we don't take focus away from an element that was focused
+    // in the meantime.
+    const prevControlledOpenedRef = React.useRef(controlledOpened);
+    React.useEffect(() => {
+        const wasOpened = prevControlledOpenedRef.current;
+        prevControlledOpenedRef.current = controlledOpened;
+        if (wasOpened === true && controlledOpened === false) {
+            // Wait for anything else that moves focus at the same time before
+            // checking whether focus was lost.
+            schedule.animationFrame(() => {
+                if (isFocusLost()) {
+                    returnFocus();
+                }
+            });
+        }
+    }, [controlledOpened, returnFocus, schedule]);
 
     const renderModal = React.useCallback((): ModalElement => {
         if (typeof modal === "function") {
