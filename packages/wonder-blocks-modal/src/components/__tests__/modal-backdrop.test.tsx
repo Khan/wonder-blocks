@@ -1,5 +1,5 @@
 import * as React from "react";
-import {render, screen, fireEvent, waitFor} from "@testing-library/react";
+import {act, render, screen, fireEvent, waitFor} from "@testing-library/react";
 import {userEvent} from "@testing-library/user-event";
 
 import ModalBackdrop from "../modal-backdrop";
@@ -247,6 +247,14 @@ describe("ModalBackdrop", () => {
     });
 
     describe("when the dialog changes", () => {
+        beforeEach(() => {
+            jest.useFakeTimers();
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
         const StepDialog = ({
             title,
             actionLabel,
@@ -266,7 +274,7 @@ describe("ModalBackdrop", () => {
             actionLabel: string;
         }) => <StepDialog {...props} />;
 
-        test("it focuses the new dialog when the key changes", async () => {
+        test("it focuses the new dialog when the key changes", () => {
             // Arrange
             const {rerender} = render(
                 <ModalBackdrop onCloseModal={() => {}}>
@@ -277,11 +285,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            await waitFor(() =>
-                expect(
-                    screen.getByRole("button", {name: "Close modal"}),
-                ).toHaveFocus(),
-            );
+            act(() => jest.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Continue"}).focus();
 
             // Act
@@ -294,16 +298,15 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
+            act(() => jest.runOnlyPendingTimers());
 
             // Assert
-            await waitFor(() =>
-                expect(
-                    screen.getByRole("button", {name: "Close modal"}),
-                ).toHaveFocus(),
-            );
+            expect(
+                screen.getByRole("button", {name: "Close modal"}),
+            ).toHaveFocus();
         });
 
-        test("it focuses the new dialog when the component type changes", async () => {
+        test("it focuses the new dialog when the component type changes", () => {
             // Arrange
             const {rerender} = render(
                 <ModalBackdrop onCloseModal={() => {}}>
@@ -314,11 +317,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            await waitFor(() =>
-                expect(
-                    screen.getByRole("button", {name: "Close modal"}),
-                ).toHaveFocus(),
-            );
+            act(() => jest.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Continue"}).focus();
 
             // Act
@@ -331,16 +330,15 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
+            act(() => jest.runOnlyPendingTimers());
 
             // Assert
-            await waitFor(() =>
-                expect(
-                    screen.getByRole("button", {name: "Close modal"}),
-                ).toHaveFocus(),
-            );
+            expect(
+                screen.getByRole("button", {name: "Close modal"}),
+            ).toHaveFocus();
         });
 
-        test("it keeps focus in place when the same dialog re-renders", async () => {
+        test("it keeps focus in place when the same dialog re-renders", () => {
             // Arrange
             const {rerender} = render(
                 <ModalBackdrop onCloseModal={() => {}}>
@@ -351,11 +349,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            await waitFor(() =>
-                expect(
-                    screen.getByRole("button", {name: "Close modal"}),
-                ).toHaveFocus(),
-            );
+            act(() => jest.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Continue"}).focus();
 
             // Act
@@ -368,8 +362,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            // Give a scheduled focus change the chance to run.
-            await new Promise((resolve) => setTimeout(resolve, 0));
+            act(() => jest.runOnlyPendingTimers());
 
             // Assert
             expect(
