@@ -1,5 +1,93 @@
 # @khanacademy/wonder-blocks-core
 
+## 13.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+- ad52f4b: `processStyleList` (used by `View`, `Text` and `addStyle`) now returns plain
+  style objects as the DOM `style` attribute when the style list contains no
+  Aphrodite stylesheets, instead of wrapping them into a generated Aphrodite
+  class.
+
+    - **What changes:** with only CSS Module class names and plain objects in
+      `style`, the plain objects render as `style="…"`. They still win over the CSS
+      Module rules (which live in a cascade layer), as they did before. Dynamic
+      values no longer generate and inject a new Aphrodite class each.
+    - **What stays the same:** lists that include an Aphrodite stylesheet keep the
+      previous behavior, so the stylesheet's pseudo-class and media query rules can
+      still override the inline values. Plain objects with nested keys
+      (pseudo-selectors, media queries, keyframe objects, array fallbacks) also
+      keep going through Aphrodite.
+    - **Note for consumers:** tests or snapshots that match the generated
+      `inlineStyles_*` class name on such elements will see a `style` attribute
+      instead. Prefixes that Aphrodite added automatically (for example
+      `-webkit-user-select`) are not added to the `style` attribute.
+
+### Minor Changes
+
+- 185dbbc: Move `addStyle`'s element resets from Aphrodite to CSS Modules (WB-2330, CSS
+  Modules Phase 5). The `button` reset (`margin: 0`, plus Firefox's
+  `::-moz-focus-inner` border) now lives in `add-style.module.css`, in the nested
+  `shared.reset` cascade layer, instead of an unlayered Aphrodite class with
+  `!important`.
+
+    - **What changes:** CSS Modules rules on an `addStyle("button")` element can
+      now override the reset. Previously the Aphrodite reset beat every layered
+      rule, so a component migrated to CSS Modules couldn't set a margin on its
+      button. Aphrodite styles passed through `style` still override the reset, as
+      before.
+    - No migrated Wonder Blocks component sets a margin on its button element, so
+      rendering is unchanged.
+    - **Note for consumers:** unlayered page CSS that targets buttons globally
+      (for example `button { margin: 4px }`) now beats the reset on Wonder Blocks
+      buttons. Before, the reset's `!important` won. Scope such rules or put them
+      in a cascade layer.
+
+- b66b7b7: Extend `processStyleList` to accept CSS Module class names (WB-2325, CSS
+  Modules Phase 1).
+
+    - `StyleType` is widened to also accept `string` (and nested arrays of
+      strings). Existing `CSSProperties` / falsy / nested-array values continue
+      to work unchanged.
+    - `processStyleList` now sorts each leaf into one of three buckets:
+      Aphrodite stylesheets (detected via the existing `_definition` symbol)
+      → `css(...)`; plain strings → appended to `className`; plain objects
+      without `_definition` → forwarded as inline `style`. Non-string,
+      non-object truthy leaves are silently ignored.
+
+    The Cell / DatePicker / Modal patches are call-site fixes for latent
+    spread-of-`StyleType` bugs that the widened union now flags at type-check
+    time. Behavior is preserved or improved (no more accidental `{0: 'f',
+1: 'o', ...}` results when a non-object slips into a spread).
+
+- dbb8f0f: Migrate the internal styles of `View` and `Text` from Aphrodite to CSS
+  Modules (WB-2330, CSS Modules Phase 5 / Wave B).
+
+    - `View`'s default flexbox styles and `Text`'s antialiasing / header-margin
+      styles now live in colocated `view.module.css` / `text.module.css` files,
+      authored inside the shared `@layer shared` cascade layer.
+    - The class names route through the existing `addStyle` / `processStyleList`
+      pipeline (Phase 1), so consumer-provided Aphrodite styles, inline styles,
+      and `className` props continue to compose exactly as before.
+
+    Public API is unchanged (additive, no behavior change). The Aphrodite engine
+    in `wonder-blocks-core`'s utilities is intentionally retained so consumers
+    can still pass Aphrodite styles via the `style` prop.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+
 ## 12.5.0
 
 ### Minor Changes

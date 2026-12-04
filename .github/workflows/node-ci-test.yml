@@ -10,7 +10,7 @@ on:
 jobs:
     test:
         name: Test
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        runs-on: ubuntu-latest
         strategy:
             matrix:
                 shard: ["1/2", "2/2"]

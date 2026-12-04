@@ -1,5 +1,81 @@
 # @khanacademy/wonder-blocks-typography
 
+## 6.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- ea22448: Migrate the internal styles of `Heading`, `BodyText`, and `BodyMonospace`
+  from Aphrodite to CSS Modules (WB-2331, CSS Modules Phase 5 / Wave C).
+
+    - Each component's size/weight variants now live in colocated
+      `heading.module.css` / `body-text.module.css` / `body-monospace.module.css`
+      files, consuming the `--wb-font-*` design tokens and authored inside the
+      shared `@layer shared` cascade layer.
+    - The class names route through the existing `Text` / `processStyleList`
+      pipeline (Phase 1), so consumer-provided Aphrodite styles, inline styles,
+      and `style` props continue to compose exactly as before.
+    - The package now ships a bundled `dist/index.css`, auto-imported via a
+      side-effect import in the JS entry. SSR consumers that can't process CSS
+      imports may need a CSS loader / mock in their build (standard webpack /
+      Vite / Next.js setups handle this out of the box).
+
+    Public API is unchanged. The Aphrodite `styles` export
+    (`import {styles} from "@khanacademy/wonder-blocks-typography"`) is
+    intentionally retained for cross-package consumers, so the package still
+    imports Aphrodite for that export.
+
+- a1002be: Add `typographyClassNames` to `@khanacademy/wonder-blocks-typography`: a CSS
+  Modules counterpart of the Aphrodite `styles` export, with the same keys (for
+  example `typographyClassNames.BodyTextMediumMediumWeight`). Each value is the
+  class (or pair of classes) that `Heading`, `BodyText` and `BodyMonospace`
+  already render with, so it declares exactly the same properties. Pass it
+  through the Wonder Blocks `style` prop.
+
+    The Aphrodite `styles` export is unchanged and still exported, as it is still
+    consumed outside this repo (including as a spreadable object).
+
+    `TextField`, `TextArea`, `SearchField` and `Tab` now use `typographyClassNames`
+    instead of `styles`. Rendered output is unchanged. Unlike the Aphrodite styles,
+    the classes are emitted in `@layer shared`, so Aphrodite styles on the same
+    element win regardless of their position in the `style` array. That's why:
+
+    - `SearchField` drops `display: flex` from its input reset; the typography
+      style that followed it in the array always overrode it to `display: block`,
+      so it never applied.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ad52f4b]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+
+## 5.0.8
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+
 ## 5.0.7
 
 ### Patch Changes

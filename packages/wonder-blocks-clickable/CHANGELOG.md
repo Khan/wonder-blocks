@@ -1,5 +1,80 @@
 # @khanacademy/wonder-blocks-clickable
 
+## 9.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- 126a604: Migrate `Clickable` from Aphrodite to CSS Modules (WB-2330, CSS Modules Phase 5).
+  The public component API is unchanged — same props, same DOM structure, and the
+  same `style` / `className` overrides — so this is an internal styling refactor.
+
+    - The four base rules (element reset, `cursor: pointer`, the default focus ring,
+      and the disabled state) now live in `clickable.module.css` and are composed as
+      class-name strings through the existing `style` prop, which
+      `processStyleList` routes to `className`. They reference the same `--wb-*`
+      token variables the Aphrodite version read from, so theming (default /
+      thunderblocks / syl-dark) is unchanged.
+    - All four rules are emitted into the nested layer `shared.reset` rather than as
+      unlayered Aphrodite. `Clickable`'s styles are base defaults that consumers
+      (`Cell`, `Pill`, `AccordionSectionHeader`, …) are expected to override, and
+      Aphrodite gave them that precedence by putting the caller's `style` prop last
+      in the array. Because rules directly in a layer outrank that layer's named
+      sub-layers, a consumer's own component styles now win regardless of the order
+      the bundler emits the two stylesheets in.
+    - The package now ships its bundled stylesheet at `dist/index.css`, imported
+      automatically as a side-effect of the JS entry. Standard webpack / Vite /
+      Next.js setups pick this up with no changes; SSR consumers that can't process
+      CSS imports may need a CSS loader / mock in their build.
+    - Note for consumers who override Clickable styles: Aphrodite emitted these
+      rules unlayered, whereas the CSS Modules build emits them in
+      `@layer shared.reset`. Unlayered consumer CSS now wins over Clickable's own
+      styles regardless of specificity, so overrides that previously needed
+      `!important` may no longer, and stylesheets that were previously losing to
+      Clickable may now start taking effect. Overrides passed through the `style`
+      prop are unaffected — those still route through Aphrodite and continue to win.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- aa5a8e1: Drop `aphrodite` from `peerDependencies`. These packages no longer import it
+  since their move to CSS Modules. Aphrodite styles passed through `style` props
+  still work: `@khanacademy/wonder-blocks-core`, which processes them, keeps
+  `aphrodite` as a peer dependency.
+- 9c09ca7: Fix Stylelint warnings: use the `border.width.thin` and `border.width.medium` tokens, the `semanticColor.core.transparent` token, and logical properties (`inline-size`/`block-size`) instead of raw values and physical properties, and document the intentional raw values. Rendering is unchanged; the hashed class names change.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
+## 8.3.4
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+    - @khanacademy/wonder-blocks-styles@0.4.3
+
 ## 8.3.3
 
 ### Patch Changes

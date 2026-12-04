@@ -293,7 +293,7 @@ describe("Tooltip", () => {
     });
 
     describe("accessibility", () => {
-        test("no id, sets identifier of TooltipBubble", async () => {
+        test("no id, sets identifier of the bubble", async () => {
             // Arrange
             const ue = userEvent.setup({
                 advanceTimers: jest.advanceTimersByTime,
@@ -316,7 +316,7 @@ describe("Tooltip", () => {
             expect(result).toHaveAttribute("id", expect.any(String));
         });
 
-        it("custom id, sets identifier of TooltipBubble", async () => {
+        it("custom id, sets identifier of the bubble", async () => {
             // Arrange
             const ue = userEvent.setup({
                 advanceTimers: jest.advanceTimersByTimeAsync,
