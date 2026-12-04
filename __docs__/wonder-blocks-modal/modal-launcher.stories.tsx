@@ -80,12 +80,6 @@ Intended for use with \`OnePaneDialog\`, \`FlexibleDialog\`, or modal Building B
 For conditionally rendering modals, ensure there is only one \`ModalLauncher\` in
 your component tree. A launcher needs to stay mounted on the current page to
 properly handle the user's keyboard focus on close of modals.
-
-When using \`opened\` (controlled), close the modal from your own UI by calling
-the \`closeModal\` function passed to the \`modal\` render function, not by setting
-\`opened\` to \`false\` directly. Only \`closeModal\` returns focus when the modal
-closes.
-
 Read [more details on Confluence](https://khanacademy.atlassian.net/wiki/spaces/FRONTEND/blog/2025/11/24/4454383789/Wonder+Blocks+Modal+Tips+Tricks).
 
 ### Usage
@@ -313,7 +307,7 @@ export const TriggeringProgrammatically: StoryComponentType = () => {
 TriggeringProgrammatically.parameters = {
     docs: {
         description: {
-            story: "Sometimes you'll want to trigger a modal programmatically. This can be done by rendering `<ModalLauncher>` without any children and instead setting its `opened` prop to true. In this situation, `ModalLauncher` is a controlled component which means you'll also have to update `opened` to false in response to the `onClose` callback being triggered. It is necessary to use this method in this example, as `ActionMenu` cannot have a `ModalLauncher` element as a child, (it can only have `Item` elements as children), so launching a modal from a dropdown must be done programatically.\n\nTo close a controlled modal from your own UI (e.g. a Cancel button), call the `closeModal` function passed to the `modal` render function, as the Close Modal button does here. Don't set `opened` to false directly: `closeModal` calls `onClose` and returns focus to `closedFocusId` or to the element that opened the modal, but setting `opened` to false skips this and focus moves to the page body.",
+            story: "Sometimes you'll want to trigger a modal programmatically. This can be done by rendering `<ModalLauncher>` without any children and instead setting its `opened` prop to true. In this situation, `ModalLauncher` is a controlled component which means you'll also have to update `opened` to false in response to the `onClose` callback being triggered. It is necessary to use this method in this example, as `ActionMenu` cannot have a `ModalLauncher` element as a child, (it can only have `Item` elements as children), so launching a modal from a dropdown must be done programatically.",
         },
     },
 };
