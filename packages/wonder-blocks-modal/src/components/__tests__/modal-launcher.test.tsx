@@ -1,5 +1,5 @@
 import * as React from "react";
-import {render, screen, waitFor} from "@testing-library/react";
+import {render, screen, waitFor, within} from "@testing-library/react";
 import {userEvent} from "@testing-library/user-event";
 import {MemoryRouter} from "react-router-dom";
 import {CompatRouter} from "react-router-dom-v5-compat";
@@ -840,6 +840,136 @@ describe("ModalLauncher", () => {
 
         // Assert
         await waitFor(() => expect(openButton).toHaveFocus());
+    });
+
+    describe("when the dialog is swapped while open", () => {
+        const Step1Dialog = ({onContinue}: {onContinue: () => void}) => (
+            <OnePaneDialog
+                title="Step 1"
+                content={<View>First step</View>}
+                footer={<Button onClick={onContinue}>Continue</Button>}
+            />
+        );
+
+        const Step2Dialog = () => (
+            <OnePaneDialog
+                title="Step 2"
+                content={<View>Second step</View>}
+                footer={<Button>Done</Button>}
+            />
+        );
+
+        test("it moves focus into the new dialog when the dialog's key changes", async () => {
+            // Arrange
+            const ModalLauncherWrapper = () => {
+                const [step, setStep] = React.useState<
+                    "closed" | "first" | "second"
+                >("closed");
+
+                return (
+                    <View>
+                        <Button onClick={() => setStep("first")}>
+                            Open modal
+                        </Button>
+                        <ModalLauncher
+                            opened={step !== "closed"}
+                            onClose={() => setStep("closed")}
+                            modal={
+                                step === "second" ? (
+                                    <OnePaneDialog
+                                        key="second"
+                                        title="Step 2"
+                                        content={<View>Second step</View>}
+                                        footer={<Button>Done</Button>}
+                                    />
+                                ) : (
+                                    <OnePaneDialog
+                                        key="first"
+                                        title="Step 1"
+                                        content={<View>First step</View>}
+                                        footer={
+                                            <Button
+                                                onClick={() =>
+                                                    setStep("second")
+                                                }
+                                            >
+                                                Continue
+                                            </Button>
+                                        }
+                                    />
+                                )
+                            }
+                        />
+                    </View>
+                );
+            };
+            render(<ModalLauncherWrapper />);
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Open modal"}),
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Continue"}),
+            );
+
+            // Assert
+            await waitFor(() =>
+                expect(
+                    within(
+                        screen.getByRole("dialog", {name: "Step 2"}),
+                    ).getByRole("button", {name: "Close modal"}),
+                ).toHaveFocus(),
+            );
+        });
+
+        test("it moves focus into the new dialog when the dialog's component type changes", async () => {
+            // Arrange
+            const ModalLauncherWrapper = () => {
+                const [step, setStep] = React.useState<
+                    "closed" | "first" | "second"
+                >("closed");
+
+                return (
+                    <View>
+                        <Button onClick={() => setStep("first")}>
+                            Open modal
+                        </Button>
+                        <ModalLauncher
+                            opened={step !== "closed"}
+                            onClose={() => setStep("closed")}
+                            modal={
+                                step === "second" ? (
+                                    <Step2Dialog />
+                                ) : (
+                                    <Step1Dialog
+                                        onContinue={() => setStep("second")}
+                                    />
+                                )
+                            }
+                        />
+                    </View>
+                );
+            };
+            render(<ModalLauncherWrapper />);
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Open modal"}),
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Continue"}),
+            );
+
+            // Assert
+            await waitFor(() =>
+                expect(
+                    within(
+                        screen.getByRole("dialog", {name: "Step 2"}),
+                    ).getByRole("button", {name: "Close modal"}),
+                ).toHaveFocus(),
+            );
+        });
     });
 
     test("if `closedFocusId` is passed, shift focus to specified element after the modal closes", async () => {
