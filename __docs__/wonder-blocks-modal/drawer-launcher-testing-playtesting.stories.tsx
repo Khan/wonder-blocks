@@ -33,21 +33,21 @@ const styles = StyleSheet.create({
 });
 
 /**
- * Repro: closing the drawer with `opened={false}` doesn't return focus.
+ * Closing the drawer with `opened={false}` returns focus.
  *
  * `DrawerLauncher` returns focus to the element that opened the drawer (or
- * `closedFocusId`) only when the drawer closes through `closeModal`, Escape
- * or the backdrop. When the parent closes it by setting `opened` to `false`,
- * focus isn't returned.
+ * `closedFocusId`) when the drawer closes through `closeModal`, Escape or the
+ * backdrop, and also when the parent closes it by setting `opened` to
+ * `false`. The `opened={false}` case only moves focus if it was lost (on
+ * `<body>` or on a removed element).
  *
  * To test:
  * 1. Click "Open drawer" (or press Enter on it).
- * 2. Press Escape. Focus returns to "Open drawer" (works as expected).
+ * 2. Press Escape. Focus returns to "Open drawer".
  * 3. Open the drawer again, Tab to "Cancel (opened=false)" and press Enter.
- * 4. Expected: focus returns to "Open drawer".
- *    Actual: focus is on `<body>`.
- * 5. For comparison, "Cancel (closeModal)" closes through `closeModal` and
- *    returns focus to "Open drawer".
+ *    Focus returns to "Open drawer".
+ * 4. Open the drawer again and press "Cancel (closeModal)". Focus returns to
+ *    "Open drawer".
  */
 export const ClosingWithOpenedFalse: Story = {
     render: function Render() {
@@ -66,9 +66,8 @@ export const ClosingWithOpenedFalse: Story = {
                             content={
                                 <View>
                                     <BodyText>
-                                        Both buttons close the drawer. Only the
-                                        one that uses `closeModal` returns focus
-                                        to &quot;Open drawer&quot;.
+                                        Both buttons close the drawer and return
+                                        focus to &quot;Open drawer&quot;.
                                     </BodyText>
                                     <View style={styles.actions}>
                                         <Button

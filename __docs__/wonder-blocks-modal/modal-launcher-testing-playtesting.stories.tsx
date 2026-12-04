@@ -194,21 +194,21 @@ const Step2Dialog = ({
 );
 
 /**
- * Repro: closing the modal with `opened={false}` doesn't return focus.
+ * Closing the modal with `opened={false}` returns focus.
  *
  * `ModalLauncher` returns focus to the element that opened the modal (or
- * `closedFocusId`) only when the modal closes through `closeModal`, Escape or
- * the backdrop. When the parent closes it by setting `opened` to `false`,
- * focus isn't returned.
+ * `closedFocusId`) when the modal closes through `closeModal`, Escape or the
+ * backdrop, and also when the parent closes it by setting `opened` to
+ * `false`. The `opened={false}` case only moves focus if it was lost (on
+ * `<body>` or on a removed element).
  *
  * To test:
  * 1. Click "Open modal" (or press Enter on it).
- * 2. Press Escape. Focus returns to "Open modal" (works as expected).
+ * 2. Press Escape. Focus returns to "Open modal".
  * 3. Open the modal again, Tab to "Cancel (opened=false)" and press Enter.
- * 4. Expected: focus returns to "Open modal".
- *    Actual: focus is on `<body>`.
- * 5. For comparison, "Cancel (closeModal)" closes through `closeModal` and
- *    returns focus to "Open modal".
+ *    Focus returns to "Open modal".
+ * 4. Open the modal again and press "Cancel (closeModal)". Focus returns to
+ *    "Open modal".
  */
 export const ClosingWithOpenedFalse: Story = {
     render: function Render() {
@@ -225,9 +225,8 @@ export const ClosingWithOpenedFalse: Story = {
                             title="Close this modal"
                             content={
                                 <BodyText>
-                                    Both buttons close the modal. Only the one
-                                    that uses `closeModal` returns focus to
-                                    &quot;Open modal&quot;.
+                                    Both buttons close the modal and return
+                                    focus to &quot;Open modal&quot;.
                                 </BodyText>
                             }
                             footer={
