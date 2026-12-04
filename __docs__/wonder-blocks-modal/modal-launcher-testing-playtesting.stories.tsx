@@ -34,20 +34,22 @@ const styles = StyleSheet.create({
 });
 
 /**
- * Repro: swapping the modal's content doesn't move focus into the new dialog.
+ * Swapping the modal's dialog moves focus into the new dialog.
  *
- * `ModalLauncher` only moves focus into the modal when the modal mounts. When
- * one dialog replaces another in the same launcher, the focused button is
- * removed with the first dialog and focus drops to `<body>`.
+ * When one dialog replaces another in the same launcher (the dialog's
+ * component type or `key` changes), the focused button is removed with the
+ * first dialog. `ModalLauncher` then moves focus into the new dialog, the same
+ * way it does when the modal opens.
+ *
+ * Both steps here use `OnePaneDialog`, so each one needs a different `key`.
+ * Without it, React keeps the same dialog, and focus drops to `<body>` when
+ * the focused button is removed.
  *
  * To test:
  * 1. Click "Open modal" (or press Enter on it).
  * 2. Focus moves to the close button of "Step 1".
  * 3. Tab to "Continue" and press Enter.
- * 4. Expected: focus moves into the "Step 2" dialog.
- *    Actual: focus is on `<body>`. Pressing Tab moves focus to the start of
- *    the modal again, but screen reader users aren't told about the new
- *    dialog.
+ * 4. Focus moves to the close button of the "Step 2" dialog.
  */
 export const SwappingOnePaneDialogComponents: Story = {
     render: function Render() {
@@ -55,9 +57,13 @@ export const SwappingOnePaneDialogComponents: Story = {
             "closed",
         );
 
+        // The dialogs are keyed so that, as with two different dialog
+        // components, React replaces the first dialog instead of reusing its
+        // DOM.
         const modal =
             step === "second" ? (
                 <OnePaneDialog
+                    key="second"
                     title="Step 2"
                     content={
                         <BodyText>
@@ -81,6 +87,7 @@ export const SwappingOnePaneDialogComponents: Story = {
                 />
             ) : (
                 <OnePaneDialog
+                    key="first"
                     title="Step 1"
                     content={
                         <BodyText>
@@ -111,21 +118,24 @@ export const SwappingOnePaneDialogComponents: Story = {
 };
 
 /**
- * Repro: swapping between two dialog components doesn't move focus into the
- * new dialog.
+ * Swapping between two dialog components moves focus into the new dialog,
+ * without a `key`.
  *
  * `Step1Dialog` and `Step2Dialog` both render a `OnePaneDialog`, but they're
- * different components, so React replaces the dialog when the step changes.
- * `ModalLauncher` only moves focus into the modal when the modal mounts, so
- * the focused button is removed with the first dialog and focus drops to
- * `<body>`.
+ * different components. When the step changes, the component type of the
+ * dialog passed to `modal` changes, so React replaces the dialog and
+ * `ModalLauncher` moves focus into the new one.
+ *
+ * Note: Define the step components outside of render. A component defined
+ * inside another component's render is a new type on every render, so the
+ * dialog would remount (and focus would move) on every re-render.
  *
  * To test:
  * 1. Click "Open modal" (or press Enter on it).
  * 2. Tab to "Continue" and press Enter.
- * 3. Expected: focus moves into the "Step 2" dialog.
- *    Actual: focus is on `<body>`.
- * 4. Tab to "Done" and press Enter. Focus returns to "Open modal".
+ * 3. Focus moves to the close button of "Step 2".
+ * 4. Tab to "Done" and press Enter.
+ * 5. Focus returns to "Open modal".
  */
 export const SwappingDialogWrapperComponents: Story = {
     render: function Render() {

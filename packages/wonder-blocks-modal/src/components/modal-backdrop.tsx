@@ -96,6 +96,15 @@ const ModalBackdrop = ({
     const backdropRef = React.useRef<HTMLElement | null>(null);
     const [mousePressedOutside, setMousePressedOutside] = React.useState(false);
 
+    // React replaces the dialog (and removes the focused element with it)
+    // when the dialog's component type or `key` changes, e.g. when one step
+    // of a flow swaps in a different dialog. Tracking both lets us move focus
+    // into the new dialog, as we do when the modal first opens. We can only
+    // see the root element here, not what it renders, so steps that reuse the
+    // same dialog component need a different `key` each.
+    const dialogType = children?.type;
+    const dialogKey = children?.key;
+
     React.useEffect(() => {
         // eslint-disable-next-line import/no-deprecated
         const node = ReactDOM.findDOMNode(backdropRef.current) as HTMLElement;
@@ -115,7 +124,7 @@ const ModalBackdrop = ({
         setTimeout(() => {
             firstFocusableElement?.focus();
         }, 0);
-    }, [initialFocusId]);
+    }, [initialFocusId, dialogType, dialogKey]);
 
     /**
      * When the user clicks on the gray backdrop area (i.e., the click came

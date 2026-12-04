@@ -1,5 +1,5 @@
 import * as React from "react";
-import {render, screen, fireEvent, waitFor} from "@testing-library/react";
+import {act, render, screen, fireEvent, waitFor} from "@testing-library/react";
 import {userEvent} from "@testing-library/user-event";
 
 import ModalBackdrop from "../modal-backdrop";
@@ -244,5 +244,122 @@ describe("ModalBackdrop", () => {
 
         // Assert
         await waitFor(() => expect(firstFocusableElement).toHaveFocus());
+    });
+
+    describe("when the dialog changes", () => {
+        beforeEach(() => {
+            jest.useFakeTimers();
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+        });
+
+        const StepDialog = ({
+            title,
+            actionLabel,
+        }: {
+            title: string;
+            actionLabel: string;
+        }) => (
+            <OnePaneDialog
+                title={title}
+                content={<div />}
+                footer={<button>{actionLabel}</button>}
+            />
+        );
+
+        const OtherStepDialog = (props: {
+            title: string;
+            actionLabel: string;
+        }) => <StepDialog {...props} />;
+
+        test("it focuses the new dialog when the key changes", () => {
+            // Arrange
+            const {rerender} = render(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <StepDialog
+                        key="first"
+                        title="Step 1"
+                        actionLabel="Continue"
+                    />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+            screen.getByRole("button", {name: "Continue"}).focus();
+
+            // Act
+            rerender(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <StepDialog
+                        key="second"
+                        title="Step 2"
+                        actionLabel="Done"
+                    />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+
+            // Assert
+            expect(
+                screen.getByRole("button", {name: "Close modal"}),
+            ).toHaveFocus();
+        });
+
+        test("it focuses the new dialog when the component type changes", () => {
+            // Arrange
+            const {rerender} = render(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <StepDialog title="Step 1" actionLabel="Continue" />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+            screen.getByRole("button", {name: "Continue"}).focus();
+
+            // Act
+            rerender(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <OtherStepDialog title="Step 2" actionLabel="Done" />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+
+            // Assert
+            expect(
+                screen.getByRole("button", {name: "Close modal"}),
+            ).toHaveFocus();
+        });
+
+        test("it keeps focus in place when the same dialog re-renders", () => {
+            // Arrange
+            const {rerender} = render(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <StepDialog
+                        key="first"
+                        title="Step 1"
+                        actionLabel="Continue"
+                    />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+            screen.getByRole("button", {name: "Continue"}).focus();
+
+            // Act
+            rerender(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <StepDialog
+                        key="first"
+                        title="Step 1 (updated)"
+                        actionLabel="Continue"
+                    />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+
+            // Assert
+            expect(
+                screen.getByRole("button", {name: "Continue"}),
+            ).toHaveFocus();
+        });
     });
 });
