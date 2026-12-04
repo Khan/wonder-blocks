@@ -1,5 +1,18 @@
 # @khanacademy/wonder-blocks-popover
 
+## 8.0.1
+
+### Patch Changes
+
+- Updated dependencies [194944d]
+- Updated dependencies [e3d0f64]
+- Updated dependencies [107031d]
+    - @khanacademy/wonder-blocks-floating@1.1.0
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.1
+    - @khanacademy/wonder-blocks-layout@5.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+
 ## 8.0.0
 
 ### Major Changes

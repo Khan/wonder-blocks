@@ -1,5 +1,22 @@
 # @khanacademy/wonder-blocks-form
 
+## 8.0.1
+
+### Patch Changes
+
+- e3d0f64: Pass the `FloatingReferenceAttributeName` attribute along, so these components can be the anchor of a `Tooltip`:
+
+    - `Switch`, `Checkbox`, `Radio` and `Choice` apply it to their root element (their ref keeps pointing at the inner `<input>`), so the tooltip covers the whole control.
+    - `DetailCell`, `CompactCell` and `ActionItem` apply it to their root element.
+    - `ModalLauncher` passes it to the opener rendered by `children`.
+
+- Updated dependencies [107031d]
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-clickable@9.0.1
+    - @khanacademy/wonder-blocks-icon@7.0.1
+    - @khanacademy/wonder-blocks-layout@5.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+
 ## 8.0.0
 
 ### Major Changes

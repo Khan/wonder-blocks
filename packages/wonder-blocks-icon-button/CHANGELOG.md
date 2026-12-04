@@ -1,5 +1,15 @@
 # @khanacademy/wonder-blocks-icon-button
 
+## 13.0.1
+
+### Patch Changes
+
+- Updated dependencies [107031d]
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-clickable@9.0.1
+    - @khanacademy/wonder-blocks-icon@7.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+
 ## 13.0.0
 
 ### Major Changes
