@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
  *    the modal again, but screen reader users aren't told about the new
  *    dialog.
  */
-export const SwappingModalContent: Story = {
+export const SwappingOnePaneDialogComponents: Story = {
     render: function Render() {
         const [step, setStep] = React.useState<"closed" | "first" | "second">(
             "closed",
@@ -127,7 +127,7 @@ export const SwappingModalContent: Story = {
  *    Actual: focus is on `<body>`.
  * 4. Tab to "Done" and press Enter. Focus returns to "Open modal".
  */
-export const SwappingDialogComponents: Story = {
+export const SwappingDialogWrapperComponents: Story = {
     render: function Render() {
         const [step, setStep] = React.useState<"closed" | "first" | "second">(
             "closed",
@@ -156,10 +156,10 @@ export const SwappingDialogComponents: Story = {
     },
 };
 
-/** The first step of `SwappingDialogComponents`. */
+/** The first step of `SwappingDialogWrapperComponents`. */
 const Step1Dialog = ({onContinue}: {onContinue: () => void}) => (
     <OnePaneDialog
-        title="Step 1"
+        title="Step 1 (Step1Dialog)"
         content={
             <BodyText>
                 Press &quot;Continue&quot; to replace this dialog with
@@ -170,7 +170,7 @@ const Step1Dialog = ({onContinue}: {onContinue: () => void}) => (
     />
 );
 
-/** The second step of `SwappingDialogComponents`. */
+/** The second step of `SwappingDialogWrapperComponents`. */
 const Step2Dialog = ({
     onBack,
     onDone,
@@ -179,7 +179,7 @@ const Step2Dialog = ({
     onDone: () => void;
 }) => (
     <OnePaneDialog
-        title="Step 2"
+        title="Step 2 (Step2Dialog)"
         content={
             <BodyText>
                 This is a different component from &quot;Step 1&quot;, so no{" "}
