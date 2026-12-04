@@ -676,8 +676,8 @@ describe("ModalLauncher", () => {
             const secondModalButton = await screen.findByRole("button", {
                 name: "Second modal button",
             });
-            await waitFor(() => expect(secondModalButton).toHaveFocus());
-            // Let any focus return scheduled by the first modal run.
+            // Let the second modal set its initial focus, and any focus return
+            // scheduled by the first modal run.
             await new Promise((resolve) => setTimeout(resolve, 100));
 
             // Assert
