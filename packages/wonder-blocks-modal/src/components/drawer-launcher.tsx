@@ -17,6 +17,7 @@ import {
     DEFAULT_DRAWER_IS_EXITING,
 } from "../util/drawer-context";
 import {DRAWER_EXIT_DURATION_MS} from "../util/drawer-animation";
+import {isFocusLost} from "../util/is-focus-lost";
 import ModalContext from "./modal-context";
 import type {DrawerDialogStyles} from "./drawer-dialog";
 
@@ -155,6 +156,10 @@ type ControlledProps = BaseProps & {
      * Using this prop makes the component behave as a controlled component.
      * The parent is responsible for managing the opening/closing of the modal
      * when using this prop. `onClose` is required and `children` is forbidden.
+     *
+     * When `opened` changes from `true` to `false`, focus returns to
+     * `closedFocusId` or to the element that opened the drawer. If focus has
+     * already moved to another element by then, it's left there.
      */
     opened: boolean;
     /**
@@ -259,6 +264,25 @@ const DrawerLauncher = (props: Props) => {
             }
         });
     }, [closedFocusId, schedule]);
+
+    // Also return focus when the parent closes a controlled modal by setting
+    // `opened` to `false` without calling `closeModal`. Only do it if focus
+    // was lost, so we don't take focus away from an element that was focused
+    // in the meantime.
+    const wasControlledOpenedRef = React.useRef(controlledOpened);
+    React.useEffect(() => {
+        const wasOpened = wasControlledOpenedRef.current;
+        wasControlledOpenedRef.current = controlledOpened;
+        if (wasOpened === true && controlledOpened === false) {
+            // Wait for anything else that moves focus at the same time before
+            // checking whether focus was lost.
+            schedule.animationFrame(() => {
+                if (isFocusLost()) {
+                    returnFocus();
+                }
+            });
+        }
+    }, [controlledOpened, returnFocus, schedule]);
 
     const handleCloseModal = React.useCallback(() => {
         if (animated) {
