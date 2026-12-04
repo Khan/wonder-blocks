@@ -678,7 +678,7 @@ describe("ModalLauncher", () => {
             });
             await waitFor(() => expect(secondModalButton).toHaveFocus());
             // Let any focus return scheduled by the first modal run.
-            await new Promise((resolve) => setTimeout(resolve, 50));
+            await new Promise((resolve) => setTimeout(resolve, 100));
 
             // Assert
             expect(secondModalButton).toHaveFocus();
@@ -736,7 +736,7 @@ describe("ModalLauncher", () => {
                 await screen.findByRole("button", {name: "Cancel"}),
             );
             // Let any scheduled focus return run.
-            await new Promise((resolve) => setTimeout(resolve, 50));
+            await new Promise((resolve) => setTimeout(resolve, 100));
 
             // Assert
             expect(
