@@ -279,6 +279,10 @@ Break into smaller PRs:
 
 Include documentation and accessibility docs as implemented.
 
+## Draft Pull Requests
+
+If a pull request isn't ready for review, open it as a draft from the start (`gh pr create --draft`, or `draft: true` in the API). Don't open it as ready and convert it to a draft afterwards: `CODEOWNERS` requests a review from `@Khan/wonder-blocks` as soon as a non-draft PR is opened, and converting it later doesn't undo the notification.
+
 ## Cross-Platform Rule Synchronization
 
 **CRITICAL: Keep AI assistant rules in sync across platforms.**

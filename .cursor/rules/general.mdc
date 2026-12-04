@@ -374,6 +374,10 @@ When working on a new component, it is easier for the team to review if it is br
 
 Include code documentation and accessibility documentation as they are implemented.
 
+### Draft Pull Requests
+
+If a pull request isn't ready for review, open it as a draft from the start (`gh pr create --draft`, or `draft: true` in the API). Don't open it as ready and convert it to a draft afterwards: `CODEOWNERS` requests a review from `@Khan/wonder-blocks` as soon as a non-draft PR is opened, and converting it later doesn't undo the notification.
+
 ### Agentic Workflows & Storybook MCP
 
 Wonder Blocks runs the **Storybook MCP** addon (`@storybook/addon-mcp`) so AI agents can discover components, list stories, and use docs tooling.
