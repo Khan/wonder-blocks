@@ -63,12 +63,6 @@ dialog components may result in incorrect animations, positioning, and styling.
 For conditionally rendering modals, ensure there is only one \`DrawerLauncher\` in
 your component tree. A launcher needs to stay mounted on the current page to
 properly handle the user's keyboard focus on close of modals.
-
-When using \`opened\` (controlled), close the drawer from your own UI by calling
-the \`closeModal\` function passed to the \`modal\` render function, so the exit
-animation plays. Setting \`opened\` to \`false\` directly removes the drawer right
-away.
-
 Read [more details on Confluence](https://khanacademy.atlassian.net/wiki/spaces/FRONTEND/blog/2025/11/24/4454383789/Wonder+Blocks+Modal+Tips+Tricks).
 
 See available styling customizations in \`DrawerDialog\` docs.
@@ -443,13 +437,6 @@ export const WithBackdropDismissDisabled: StoryComponentType = {
     `ActionMenu` cannot have a `DrawerLauncher` element as a child,
     (it can only have `Item` elements as children), so launching a
     modal from a dropdown must be done programatically.
-
-    To close a controlled drawer from your own UI (e.g. a "Cancel"
-    button), call the `closeModal` function passed to the `modal`
-    render function so the exit animation plays. Setting `opened`
-    to false directly removes the drawer right away. Either way,
-    focus returns to `closedFocusId` or to the element that opened
-    the drawer.
  */
 export const TriggeringProgrammatically: StoryComponentType = {
     args: {
