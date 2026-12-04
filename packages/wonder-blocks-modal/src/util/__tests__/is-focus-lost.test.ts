@@ -1,4 +1,4 @@
-import {isFocusLost} from "./is-focus-lost";
+import {isFocusLost} from "../is-focus-lost";
 
 describe("isFocusLost", () => {
     afterEach(() => {
