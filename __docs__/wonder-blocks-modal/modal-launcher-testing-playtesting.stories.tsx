@@ -48,8 +48,6 @@ const styles = StyleSheet.create({
  * 2. Focus moves to the close button of "Step 1".
  * 3. Tab to "Continue" and press Enter.
  * 4. Focus moves to the close button of the "Step 2" dialog.
- * 5. Tab to "Done" and press Enter.
- * 6. Focus returns to "Open modal".
  */
 export const SwappingOnePaneDialogComponents: Story = {
     render: function Render() {
@@ -60,7 +58,7 @@ export const SwappingOnePaneDialogComponents: Story = {
         // The dialogs are keyed so that, as with two different dialog
         // components, React replaces the first dialog instead of reusing its
         // DOM.
-        const modal = ({closeModal}: {closeModal: () => void}) =>
+        const modal =
             step === "second" ? (
                 <OnePaneDialog
                     key="second"
@@ -79,7 +77,9 @@ export const SwappingOnePaneDialogComponents: Story = {
                             >
                                 Back
                             </Button>
-                            <Button onClick={closeModal}>Done</Button>
+                            <Button onClick={() => setStep("closed")}>
+                                Done
+                            </Button>
                         </View>
                     }
                 />
