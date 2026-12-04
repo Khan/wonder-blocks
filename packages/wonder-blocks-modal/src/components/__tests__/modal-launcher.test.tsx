@@ -551,6 +551,235 @@ describe("ModalLauncher", () => {
         });
     });
 
+    describe("when the parent closes the modal with opened=false", () => {
+        const ControlledModalLauncher = ({
+            closedFocusId,
+        }: {
+            closedFocusId?: string;
+        }) => {
+            const [opened, setOpened] = React.useState(false);
+
+            return (
+                <View>
+                    <Button id="other-button">Other button</Button>
+                    <Button onClick={() => setOpened(true)}>Open modal</Button>
+                    <ModalLauncher
+                        onClose={() => setOpened(false)}
+                        opened={opened}
+                        closedFocusId={closedFocusId}
+                        modal={
+                            <OnePaneDialog
+                                title="Controlled modal"
+                                content={
+                                    // Closes without calling `closeModal`.
+                                    <Button onClick={() => setOpened(false)}>
+                                        Cancel
+                                    </Button>
+                                }
+                            />
+                        }
+                    />
+                </View>
+            );
+        };
+
+        test("it returns focus to the element that opened the modal", async () => {
+            // Arrange
+            render(<ControlledModalLauncher />);
+            const openButton = screen.getByRole("button", {name: "Open modal"});
+            await userEvent.click(openButton);
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+
+            // Assert
+            await waitFor(() => expect(openButton).toHaveFocus());
+        });
+
+        test("it returns focus to the closedFocusId element", async () => {
+            // Arrange
+            render(<ControlledModalLauncher closedFocusId="other-button" />);
+            await userEvent.click(
+                screen.getByRole("button", {name: "Open modal"}),
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+
+            // Assert
+            await waitFor(() =>
+                expect(
+                    screen.getByRole("button", {name: "Other button"}),
+                ).toHaveFocus(),
+            );
+        });
+
+        test("it keeps focus in another modal that opens as this one closes", async () => {
+            // Arrange
+            const ChainedModals = () => {
+                const [step, setStep] = React.useState<
+                    "closed" | "first" | "second"
+                >("closed");
+
+                return (
+                    <View>
+                        <Button onClick={() => setStep("first")}>
+                            Open modal
+                        </Button>
+                        <ModalLauncher
+                            onClose={() => setStep("closed")}
+                            opened={step === "first"}
+                            modal={
+                                <OnePaneDialog
+                                    title="First modal"
+                                    content={
+                                        <Button
+                                            onClick={() => setStep("second")}
+                                        >
+                                            Next
+                                        </Button>
+                                    }
+                                />
+                            }
+                        />
+                        <ModalLauncher
+                            onClose={() => setStep("closed")}
+                            opened={step === "second"}
+                            initialFocusId="second-modal-button"
+                            modal={
+                                <OnePaneDialog
+                                    title="Second modal"
+                                    content={
+                                        <Button id="second-modal-button">
+                                            Second modal button
+                                        </Button>
+                                    }
+                                />
+                            }
+                        />
+                    </View>
+                );
+            };
+            render(<ChainedModals />);
+            await userEvent.click(
+                screen.getByRole("button", {name: "Open modal"}),
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Next"}),
+            );
+            const secondModalButton = await screen.findByRole("button", {
+                name: "Second modal button",
+            });
+            await waitFor(() => expect(secondModalButton).toHaveFocus());
+            // Let any focus return scheduled by the first modal run.
+            await new Promise((resolve) => setTimeout(resolve, 50));
+
+            // Assert
+            expect(secondModalButton).toHaveFocus();
+        });
+
+        test("it keeps focus on an element the parent focuses after closing", async () => {
+            // Arrange
+            const FocusesAfterClose = () => {
+                const [opened, setOpened] = React.useState(false);
+                const [closedByCancel, setClosedByCancel] =
+                    React.useState(false);
+                const otherButtonRef = React.useRef<HTMLButtonElement>(null);
+
+                React.useEffect(() => {
+                    if (closedByCancel) {
+                        otherButtonRef.current?.focus();
+                    }
+                }, [closedByCancel]);
+
+                return (
+                    <View>
+                        <Button ref={otherButtonRef}>Other button</Button>
+                        <Button onClick={() => setOpened(true)}>
+                            Open modal
+                        </Button>
+                        <ModalLauncher
+                            onClose={() => setOpened(false)}
+                            opened={opened}
+                            modal={
+                                <OnePaneDialog
+                                    title="Controlled modal"
+                                    content={
+                                        <Button
+                                            onClick={() => {
+                                                setOpened(false);
+                                                setClosedByCancel(true);
+                                            }}
+                                        >
+                                            Cancel
+                                        </Button>
+                                    }
+                                />
+                            }
+                        />
+                    </View>
+                );
+            };
+            render(<FocusesAfterClose />);
+            await userEvent.click(
+                screen.getByRole("button", {name: "Open modal"}),
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+            // Let any scheduled focus return run.
+            await new Promise((resolve) => setTimeout(resolve, 50));
+
+            // Assert
+            expect(
+                screen.getByRole("button", {name: "Other button"}),
+            ).toHaveFocus();
+        });
+    });
+
+    test("if a controlled modal is unmounted on close, shift focus to the `closedFocusId` element", async () => {
+        // Arrange
+        const UnmountingModalLauncher = () => {
+            const [opened, setOpened] = React.useState(false);
+            return (
+                <View>
+                    <Button id="other-button">Other button</Button>
+                    <Button onClick={() => setOpened(true)}>Open modal</Button>
+                    {opened && (
+                        <ModalLauncher
+                            onClose={() => setOpened(false)}
+                            opened={opened}
+                            closedFocusId="other-button"
+                            modal={exampleModal}
+                        />
+                    )}
+                </View>
+            );
+        };
+        render(<UnmountingModalLauncher />);
+        await userEvent.click(screen.getByRole("button", {name: "Open modal"}));
+
+        // Act
+        await userEvent.click(
+            await screen.findByRole("button", {name: "Close modal"}),
+        );
+
+        // Assert
+        await waitFor(() =>
+            expect(
+                screen.getByRole("button", {name: "Other button"}),
+            ).toHaveFocus(),
+        );
+    });
+
     test("if `closedFocusId` is passed, shift focus to specified element after the modal closes", async () => {
         // Arrange
         const ModalLauncherWrapper = () => {

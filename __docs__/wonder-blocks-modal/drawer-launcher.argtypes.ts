@@ -101,7 +101,7 @@ export default {
             type: {summary: "boolean"},
         },
         description:
-            "Controls modal visibility. Requires onClose. Forbids children. To close the drawer from your own UI, call the `closeModal` function passed to the `modal` render function instead of setting `opened` to false directly, so focus is returned when the drawer closes.",
+            "Controls modal visibility. Requires onClose. Forbids children. When `opened` changes to false, focus returns to `closedFocusId` or to the element that opened the drawer, unless focus has already moved to another element. To play the exit animation, close the drawer from your own UI with the `closeModal` function passed to the `modal` render function.",
     },
 
     onClose: {

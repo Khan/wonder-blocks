@@ -17,6 +17,7 @@ import {
     DEFAULT_DRAWER_IS_EXITING,
 } from "../util/drawer-context";
 import {DRAWER_EXIT_DURATION_MS} from "../util/drawer-animation";
+import {isFocusLost} from "../util/is-focus-lost";
 import ModalContext from "./modal-context";
 import type {DrawerDialogStyles} from "./drawer-dialog";
 
@@ -156,13 +157,16 @@ type ControlledProps = BaseProps & {
      * The parent is responsible for managing the opening/closing of the modal
      * when using this prop. `onClose` is required and `children` is forbidden.
      *
-     * To close the drawer from your own UI (e.g. a "Cancel" or "Submit"
-     * button), call the `closeModal` function passed to the `modal` render
-     * function, instead of setting `opened` to `false` directly. `closeModal`
-     * plays the exit animation, calls `onClose` (where you set `opened` to
-     * `false`) and returns focus to `closedFocusId` or to the element that
-     * opened the drawer. Setting `opened` to `false` without calling
-     * `closeModal` doesn't return focus, so focus moves to the page body.
+     * When `opened` changes from `true` to `false`, focus returns to
+     * `closedFocusId` or to the element that opened the drawer. If focus has
+     * already moved to another element by then (e.g. into another modal that
+     * opened as this one closed, or to an element the parent focused), it's
+     * left there.
+     *
+     * To play the exit animation when closing the drawer from your own UI
+     * (e.g. a "Cancel" button), call the `closeModal` function passed to the
+     * `modal` render function. Setting `opened` to `false` directly removes
+     * the drawer right away.
      */
     opened: boolean;
     /**
@@ -242,31 +246,48 @@ const DrawerLauncher = (props: Props) => {
             document.activeElement as HTMLElement;
     }, []);
 
-    // Save last focused element when modal opens
-    React.useEffect(() => {
-        if (controlledOpened && !prevControlledOpened.current) {
-            saveLastElementFocused();
-        }
-        prevControlledOpened.current = controlledOpened;
-    }, [controlledOpened, saveLastElementFocused]);
-
     const prevControlledOpened = React.useRef(controlledOpened);
 
-    const returnFocus = React.useCallback(() => {
-        // Focus on the specified element after closing the modal.
-        const focusElement = closedFocusId
-            ? document.getElementById(closedFocusId)
-            : null;
+    const returnFocus = React.useCallback(
+        (options?: {onlyIfFocusLost?: boolean}) => {
+            // Focus on the specified element after closing the modal.
+            const focusElement = closedFocusId
+                ? document.getElementById(closedFocusId)
+                : null;
 
-        // Wait for modal to leave DOM before focusing
-        schedule.animationFrame(() => {
-            if (focusElement) {
-                focusElement.focus();
-            } else if (lastElementFocusedOutsideModalRef.current) {
-                lastElementFocusedOutsideModalRef.current.focus();
-            }
-        });
-    }, [closedFocusId, schedule]);
+            // Wait for modal to leave DOM before focusing
+            schedule.animationFrame(() => {
+                // When `onlyIfFocusLost` is set, leave focus alone if
+                // something else focused an element in the meantime (e.g.
+                // another modal opened as this one closed).
+                if (options?.onlyIfFocusLost && !isFocusLost()) {
+                    return;
+                }
+                if (focusElement) {
+                    focusElement.focus();
+                } else if (lastElementFocusedOutsideModalRef.current) {
+                    lastElementFocusedOutsideModalRef.current.focus();
+                }
+            });
+        },
+        [closedFocusId, schedule],
+    );
+
+    // Save last focused element when modal opens
+    React.useEffect(() => {
+        const wasOpened = prevControlledOpened.current;
+        prevControlledOpened.current = controlledOpened;
+        if (controlledOpened && !wasOpened) {
+            saveLastElementFocused();
+        } else if (wasOpened && controlledOpened === false) {
+            // Also return focus when the parent closes a controlled modal by
+            // setting `opened` to `false` without calling `closeModal`. Only
+            // do it if focus was lost, so we don't take focus from another
+            // modal that opened as this one closed, or from an element the
+            // parent focused itself.
+            returnFocus({onlyIfFocusLost: true});
+        }
+    }, [controlledOpened, saveLastElementFocused, returnFocus]);
 
     const handleCloseModal = React.useCallback(() => {
         if (animated) {

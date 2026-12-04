@@ -61,7 +61,7 @@ export default {
     opened: {
         control: {type: "boolean"},
         description:
-            "Renders the modal when true, renders nothing when false. Using this prop makes the component behave as a controlled component. The parent is responsible for managing the opening/closing of the modal when using this prop. `onClose` should always be used and `children` should never be used with this prop. Not doing so will result in an error being thrown. To close the modal from your own UI, call the `closeModal` function passed to the `modal` render function instead of setting `opened` to false directly, so focus is returned when the modal closes.",
+            "Renders the modal when true, renders nothing when false. Using this prop makes the component behave as a controlled component. The parent is responsible for managing the opening/closing of the modal when using this prop. `onClose` should always be used and `children` should never be used with this prop. Not doing so will result in an error being thrown. When `opened` changes to false, focus returns to `closedFocusId` or to the element that opened the modal, unless focus has already moved to another element.",
         table: {
             category: "Controlled",
             type: {summary: "boolean"},
