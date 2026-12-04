@@ -1,5 +1,21 @@
 # eslint-plugin-wonder-blocks-demo
 
+## 0.4.35
+
+### Patch Changes
+
+- Updated dependencies [e3d0f64]
+- Updated dependencies [107031d]
+    - @khanacademy/wonder-blocks-form@8.0.1
+    - @khanacademy/wonder-blocks-dropdown@12.0.1
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-button@12.0.1
+    - @khanacademy/wonder-blocks-clickable@9.0.1
+    - @khanacademy/wonder-blocks-icon@7.0.1
+    - @khanacademy/wonder-blocks-icon-button@13.0.1
+    - @khanacademy/wonder-blocks-link@11.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+
 ## 0.4.34
 
 ### Patch Changes

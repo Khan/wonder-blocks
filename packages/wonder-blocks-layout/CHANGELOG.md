@@ -1,5 +1,12 @@
 # @khanacademy/wonder-blocks-layout
 
+## 5.0.1
+
+### Patch Changes
+
+- Updated dependencies [107031d]
+    - @khanacademy/wonder-blocks-core@13.1.0
+
 ## 5.0.0
 
 ### Major Changes

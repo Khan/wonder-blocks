@@ -1,5 +1,16 @@
 # @khanacademy/wonder-blocks-tooltip
 
+## 5.0.1
+
+### Patch Changes
+
+- Updated dependencies [e3d0f64]
+- Updated dependencies [107031d]
+    - @khanacademy/wonder-blocks-modal@9.0.1
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-layout@5.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+
 ## 5.0.0
 
 ### Major Changes
