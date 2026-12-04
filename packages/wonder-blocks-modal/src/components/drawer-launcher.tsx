@@ -160,11 +160,6 @@ type ControlledProps = BaseProps & {
      * When `opened` changes from `true` to `false`, focus returns to
      * `closedFocusId` or to the element that opened the drawer. If focus has
      * already moved to another element by then, it's left there.
-     *
-     * To play the exit animation when closing the drawer from your own UI
-     * (e.g. a "Cancel" button), call the `closeModal` function passed to the
-     * `modal` render function. Setting `opened` to `false` directly removes
-     * the drawer right away.
      */
     opened: boolean;
     /**
