@@ -273,8 +273,12 @@ export default function Tooltip(props: Props) {
             focusManagerEnabled={false}
             // Keep the tooltip open while the bubble (including its border and
             // tail) is hovered.
-            onMouseEnter={isControlled ? undefined : handleBubbleMouseEnter}
-            onMouseLeave={isControlled ? undefined : handleBubbleMouseLeave}
+            //
+            // NOTE: The handlers stay attached when the tooltip is controlled
+            // (`isVisible` ignores `bubbleActive` then), so `bubbleActive` is
+            // still reset if `opened` goes back to `undefined`.
+            onMouseEnter={handleBubbleMouseEnter}
+            onMouseLeave={handleBubbleMouseLeave}
             content={
                 // The bubble chrome (background, border, shadow) and the tail
                 // are rendered by `Floating`, so this only exposes the content
