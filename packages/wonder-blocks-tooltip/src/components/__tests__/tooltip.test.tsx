@@ -690,5 +690,81 @@ describe("Tooltip", () => {
             // Assert
             expect(screen.queryByText("Content")).not.toBeInTheDocument();
         });
+
+        test("closes when `opened` changes to false while the bubble is hovered", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: jest.advanceTimersByTimeAsync,
+            });
+            const {rerender} = render(
+                <Tooltip id="tooltip" content="Content" opened={true}>
+                    <View>Anchor</View>
+                </Tooltip>,
+            );
+            await ue.hover(await screen.findByRole("tooltip"));
+
+            // Act
+            rerender(
+                <Tooltip id="tooltip" content="Content" opened={false}>
+                    <View>Anchor</View>
+                </Tooltip>,
+            );
+            await act(() => jest.runOnlyPendingTimersAsync());
+
+            // Assert
+            expect(screen.queryByText("Content")).not.toBeInTheDocument();
+        });
+
+        test("closes after switching back to uncontrolled once the bubble is no longer hovered", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: jest.advanceTimersByTimeAsync,
+            });
+            const {rerender} = render(
+                <Tooltip id="tooltip" content="Content">
+                    <View>Anchor</View>
+                </Tooltip>,
+            );
+            await ue.hover(await screen.findByText("Anchor"));
+            await act(() => jest.runOnlyPendingTimersAsync());
+            await ue.hover(await screen.findByRole("tooltip"));
+            rerender(
+                <Tooltip id="tooltip" content="Content" opened={true}>
+                    <View>Anchor</View>
+                </Tooltip>,
+            );
+            await ue.unhover(screen.getByRole("tooltip"));
+
+            // Act
+            rerender(
+                <Tooltip id="tooltip" content="Content">
+                    <View>Anchor</View>
+                </Tooltip>,
+            );
+            await act(() => jest.runOnlyPendingTimersAsync());
+
+            // Assert
+            expect(screen.queryByText("Content")).not.toBeInTheDocument();
+        });
+
+        test("stays open when the pointer leaves the bubble", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: jest.advanceTimersByTimeAsync,
+            });
+            render(
+                <Tooltip id="tooltip" content="Content" opened={true}>
+                    <View>Anchor</View>
+                </Tooltip>,
+            );
+            await ue.hover(await screen.findByRole("tooltip"));
+
+            // Act
+            await ue.unhover(screen.getByRole("tooltip"));
+            await act(() => jest.runOnlyPendingTimersAsync());
+
+            // Assert
+            expect(screen.getByRole("tooltip")).toBeInTheDocument();
+        });
     });
 });

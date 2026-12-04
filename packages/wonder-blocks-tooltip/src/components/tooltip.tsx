@@ -198,9 +198,13 @@ export default function Tooltip(props: Props) {
      */
     const [bubbleActive, setBubbleActive] = React.useState(false);
 
-    // The `opened` prop makes the tooltip a controlled component.
-    const active = typeof opened === "boolean" ? opened : anchorActive;
-    const isVisible = active || bubbleActive;
+    // The `opened` prop makes the tooltip a controlled component. A
+    // controlled tooltip's visibility only depends on `opened`, so hovering
+    // the bubble doesn't keep it open, and there's no need for the bridge
+    // between the anchor and the bubble (which would otherwise catch pointer
+    // events over the content below it, e.g. draggable points in a graph).
+    const isControlled = typeof opened === "boolean";
+    const isVisible = isControlled ? opened : anchorActive || bubbleActive;
 
     // The placement used after floating-ui's middleware ran (e.g. after
     // flipping to the opposite side), which determines where the gap between
@@ -269,6 +273,10 @@ export default function Tooltip(props: Props) {
             focusManagerEnabled={false}
             // Keep the tooltip open while the bubble (including its border and
             // tail) is hovered.
+            //
+            // NOTE: The handlers stay attached when the tooltip is controlled
+            // (`isVisible` ignores `bubbleActive` then), so `bubbleActive` is
+            // still reset if `opened` goes back to `undefined`.
             onMouseEnter={handleBubbleMouseEnter}
             onMouseLeave={handleBubbleMouseLeave}
             content={
@@ -282,7 +290,7 @@ export default function Tooltip(props: Props) {
             styles={{
                 root: [
                     styles.bubble,
-                    bridgeStyles[resolvedPlacement],
+                    !isControlled && bridgeStyles[resolvedPlacement],
                     !!customBackgroundColor && {
                         backgroundColor: customBackgroundColor,
                     },
