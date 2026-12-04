@@ -12,19 +12,18 @@
  *             and draws its borders, background, shadow and tail)
  *   - TooltipAnchor (provides hover/focus behaviors on anchored content)
  * --------------------------- [PORTAL BOUNDARY] ------------------------------
- *   - TooltipBubble (exposes the callout as a tooltip and keeps it open while
- *                    hovered)
+ *   - View (exposes the callout as a tooltip; `Floating` reports when it is
+ *           hovered, so the tooltip stays open while hovered)
  *     - TooltipContent (renders the callout content; the actual information)
  */
 import * as React from "react";
 
 import {Floating} from "@khanacademy/wonder-blocks-floating";
 import type {Typography} from "@khanacademy/wonder-blocks-typography";
-import type {AriaProps} from "@khanacademy/wonder-blocks-core";
+import {View, type AriaProps} from "@khanacademy/wonder-blocks-core";
 import {color, semanticColor} from "@khanacademy/wonder-blocks-tokens";
 
 import TooltipAnchor from "./tooltip-anchor";
-import TooltipBubble from "./tooltip-bubble";
 import TooltipContent from "./tooltip-content";
 import styles from "./tooltip.module.css";
 import type {
@@ -273,9 +272,12 @@ export default function Tooltip(props: Props) {
             onMouseEnter={handleBubbleMouseEnter}
             onMouseLeave={handleBubbleMouseLeave}
             content={
-                <TooltipBubble id={ariaContentId}>
+                // The bubble chrome (background, border, shadow) and the tail
+                // are rendered by `Floating`, so this only exposes the content
+                // as a tooltip.
+                <View id={ariaContentId} role="tooltip">
                     {renderBubbleContent()}
-                </TooltipBubble>
+                </View>
             }
             styles={{
                 root: [
