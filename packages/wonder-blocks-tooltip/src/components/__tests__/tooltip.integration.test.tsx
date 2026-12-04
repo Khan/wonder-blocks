@@ -44,7 +44,7 @@ describe("tooltip integration tests", () => {
         jest.useFakeTimers();
     });
 
-    it("should set timeoutId be null when TooltipBubble is active", async () => {
+    it("should set timeoutId be null when the bubble is active", async () => {
         // Arrange
         const ue = userEvent.setup({
             advanceTimers: jest.advanceTimersByTime,
@@ -84,10 +84,14 @@ describe("tooltip integration tests", () => {
         });
 
         // Assert
-        expect(screen.queryByRole("tooltip")).toBeNull();
+        await waitFor(() =>
+            expect(
+                screen.queryByRole("tooltip", {hidden: true}),
+            ).not.toBeInTheDocument(),
+        );
     });
 
-    it("should close TooltipBubble on mouseleave on TooltipBubble", async () => {
+    it("should close the bubble on mouseleave on the bubble", async () => {
         // Arrange
         const ue = userEvent.setup({
             advanceTimers: jest.advanceTimersByTimeAsync,

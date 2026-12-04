@@ -1,0 +1,70 @@
+/**
+ * Tooltip styles, applied to the `Floating` element that renders the bubble.
+ *
+ * Every rule is nested inside `.bubble`. `Floating` sets the bubble chrome
+ * (background, border) in its own single-class rule in the same
+ * `@layer shared`, and the bundle doesn't guarantee which package's CSS loads
+ * first, so the compound selectors make the overrides depend on specificity
+ * instead.
+ *
+ * The legacy `backgroundColor` override is a plain style object, which
+ * `processStyleList` routes through Aphrodite (unlayered and `!important`), so
+ * `tooltip.tsx` skips it for the strong variant.
+ *
+ * Nesting is native CSS: every `&` is explicit and resolves to the flat
+ * selector it replaces (`.bubble.strong`, …). The build wraps every rule in
+ * `@layer shared { … }`.
+ */
+
+.bubble {
+    max-inline-size: 472px;
+
+    /* The strong variant uses a higher-emphasis inverse/knockout treatment.
+     * The text color is set here so it cascades to the `TooltipContent`
+     * typography, which inherits the CSS `color`. */
+    &.strong {
+        background-color: var(--wb-semanticColor-feedback-neutral-strong-background);
+        border-color: var(--wb-semanticColor-feedback-neutral-strong-border);
+        color: var(--wb-semanticColor-feedback-neutral-strong-text);
+    }
+
+    /* A transparent area that covers the gap between the bubble and the
+     * anchor, so that the tooltip stays open while the pointer moves from the
+     * anchor to the bubble. Its size matches `BUBBLE_OFFSET` in
+     * `tooltip.tsx`. */
+    &.bridgeTop::before,
+    &.bridgeBottom::before,
+    &.bridgeLeft::before,
+    &.bridgeRight::before {
+        content: "";
+        position: absolute;
+    }
+
+    &.bridgeTop::before {
+        inset-block-start: 100%;
+        inset-inline: 0;
+        block-size: 20px;
+    }
+
+    &.bridgeBottom::before {
+        inset-block-end: 100%;
+        inset-inline: 0;
+        block-size: 20px;
+    }
+
+    /* The left and right bridges use physical properties because the resolved
+     * placement is physical (it is already mirrored for RTL layouts). */
+    &.bridgeLeft::before {
+        /* stylelint-disable-next-line csstools/use-logical -- the resolved placement is physical (already mirrored for RTL) */
+        left: 100%;
+        inset-block: 0;
+        inline-size: 20px;
+    }
+
+    &.bridgeRight::before {
+        /* stylelint-disable-next-line csstools/use-logical -- the resolved placement is physical (already mirrored for RTL) */
+        right: 100%;
+        inset-block: 0;
+        inline-size: 20px;
+    }
+}

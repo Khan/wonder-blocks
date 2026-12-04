@@ -3,7 +3,7 @@
   "description": "Reusable Wonder Blocks styles.",
   "author": "Khan Academy",
   "license": "MIT",
-  "version": "0.4.2",
+  "version": "1.0.0",
   "publishConfig": {
     "access": "public"
   },
@@ -18,6 +18,21 @@
   "main": "dist/index.js",
   "module": "dist/es/index.js",
   "types": "dist/index.d.ts",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/es/index.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./*.css": "./src/styles/*.css"
+  },
+  "files": [
+    "dist",
+    "src/styles/*.css"
+  ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "prepublishOnly": "../../utils/publish/package-pre-publish-check.sh"

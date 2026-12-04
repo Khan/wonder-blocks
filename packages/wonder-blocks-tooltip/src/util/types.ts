@@ -1,4 +1,5 @@
-import type {CSSProperties} from "aphrodite";
+import type * as React from "react";
+
 import type {FloatingReferenceProps} from "@khanacademy/wonder-blocks-core";
 
 export type Placement = "top" | "bottom" | "right" | "left";
@@ -43,6 +44,6 @@ export type TooltipVariant = "subtle" | "strong";
  * Subset of CSS properties to allow overriding some of the default styles
  */
 export type ContentStyle = {
-    color?: CSSProperties["color"];
-    padding?: CSSProperties["padding"];
+    color?: React.CSSProperties["color"];
+    padding?: React.CSSProperties["padding"];
 };

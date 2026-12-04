@@ -1,5 +1,127 @@
 # @khanacademy/wonder-blocks-date-picker
 
+## 2.0.0
+
+### Major Changes
+
+- 647e025: **Breaking:** this package now styles its components with CSS Modules instead
+  of Aphrodite (WB-2120), and its components render unstyled unless its CSS is
+  loaded. To set it up:
+
+    - **Load the CSS.** The JS entry imports `dist/index.css` as a side effect, and
+      `"sideEffects": ["**/*.css"]` keeps bundlers from dropping it, so standard
+      webpack, Vite and Next.js setups need no change. Builds that can't process
+      CSS imports (some SSR or Jest setups) need a CSS loader or mock. The
+      stylesheet is also exported as `./css` for apps that load it explicitly.
+    - **Declare the cascade layer order** before any Wonder Blocks CSS:
+      `@layer reset, shared, shared.base, shared.reset, legacy;`. The component
+      rules live in `@layer shared`, so unlayered app CSS now beats them
+      regardless of specificity. Overrides passed through `style` / `styles`
+      props still go through Aphrodite and keep winning.
+
+    `filters`, `icon` and `tabs` also gain an `exports` map, so deep imports such
+    as `@khanacademy/wonder-blocks-icon/dist/...` no longer resolve. Import from
+    the package root or `./css` instead.
+
+    See the package's other changesets for the precedence edge cases that change
+    behavior, and the "Get Started / CSS setup" guide in Storybook.
+
+### Minor Changes
+
+- b899214: Migrate `DatePicker` from Aphrodite to CSS Modules (WB-2335, CSS Modules Phase
+  5 / Wave G). The public component API is unchanged: same props, DOM structure,
+  and `style` override.
+
+    - The input row, text field and calendar-button styles now live in
+      `date-picker-input.module.css`; the footer and calendar day-button styles in
+      `date-picker.module.css`.
+    - The calendar day buttons' `:focus-visible` ring (WB-2432) is now a CSS
+      Modules class, added alongside react-day-picker's own class through its
+      `classNames` prop. It replaces the `StyleSheet.create` / `css()` pair and
+      uses the shared `--wb-focus-visible` CSS mixin.
+    - Rules that override `View`, `TextField` or `IconButton` are nested under a
+      marker class (the input container and the calendar wrapper), so they win on
+      specificity rather than stylesheet load order. The calendar wrapper `View`
+      gains that marker class; it has no styles of its own.
+    - The package now ships `dist/index.css` (auto side-effect import), exposes it
+      via the new `@khanacademy/wonder-blocks-date-picker/css` subpath, and marks
+      `**/*.css` as `sideEffects`. `aphrodite` is dropped from `peerDependencies`
+      (the package no longer imports it).
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- f52e4cd: List the `types` condition first in the `.` export of the package.json (where it wasn't already), so TypeScript picks it before `import`/`require`. Make the `./css` export conditional: `import` now resolves to `dist/es/index.css`, the copy the ESM entry already loads, so importing `./css` alongside the components no longer loads the CSS twice. `require` still resolves to `dist/index.css`.
+- b66b7b7: Extend `processStyleList` to accept CSS Module class names (WB-2325, CSS
+  Modules Phase 1).
+
+    - `StyleType` is widened to also accept `string` (and nested arrays of
+      strings). Existing `CSSProperties` / falsy / nested-array values continue
+      to work unchanged.
+    - `processStyleList` now sorts each leaf into one of three buckets:
+      Aphrodite stylesheets (detected via the existing `_definition` symbol)
+      → `css(...)`; plain strings → appended to `className`; plain objects
+      without `_definition` → forwarded as inline `style`. Non-string,
+      non-object truthy leaves are silently ignored.
+
+    The Cell / DatePicker / Modal patches are call-site fixes for latent
+    spread-of-`StyleType` bugs that the widened union now flags at type-check
+    time. Behavior is preserved or improved (no more accidental `{0: 'f',
+1: 'o', ...}` results when a non-object slips into a spread).
+
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [b43cd7b]
+- Updated dependencies [3e08381]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [7afdf5c]
+- Updated dependencies [378e580]
+- Updated dependencies [64734d2]
+- Updated dependencies [6eb8e6d]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-modal@9.0.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-form@8.0.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
+## 1.2.7
+
+### Patch Changes
+
+- @khanacademy/wonder-blocks-form@7.7.9
+- @khanacademy/wonder-blocks-modal@8.10.7
+
+## 1.2.6
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+    - @khanacademy/wonder-blocks-form@7.7.8
+    - @khanacademy/wonder-blocks-icon-button@12.0.4
+    - @khanacademy/wonder-blocks-modal@8.10.6
+    - @khanacademy/wonder-blocks-styles@0.4.3
+
 ## 1.2.5
 
 ### Patch Changes
