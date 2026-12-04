@@ -254,3 +254,70 @@ export const ClosingWithOpenedFalse: Story = {
         );
     },
 };
+
+/**
+ * Closing the modal with `opened={false}` doesn't move focus that the parent
+ * already moved.
+ *
+ * When `opened` changes from `true` to `false`, `ModalLauncher` only returns
+ * focus if no element has focus. Here, the parent focuses "Saved item" right
+ * after closing the modal, so focus stays there instead of returning to
+ * "Open modal".
+ *
+ * To test:
+ * 1. Click "Open modal" (or press Enter on it).
+ * 2. Tab to "Save" and press Enter.
+ * 3. Focus moves to "Saved item", not "Open modal".
+ */
+export const ParentMovesFocusAfterClosing: Story = {
+    render: function Render() {
+        const [opened, setOpened] = React.useState(false);
+        const [saved, setSaved] = React.useState(false);
+        const savedItemRef = React.useRef<HTMLButtonElement>(null);
+
+        React.useEffect(() => {
+            if (saved) {
+                savedItemRef.current?.focus();
+            }
+        }, [saved]);
+
+        const handleSave = () => {
+            setOpened(false);
+            setSaved(true);
+        };
+
+        return (
+            <View style={styles.page}>
+                <Button
+                    onClick={() => {
+                        setSaved(false);
+                        setOpened(true);
+                    }}
+                >
+                    Open modal
+                </Button>
+                <Button ref={savedItemRef} kind="secondary">
+                    Saved item
+                </Button>
+                <ModalLauncher
+                    opened={opened}
+                    onClose={() => setOpened(false)}
+                    modal={
+                        <OnePaneDialog
+                            title="Save this item"
+                            content={
+                                <BodyText>
+                                    Saving closes the modal with `opened=false`,
+                                    then the parent focuses &quot;Saved
+                                    item&quot;.
+                                </BodyText>
+                            }
+                            footer={<Button onClick={handleSave}>Save</Button>}
+                        />
+                    }
+                />
+                <FocusReadout />
+            </View>
+        );
+    },
+};
