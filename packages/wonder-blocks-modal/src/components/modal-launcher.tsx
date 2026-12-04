@@ -70,9 +70,7 @@ type Props = Readonly<{
      *
      * When `opened` changes from `true` to `false`, focus returns to
      * `closedFocusId` or to the element that opened the modal. If focus has
-     * already moved to another element by then (e.g. into another modal that
-     * opened as this one closed, or to an element the parent focused), it's
-     * left there.
+     * already moved to another element by then, it's left there.
      */
     opened?: boolean;
 
@@ -203,15 +201,15 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
 
     // Also return focus when the parent closes a controlled modal by setting
     // `opened` to `false` without calling `closeModal`. Only do it if focus
-    // was lost, so we don't take focus from another modal that opened as
-    // this one closed, or from an element the parent focused itself.
+    // was lost, so we don't take focus away from an element that was focused
+    // in the meantime.
     const prevControlledOpenedRef = React.useRef(controlledOpened);
     React.useEffect(() => {
         const wasOpened = prevControlledOpenedRef.current;
         prevControlledOpenedRef.current = controlledOpened;
         if (wasOpened === true && controlledOpened === false) {
-            // Wait for anything else that moves focus at the same time (e.g.
-            // another modal opening) before checking whether focus was lost.
+            // Wait for anything else that moves focus at the same time before
+            // checking whether focus was lost.
             schedule.animationFrame(() => {
                 if (isFocusLost()) {
                     returnFocus();

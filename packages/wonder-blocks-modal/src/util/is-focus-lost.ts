@@ -4,8 +4,7 @@
  * inside a modal that just closed).
  *
  * Launchers use this to return focus only when it was lost, so they don't
- * move focus away from an element that something else focused on purpose,
- * like another modal that opened as this one closed.
+ * move focus away from an element that something else focused on purpose.
  */
 export function isFocusLost(): boolean {
     const activeElement = document.activeElement;
