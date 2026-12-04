@@ -310,11 +310,7 @@ describe("ModalBackdrop", () => {
             // Arrange
             const {rerender} = render(
                 <ModalBackdrop onCloseModal={() => {}}>
-                    <StepDialog
-                        key="first"
-                        title="Step 1"
-                        actionLabel="Continue"
-                    />
+                    <StepDialog title="Step 1" actionLabel="Continue" />
                 </ModalBackdrop>,
             );
             act(() => jest.runOnlyPendingTimers());
@@ -323,11 +319,7 @@ describe("ModalBackdrop", () => {
             // Act
             rerender(
                 <ModalBackdrop onCloseModal={() => {}}>
-                    <OtherStepDialog
-                        key="first"
-                        title="Step 2"
-                        actionLabel="Done"
-                    />
+                    <OtherStepDialog title="Step 2" actionLabel="Done" />
                 </ModalBackdrop>,
             );
             act(() => jest.runOnlyPendingTimers());
