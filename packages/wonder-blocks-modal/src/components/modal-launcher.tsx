@@ -66,6 +66,14 @@ type Props = Readonly<{
      * when using this prop.  `onClose` should always be used and `children`
      * should never be used with this prop.  Not doing so will result in an
      * error being thrown.
+     *
+     * To close the modal from your own UI (e.g. a "Cancel" or "Submit"
+     * button), call the `closeModal` function passed to the `modal` render
+     * function, instead of setting `opened` to `false` directly. `closeModal`
+     * calls `onClose` (where you set `opened` to `false`) and returns focus
+     * to `closedFocusId` or to the element that opened the modal. Setting
+     * `opened` to `false` without calling `closeModal` doesn't return focus,
+     * so focus moves to the page body.
      */
     opened?: boolean;
 

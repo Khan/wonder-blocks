@@ -155,6 +155,14 @@ type ControlledProps = BaseProps & {
      * Using this prop makes the component behave as a controlled component.
      * The parent is responsible for managing the opening/closing of the modal
      * when using this prop. `onClose` is required and `children` is forbidden.
+     *
+     * To close the drawer from your own UI (e.g. a "Cancel" or "Submit"
+     * button), call the `closeModal` function passed to the `modal` render
+     * function, instead of setting `opened` to `false` directly. `closeModal`
+     * plays the exit animation, calls `onClose` (where you set `opened` to
+     * `false`) and returns focus to `closedFocusId` or to the element that
+     * opened the drawer. Setting `opened` to `false` without calling
+     * `closeModal` doesn't return focus, so focus moves to the page body.
      */
     opened: boolean;
     /**
