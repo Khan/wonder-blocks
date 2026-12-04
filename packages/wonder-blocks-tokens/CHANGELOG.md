@@ -1,5 +1,31 @@
 # @khanacademy/wonder-blocks-tokens
 
+## 18.3.0
+
+### Minor Changes
+
+- 0c6d97d: Add `breakpoint.width` CSS variables to `@khanacademy/wonder-blocks-tokens/styles.css`
+  (e.g. `--wb-breakpoint-width-mdMin: 682px`), defined once on `:root`.
+  `DrawerDialog` now uses `--wb-breakpoint-width-xsMax` / `--wb-breakpoint-width-smMax`
+  instead of hard-coded pixel widths.
+- 0b6c478: Add breakpoint custom media queries for CSS. `@khanacademy/wonder-blocks-tokens/custom-media.css`
+  defines one `@custom-media` per `breakpoint.mediaQuery` token (e.g.
+  `@media (--wb-breakpoint-mediaQuery-mdOrLarger)`). Expand them at build time by
+  adding `@csstools/postcss-global-data` (with
+  `files: [require.resolve("@khanacademy/wonder-blocks-tokens/custom-media.css")]`)
+  and `postcss-custom-media` to your PostCSS config. `NavigationTabItem` now uses the `mdOrLarger` breakpoint;
+  its emitted query changes from `(width >= 682px)` to the equivalent
+  `(min-width: 682px)`, matching the Aphrodite token and supporting Safari < 16.4.
+
+    `BirthdayPicker` now stacks its selects at the `xsOrSmaller` breakpoint
+    (`max-width: 567px`, previously a hard-coded `max-width: 520px`).
+
+## 18.2.1
+
+### Patch Changes
+
+- d4df210: Add readonly styling for form fields in the default theme. Readonly fields now have a gray background, matching the Thunderblocks theme, instead of looking the same as editable fields. The text stays dark so readonly values remain distinct from placeholder and disabled text.
+
 ## 18.2.0
 
 ### Minor Changes

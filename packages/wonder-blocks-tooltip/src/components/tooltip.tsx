@@ -17,7 +17,6 @@
  *     - TooltipContent (renders the callout content; the actual information)
  */
 import * as React from "react";
-import {StyleSheet} from "aphrodite";
 
 import {Floating} from "@khanacademy/wonder-blocks-floating";
 import type {Typography} from "@khanacademy/wonder-blocks-typography";
@@ -27,6 +26,7 @@ import {color, semanticColor} from "@khanacademy/wonder-blocks-tokens";
 import TooltipAnchor from "./tooltip-anchor";
 import TooltipBubble from "./tooltip-bubble";
 import TooltipContent from "./tooltip-content";
+import styles from "./tooltip.module.css";
 import type {
     ContentStyle,
     Placement,
@@ -284,7 +284,7 @@ export default function Tooltip(props: Props) {
                     !!customBackgroundColor && {
                         backgroundColor: customBackgroundColor,
                     },
-                    isStrong && styles.bubbleStrong,
+                    isStrong && styles.strong,
                 ],
                 arrow: isStrong
                     ? {
@@ -308,72 +308,18 @@ export default function Tooltip(props: Props) {
 
 /**
  * The distance (in pixels) between the anchor and the bubble, where the tail
- * is rendered.
+ * is rendered. Keep in sync with the bridge sizes in `tooltip.module.css`.
  */
 const BUBBLE_OFFSET = 20;
 
 /**
  * A transparent area that covers the gap between the bubble and the anchor,
  * so that the tooltip stays open while the pointer moves from the anchor to
- * the bubble.
+ * the bubble. See `tooltip.module.css`.
  */
-const bridge = {
-    content: "''",
-    position: "absolute",
+const bridgeStyles = {
+    top: styles.bridgeTop,
+    bottom: styles.bridgeBottom,
+    left: styles.bridgeLeft,
+    right: styles.bridgeRight,
 } as const;
-
-const bridgeStyles = StyleSheet.create({
-    top: {
-        "::before": {
-            ...bridge,
-            insetBlockStart: "100%",
-            insetInline: 0,
-            blockSize: BUBBLE_OFFSET,
-        },
-    },
-    bottom: {
-        "::before": {
-            ...bridge,
-            insetBlockEnd: "100%",
-            insetInline: 0,
-            blockSize: BUBBLE_OFFSET,
-        },
-    },
-    // NOTE: The left and right bridges use physical properties because the
-    // resolved placement is physical (it is already mirrored for RTL layouts).
-    left: {
-        "::before": {
-            ...bridge,
-            // eslint-disable-next-line @khanacademy/wonder-blocks/require-logical-properties-for-rtl
-            left: "100%",
-            insetBlock: 0,
-            inlineSize: BUBBLE_OFFSET,
-        },
-    },
-    right: {
-        "::before": {
-            ...bridge,
-            // eslint-disable-next-line @khanacademy/wonder-blocks/require-logical-properties-for-rtl
-            right: "100%",
-            insetBlock: 0,
-            inlineSize: BUBBLE_OFFSET,
-        },
-    },
-});
-
-const styles = StyleSheet.create({
-    bubble: {
-        maxInlineSize: 472,
-    },
-
-    /**
-     * The strong variant uses a higher-emphasis inverse/knockout treatment.
-     * The text color is set here so it cascades to the `TooltipContent`
-     * typography, which inherits the CSS `color`.
-     */
-    bubbleStrong: {
-        backgroundColor: semanticColor.feedback.neutral.strong.background,
-        borderColor: semanticColor.feedback.neutral.strong.border,
-        color: semanticColor.feedback.neutral.strong.text,
-    },
-});

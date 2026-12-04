@@ -1,5 +1,108 @@
 # @khanacademy/wonder-blocks-birthday-picker
 
+## 5.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- cd0be20: Migrate `BirthdayPicker` from Aphrodite to CSS Modules (WB-2335, CSS Modules
+  Phase 5 / Wave G). The public component API is unchanged: same props, DOM
+  structure, and `style` / `dropdownStyle` overrides.
+
+    - Styling now lives in `birthday-picker.module.css`, including the styles
+      passed into each `SingleSelect`. The selects' minimum widths (110px, 167px
+      with `monthYearOnly`, 100px for the day) are now classes instead of inline
+      style objects.
+    - Rules are nested under a marker class on the row and on the error row, so
+      they beat `View`, `SingleSelect`'s wrapper and `BodyText` on specificity
+      rather than stylesheet load order.
+    - The small-screen (`xsOrSmaller`, ≤567px) stacked, full-width layout uses `!important`
+      inside its `@media` block. That's the only way a layered rule can outrank
+      the consumer's Aphrodite overrides, and it keeps the old behavior: on small
+      screens the stacked layout wins over `style` / `dropdownStyle`, and on
+      larger screens the consumer's overrides win.
+    - **Behavior change (edge case):** a `minWidth` passed in `dropdownStyle` as
+      an Aphrodite `StyleSheet` now applies on larger screens. Before, the
+      component's own minimum width silently won over it, though a plain-object
+      `dropdownStyle` already won.
+    - The package now ships `dist/index.css` (auto side-effect import) and marks
+      `**/*.css` as `sideEffects`. `aphrodite` is dropped from `peerDependencies`
+      (the package no longer imports it).
+
+### Patch Changes
+
+- 0b6c478: Add breakpoint custom media queries for CSS. `@khanacademy/wonder-blocks-tokens/custom-media.css`
+  defines one `@custom-media` per `breakpoint.mediaQuery` token (e.g.
+  `@media (--wb-breakpoint-mediaQuery-mdOrLarger)`). Expand them at build time by
+  adding `@csstools/postcss-global-data` (with
+  `files: [require.resolve("@khanacademy/wonder-blocks-tokens/custom-media.css")]`)
+  and `postcss-custom-media` to your PostCSS config. `NavigationTabItem` now uses the `mdOrLarger` breakpoint;
+  its emitted query changes from `(width >= 682px)` to the equivalent
+  `(min-width: 682px)`, matching the Aphrodite token and supporting Safari < 16.4.
+
+    `BirthdayPicker` now stacks its selects at the `xsOrSmaller` breakpoint
+    (`max-width: 567px`, previously a hard-coded `max-width: 520px`).
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [be9c311]
+- Updated dependencies [b8a32c8]
+- Updated dependencies [14e0d32]
+- Updated dependencies [d5316c4]
+- Updated dependencies [bcc10a1]
+- Updated dependencies [ea22448]
+- Updated dependencies [82ae405]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [b9156f8]
+- Updated dependencies [44dac93]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-dropdown@12.0.0
+    - @khanacademy/wonder-blocks-icon@7.0.0
+    - @khanacademy/wonder-blocks-layout@5.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+
+## 4.2.10
+
+### Patch Changes
+
+- Updated dependencies [5d07224]
+    - @khanacademy/wonder-blocks-layout@4.0.0
+    - @khanacademy/wonder-blocks-dropdown@11.0.4
+
+## 4.2.9
+
+### Patch Changes
+
+- Updated dependencies [d4df210]
+    - @khanacademy/wonder-blocks-tokens@18.2.1
+    - @khanacademy/wonder-blocks-dropdown@11.0.3
+    - @khanacademy/wonder-blocks-icon@6.0.5
+    - @khanacademy/wonder-blocks-layout@3.2.3
+    - @khanacademy/wonder-blocks-typography@5.0.8
+
 ## 4.2.8
 
 ### Patch Changes
