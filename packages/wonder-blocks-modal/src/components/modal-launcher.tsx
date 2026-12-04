@@ -29,6 +29,13 @@ type Props = Readonly<{
      *
      * Note: Don't call `closeModal` while rendering! It should be used to
      * respond to user intearction, like `onClick`.
+     *
+     * Note: When the modal changes while it's open (e.g. the steps of a
+     * multi-step flow), focus moves into the new dialog when its component
+     * type or `key` changes. If the steps use the same dialog component, give
+     * each step a different `key` (e.g. `<OnePaneDialog key="step-2" ... />`).
+     * Otherwise, React keeps the same dialog, and if the focused element is
+     * removed, focus is lost.
      */
     modal: ModalElement | ((props: {closeModal: () => void}) => ModalElement);
     /**

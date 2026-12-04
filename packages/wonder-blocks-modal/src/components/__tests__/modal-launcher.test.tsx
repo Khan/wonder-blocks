@@ -551,6 +551,68 @@ describe("ModalLauncher", () => {
         });
     });
 
+    test("if the dialog is swapped while open, return focus to the element that opened the modal on close", async () => {
+        // Arrange
+        const ModalLauncherWrapper = () => {
+            const [step, setStep] = React.useState<
+                "closed" | "first" | "second"
+            >("closed");
+
+            return (
+                <View>
+                    <Button onClick={() => setStep("first")}>Open modal</Button>
+                    <ModalLauncher
+                        opened={step !== "closed"}
+                        onClose={() => setStep("closed")}
+                        modal={({closeModal}) =>
+                            step === "second" ? (
+                                <OnePaneDialog
+                                    key="second"
+                                    title="Step 2"
+                                    content={<View>Second step</View>}
+                                    footer={
+                                        <Button onClick={closeModal}>
+                                            Done
+                                        </Button>
+                                    }
+                                />
+                            ) : (
+                                <OnePaneDialog
+                                    key="first"
+                                    title="Step 1"
+                                    content={<View>First step</View>}
+                                    footer={
+                                        <Button
+                                            onClick={() => setStep("second")}
+                                        >
+                                            Continue
+                                        </Button>
+                                    }
+                                />
+                            )
+                        }
+                    />
+                </View>
+            );
+        };
+        render(<ModalLauncherWrapper />);
+        const openButton = await screen.findByRole("button", {
+            name: "Open modal",
+        });
+        await userEvent.click(openButton);
+        await userEvent.click(
+            await screen.findByRole("button", {name: "Continue"}),
+        );
+
+        // Act
+        await userEvent.click(
+            await screen.findByRole("button", {name: "Done"}),
+        );
+
+        // Assert
+        await waitFor(() => expect(openButton).toHaveFocus());
+    });
+
     test("if `closedFocusId` is passed, shift focus to specified element after the modal closes", async () => {
         // Arrange
         const ModalLauncherWrapper = () => {
