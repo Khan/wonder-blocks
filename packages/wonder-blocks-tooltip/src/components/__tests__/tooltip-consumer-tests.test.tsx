@@ -42,9 +42,8 @@ describe("Tooltip (consumer test environment)", () => {
         await userEvent.hover(screen.getByRole("button", {name: "Anchor"}));
         // Wait for floating-ui to report the anchor as hidden, which it always
         // does in jsdom.
-        const tooltip = await screen.findByRole("tooltip");
-        // eslint-disable-next-line testing-library/no-node-access -- the floating element has no accessible handle of its own; walk up from the tooltip
-        const floating = tooltip.parentElement;
+        // The tooltip role is on the floating element itself.
+        const floating = await screen.findByRole("tooltip");
         await waitFor(() => {
             expect(floating).toHaveClass("hidden");
         });

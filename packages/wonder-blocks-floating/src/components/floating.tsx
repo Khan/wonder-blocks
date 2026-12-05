@@ -93,6 +93,24 @@ type FloatingProps = {
      */
     testId?: string;
 
+    /**
+     * The id of the floating element (the root element that renders the
+     * background, border and arrow).
+     *
+     * Use it to reference the floating element from the reference element,
+     * e.g. with `aria-describedby` or `aria-controls`.
+     */
+    id?: string;
+
+    /**
+     * The ARIA role of the floating element (the root element that renders
+     * the background, border and arrow), e.g. `"tooltip"`.
+     *
+     * Set it here, rather than on an element inside `content`, so that the
+     * element with the role covers the whole floating element.
+     */
+    role?: React.AriaRole;
+
     // ----- Middleware specific props -----
     /**
      * Whether to flip the floating element to the opposite side if there's not
@@ -357,6 +375,8 @@ export default function Floating({
     portal = true,
     strategy = "absolute",
     testId,
+    id,
+    role,
     // focus management
     focusManagerEnabled = true,
     initialFocusRef,
@@ -662,6 +682,8 @@ export default function Floating({
                         visuallyHiddenDismiss={dismissEnabled}
                     >
                         <StyledDiv
+                            id={id}
+                            role={role}
                             data-testid={testId}
                             data-placement={placement}
                             ref={refs.setFloating}
