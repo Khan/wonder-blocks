@@ -678,6 +678,68 @@ describe("Floating", () => {
             });
         });
 
+        describe("id", () => {
+            it("should add the id to the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        id="floating-id"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const content = screen.getByText("Floating content");
+
+                // Assert
+                expect(content).toHaveAttribute("id", "floating-id");
+            });
+        });
+
+        describe("role", () => {
+            it("should add the role to the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const floating = screen.getByRole("tooltip");
+
+                // Assert
+                expect(floating).toHaveTextContent("Floating content");
+            });
+
+            it("should include the arrow in the element with the role", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const floating = screen.getByRole("tooltip");
+
+                // Assert
+                // eslint-disable-next-line testing-library/no-node-access
+                expect(floating.querySelector("svg")).toBeInTheDocument();
+            });
+        });
+
         describe("focusManagerEnabled", () => {
             it("should not move focus to the floating element when it is opened and focusManagerEnabled is false", () => {
                 // Arrange

@@ -271,13 +271,16 @@ export default function Tooltip(props: Props) {
             // tail) is hovered.
             onMouseEnter={handleBubbleMouseEnter}
             onMouseLeave={handleBubbleMouseLeave}
+            // The role goes on the `Floating` root, so the element exposed as
+            // the tooltip covers the whole bubble (padding, border and tail),
+            // not just its content.
+            id={ariaContentId}
+            role="tooltip"
             content={
                 // The bubble chrome (background, border, shadow) and the tail
-                // are rendered by `Floating`, so this only exposes the content
-                // as a tooltip.
-                <View id={ariaContentId} role="tooltip">
-                    {renderBubbleContent()}
-                </View>
+                // are rendered by `Floating`. The `View` keeps the content's
+                // flex layout.
+                <View>{renderBubbleContent()}</View>
             }
             styles={{
                 root: [
