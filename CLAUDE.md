@@ -113,6 +113,12 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - `AriaProps` includes: `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, etc.
 - Examples: `Breadcrumbs`, `TextField`
 
+**Floating Anchor Props:**
+- Add `FloatingReferenceProps` (from `@khanacademy/wonder-blocks-core`) to interactive components that can be the anchor of a `Tooltip` or `Popover`, and pass the `FloatingReferenceAttributeName` attribute along to the element floating content should anchor to (usually the root)
+- Needed when the component's ref doesn't point at that element (e.g. `Switch` and `Choice`, whose ref is the inner `<input>`). Components whose ref already points at their root (e.g. `DetailCell`, `ActionItem`) add it too, for consistency
+- Launchers pass it to the opener they render (e.g. `ModalLauncher`)
+- Don't add it to non-interactive components (e.g. `Banner`, typography, layout). Keyboard users can't focus them, so they'd never reach the tooltip; anchor it to an interactive element inside them instead
+
 **Styling Props:**
 - `style?: StyleType` - Custom styles for root element
 - `styles?: {root?, icon?}` - Custom styles for multiple elements
@@ -275,6 +281,12 @@ Wonder Blocks follows [Semantic Versioning 2.0.0](https://semver.org/):
 If consumers must change their code for Wonder Blocks to work, it should be a major change.
 
 Don't hesitate to bump major or minor versions when appropriate—following semver correctly is more valuable than trying to minimize version number changes.
+
+---
+
+# Pull Requests
+
+- **Draft PRs**: If a pull request isn't ready for review, open it as a draft from the start (`gh pr create --draft`, or `draft: true` in the API). Don't open it as ready and convert it to a draft afterwards: `CODEOWNERS` requests a review from `@Khan/wonder-blocks` as soon as a non-draft PR is opened, and converting it later doesn't undo the notification.
 
 ---
 

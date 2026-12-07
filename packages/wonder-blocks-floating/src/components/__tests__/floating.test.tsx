@@ -35,6 +35,10 @@ const ForwardRefTrigger = React.forwardRef<
 });
 
 describe("Floating", () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
     describe("rendering", () => {
         it("should render the trigger element", () => {
             // Arrange
@@ -325,6 +329,71 @@ describe("Floating", () => {
             ).toHaveAttribute("data-wb-floating-reference");
         });
 
+        it("should prefer the element the props are spread onto over the element the ref is attached to", async () => {
+            // Arrange
+            const rootTop = 100;
+            const innerInputTop = 400;
+            const height = 20;
+            const SwitchLikeTrigger = React.forwardRef<
+                HTMLInputElement,
+                {children?: React.ReactNode}
+            >((props, ref) => (
+                <div {...props} data-testid="root">
+                    <input ref={ref} aria-label="Inner input" />
+                </div>
+            ));
+            jest.spyOn(
+                Element.prototype,
+                "getBoundingClientRect",
+            ).mockImplementation(function (this: Element) {
+                const top =
+                    this.getAttribute("data-testid") === "root"
+                        ? rootTop
+                        : this.tagName === "INPUT"
+                          ? innerInputTop
+                          : 0;
+                return {
+                    x: 0,
+                    y: top,
+                    top,
+                    left: 0,
+                    right: 100,
+                    bottom: top + height,
+                    width: 100,
+                    height,
+                    toJSON: () => {},
+                };
+            });
+
+            // Act
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    placement="bottom"
+                    offset={0}
+                    flip={false}
+                    shift={false}
+                    hide={false}
+                    showArrow={false}
+                    testId="floating"
+                >
+                    <SwitchLikeTrigger />
+                </Floating>,
+            );
+
+            // Assert
+            // The root gets the attribute and the inner input gets the ref, so
+            // checking for the attribute wouldn't tell which one Floating
+            // anchors to. Its position does: it's placed below the root
+            // (rootTop), not below the inner input (innerInputTop).
+            await waitFor(() => {
+                expect(screen.getByTestId("floating").style.transform).toBe(
+                    `translate(50px, ${rootTop + height}px)`,
+                );
+            });
+        });
+
         it("should keep the reference element of each instance independent when multiple are open", async () => {
             // Arrange
             const MultipleFloating = () => {
@@ -399,6 +468,52 @@ describe("Floating", () => {
     });
 
     describe("Props", () => {
+        it("should call onMouseEnter when the pointer enters the floating element", async () => {
+            // Arrange
+            const onMouseEnter = jest.fn();
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    focusManagerEnabled={false}
+                    onMouseEnter={onMouseEnter}
+                    testId="floating"
+                >
+                    <button>Trigger</button>
+                </Floating>,
+            );
+
+            // Act
+            await userEvent.hover(await screen.findByTestId("floating"));
+
+            // Assert
+            expect(onMouseEnter).toHaveBeenCalledTimes(1);
+        });
+
+        it("should call onMouseLeave when the pointer leaves the floating element", async () => {
+            // Arrange
+            const onMouseLeave = jest.fn();
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    focusManagerEnabled={false}
+                    onMouseLeave={onMouseLeave}
+                    testId="floating"
+                >
+                    <button>Trigger</button>
+                </Floating>,
+            );
+            const floating = await screen.findByTestId("floating");
+            await userEvent.hover(floating);
+
+            // Act
+            await userEvent.unhover(floating);
+
+            // Assert
+            expect(onMouseLeave).toHaveBeenCalledTimes(1);
+        });
+
         describe("onOpenChange", () => {
             it("should call onOpenChange when open prop changes", async () => {
                 // Arrange
