@@ -313,8 +313,9 @@ export const DataVisualizationHeatmapMastery = () => {
     );
 
     return (
-        <View style={styles.gridCompact}>
+        <View style={[styles.gridCompact, styles.heatmapGrid]}>
             <ActionColorGroup
+                bordered={false}
                 category={bands}
                 group="dataVisualization.heatmap.mastery"
                 includeExample={true}
@@ -449,6 +450,9 @@ const styles = StyleSheet.create({
         gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
     },
 
+    heatmapGrid: {
+        gap: sizing.size_160,
+    },
     heatmapPreview: {
         flexDirection: "row",
     },

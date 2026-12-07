@@ -196,6 +196,11 @@ type ActionColorGroupProps = {
      * `group.state.name` structure (e.g. `group.name.state`).
      */
     getTokenPath?: (state: string, name: string) => string;
+    /**
+     * Whether to show a dashed border around each state's group of colors.
+     * Defaults to `true`.
+     */
+    bordered?: boolean;
 };
 
 export function ActionColorGroup({
@@ -204,9 +209,13 @@ export function ActionColorGroup({
     includeExample = true,
     valuePrefix,
     getTokenPath,
+    bordered = true,
 }: ActionColorGroupProps) {
     return Object.entries(category).map(([state, colorGroup], index) => (
-        <View style={styles.actionGroup} key={index}>
+        <View
+            style={[styles.actionGroup, bordered && styles.actionGroupBorder]}
+            key={index}
+        >
             <BodyText weight="bold" style={styles.capitalized}>
                 {state}
             </BodyText>
@@ -263,6 +272,8 @@ const styles = StyleSheet.create({
         margin: sizing.size_040,
         padding: sizing.size_040,
         gap: sizing.size_040,
+    },
+    actionGroupBorder: {
         border: `1px dashed ${semanticColor.core.border.neutral.subtle}`,
     },
     item: {
