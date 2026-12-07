@@ -6,6 +6,7 @@ import type {StyleType} from "@khanacademy/wonder-blocks-core";
 
 import {ModalLauncherPortalAttributeName} from "../util/constants";
 import {findFocusableNodes} from "../util/find-focusable-nodes";
+import {isFocusLost} from "../util/is-focus-lost";
 import type {ModalElement} from "../util/types";
 import styles from "./modal-backdrop.module.css";
 
@@ -104,8 +105,14 @@ const ModalBackdrop = ({
     // same dialog component need a different `key` each.
     const dialogType = children?.type;
     const dialogKey = children?.key;
+    const prevDialogRef = React.useRef({type: dialogType, key: dialogKey});
 
     React.useEffect(() => {
+        const prevDialog = prevDialogRef.current;
+        prevDialogRef.current = {type: dialogType, key: dialogKey};
+        const dialogChanged =
+            prevDialog.type !== dialogType || prevDialog.key !== dialogKey;
+
         // eslint-disable-next-line import/no-deprecated
         const node = ReactDOM.findDOMNode(backdropRef.current) as HTMLElement;
         if (!node) {
@@ -122,6 +129,16 @@ const ModalBackdrop = ({
 
         // wait for styles to applied
         setTimeout(() => {
+            // When the dialog changes, keep focus that the new dialog set
+            // itself (e.g. a field with `autoFocus`). Only move focus if it
+            // was lost or isn't inside the modal.
+            if (
+                dialogChanged &&
+                !isFocusLost() &&
+                node.contains(document.activeElement)
+            ) {
+                return;
+            }
             firstFocusableElement?.focus();
         }, 0);
     }, [initialFocusId, dialogType, dialogKey]);

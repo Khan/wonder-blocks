@@ -361,5 +361,72 @@ describe("ModalBackdrop", () => {
                 screen.getByRole("button", {name: "Continue"}),
             ).toHaveFocus();
         });
+
+        test("it keeps focus on an element the new dialog focuses itself", () => {
+            // Arrange
+            const AutoFocusDialog = () => (
+                <OnePaneDialog
+                    title="Step 2"
+                    // eslint-disable-next-line jsx-a11y/no-autofocus
+                    content={<input aria-label="Name" autoFocus />}
+                />
+            );
+            const {rerender} = render(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <StepDialog title="Step 1" actionLabel="Continue" />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+            screen.getByRole("button", {name: "Continue"}).focus();
+
+            // Act
+            rerender(
+                <ModalBackdrop onCloseModal={() => {}}>
+                    <AutoFocusDialog />
+                </ModalBackdrop>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+
+            // Assert
+            expect(screen.getByRole("textbox", {name: "Name"})).toHaveFocus();
+        });
+
+        test("it focuses the new dialog when focus is outside the modal", () => {
+            // Arrange
+            const {rerender} = render(
+                <>
+                    <button>Outside</button>
+                    <ModalBackdrop onCloseModal={() => {}}>
+                        <StepDialog
+                            key="first"
+                            title="Step 1"
+                            actionLabel="Continue"
+                        />
+                    </ModalBackdrop>
+                </>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+            screen.getByRole("button", {name: "Outside"}).focus();
+
+            // Act
+            rerender(
+                <>
+                    <button>Outside</button>
+                    <ModalBackdrop onCloseModal={() => {}}>
+                        <StepDialog
+                            key="second"
+                            title="Step 2"
+                            actionLabel="Done"
+                        />
+                    </ModalBackdrop>
+                </>,
+            );
+            act(() => jest.runOnlyPendingTimers());
+
+            // Assert
+            expect(
+                screen.getByRole("button", {name: "Close modal"}),
+            ).toHaveFocus();
+        });
     });
 });
