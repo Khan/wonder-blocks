@@ -59,9 +59,9 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 
 ### Adding Tokens
 
-- Work with design: token names and values should match the Figma variables. Confirm with the designer which tokens are finalized, agree on any naming change with them (and ask them to update Figma), and check whether different values across themes are intentional
-- Spell out group names in camelCase, matching the Figma group (e.g. `dataVisualization`, not `dataViz`)
-- Numeric keys start with a short non-numeric prefix and are zero-padded to 3 digits (e.g. `step_000`, `step_010`, …, `step_100`), like `sizing.size_010` and `border.radius.radius_080`
+- Work with design: token names and values should match the Figma variables. Confirm with the designer which tokens are finalized, agree on any naming change with them (and ask them to update Figma), and check whether the default (legacy) theme should follow the thunderblocks (SYL Light) theme
+- Prefix numeric keys with a non-numeric word so they can be accessed with dot notation instead of brackets (e.g. `sizing.size_010`, not `sizing["010"]`)
+- Zero-pad numeric keys to 3 digits (e.g. `step_000`, `step_010`, …, `step_100`), like `sizing.size_010` and `border.radius.radius_080`
 - If the default theme uses the same values as SYL Light, define them once in the default theme and only override themes that differ (e.g. SYL Dark)
 - See `.agents/skills/wonder-blocks/references/adding-tokens.md` for the full guidance and the docs checklist
 
