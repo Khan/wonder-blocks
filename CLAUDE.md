@@ -57,6 +57,14 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - Use the breakpoint custom media queries from `@khanacademy/wonder-blocks-tokens` (e.g. `@media (--wb-breakpoint-mediaQuery-mdOrLarger)`), not hard-coded widths
 - See [Styling Wonder Blocks Components](__docs__/styling-wonder-blocks-components.mdx) for the full conventions (class names, shared style mixins, generated types and checks). Stylelint (`pnpm lint:css`) enforces most of them
 
+### Adding Tokens
+
+- Work with design: token names and values should match the Figma variables. Confirm with the designer which tokens are finalized, agree on any naming change with them (and ask them to update Figma), and check whether different values across themes are intentional
+- Spell out group names in camelCase, matching the Figma group (e.g. `dataVisualization`, not `dataViz`)
+- Numeric keys start with a short non-numeric prefix and are zero-padded to 3 digits (e.g. `step_000`, `step_010`, …, `step_100`), like `sizing.size_010` and `border.radius.radius_080`
+- If the default theme uses the same values as SYL Light, define them once in the default theme and only override themes that differ (e.g. SYL Dark)
+- See `.agents/skills/wonder-blocks/references/adding-tokens.md` for the full guidance and the docs checklist
+
 ### Wonder Blocks Usage
 
 - Use `View` from `@khanacademy/wonder-blocks-core` for layout containers instead of plain divs

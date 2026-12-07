@@ -146,7 +146,8 @@ Always reach for tokens rather than hardcoded values. The two main namespaces:
 
 > When adding or renaming tokens in the Wonder Blocks repo (e.g. new
 > `semanticColor` tokens from Figma), read `./references/adding-tokens.md` for
-> naming, where values go across themes, and the docs checklist.
+> working with design, naming, where values go across themes, and the docs
+> checklist.
 
 **`semanticColor`** — the right choice for most UI work. Tokens like
 `semanticColor.core.background.base.default`, `semanticColor.core.foreground.neutral.strong`,

@@ -63,7 +63,15 @@ alwaysApply: true
 * ✅ Ensure styling consistency across different components throughout the design system
 * ✅ See [Styling Wonder Blocks Components](../../__docs__/styling-wonder-blocks-components.mdx) for the full conventions (class names, shared style mixins, generated types and checks). Stylelint (`pnpm lint:css`) enforces most of them
 
-### 6. Wonder Blocks Usage
+### 6. Adding Tokens
+
+* ✅ Work with design: token names and values should match the Figma variables. Confirm with the designer which tokens are finalized, agree on any naming change with them (and ask them to update Figma), and check whether different values across themes are intentional
+* ✅ Spell out group names in camelCase, matching the Figma group (e.g. `dataVisualization`, not `dataViz`)
+* ✅ Numeric keys start with a short non-numeric prefix and are zero-padded to 3 digits (e.g. `step_000`, `step_010`, …, `step_100`), like `sizing.size_010` and `border.radius.radius_080`
+* ✅ If the default theme uses the same values as SYL Light, define them once in the default theme and only override themes that differ (e.g. SYL Dark)
+* ✅ See `.agents/skills/wonder-blocks/references/adding-tokens.md` for the full guidance and the docs checklist
+
+### 7. Wonder Blocks Usage
 
 * ✅ `View`: Use the `View` component from `@khanacademy/wonder-blocks-core` for layout containers instead of plain divs
 * ✅ Use the `useId` hook from React to generate unique ids (auto-generated if not provided). The `Id` component should not be used
@@ -74,12 +82,12 @@ alwaysApply: true
 * ❌ Avoid using deprecated components like `Strut`
 * ❌ Avoid using primitive `color` tokens. Use `semanticColor` tokens instead.
 
-### 7. Imports
+### 8. Imports
 
 * ✅ Organize imports: React, third-party libs, internal absolute paths (`@khan/`, `@khanacademy/`), relative paths (`./`, `../`)
 * ✅ Use absolute paths (`@khan/`, `@khanacademy/`) for cross-package imports
 
-### 8. Linting & Formatting
+### 9. Linting & Formatting
 
 * ✅ Strictly adhere to ESLint and Prettier
 * ✅ The project enforces import order: React, third-party libs, then internal imports
