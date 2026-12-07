@@ -1,4 +1,5 @@
 import * as React from "react";
+import * as ReactDOM from "react-dom";
 import {StyleSheet} from "aphrodite";
 
 import {View} from "@khanacademy/wonder-blocks-core";
@@ -7,7 +8,9 @@ import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
 const styles = StyleSheet.create({
     // Shown above the modal (which uses z-index 1080), so the focused element
-    // is visible while the modal is open.
+    // is visible while the modal is open. `FocusReadout` renders into a portal
+    // on `document.body` so this z-index isn't limited by the stacking context
+    // of a parent `View`.
     focusReadout: {
         position: "fixed",
         insetInlineStart: sizing.size_160,
@@ -47,11 +50,12 @@ export const FocusReadout = () => {
         return () => window.clearInterval(intervalId);
     }, []);
 
-    return (
+    return ReactDOM.createPortal(
         <View style={styles.focusReadout}>
             <BodyText size="small">
                 <strong>Focused:</strong> {focused}
             </BodyText>
-        </View>
+        </View>,
+        document.body,
     );
 };
