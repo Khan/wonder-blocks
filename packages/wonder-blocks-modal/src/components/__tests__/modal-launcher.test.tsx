@@ -552,6 +552,11 @@ describe("ModalLauncher", () => {
     });
 
     describe("when the parent closes the modal with opened=false", () => {
+        // Gives the timers that move focus after a modal closes (e.g. a
+        // modal's initial focus and the launcher's focus return) time to run.
+        const waitForScheduledFocus = () =>
+            new Promise((resolve) => setTimeout(resolve, 100));
+
         const ControlledModalLauncher = ({
             closedFocusId,
         }: {
@@ -676,9 +681,7 @@ describe("ModalLauncher", () => {
             const secondModalButton = await screen.findByRole("button", {
                 name: "Second modal button",
             });
-            // Let the second modal set its initial focus, and any focus return
-            // scheduled by the first modal run.
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await waitForScheduledFocus();
 
             // Assert
             expect(secondModalButton).toHaveFocus();
@@ -735,8 +738,7 @@ describe("ModalLauncher", () => {
             await userEvent.click(
                 await screen.findByRole("button", {name: "Cancel"}),
             );
-            // Let any scheduled focus return run.
-            await new Promise((resolve) => setTimeout(resolve, 100));
+            await waitForScheduledFocus();
 
             // Assert
             expect(
