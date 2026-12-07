@@ -36,6 +36,12 @@ type Props = {
      * The prefix to use for the color value.
      */
     valuePrefix?: string;
+    /**
+     * Optional function to build the full token path for a color, for groups
+     * where the token path doesn't follow the `group.name` structure. When
+     * set, the color's key is used as its label.
+     */
+    getTokenPath?: (name: string) => string;
 };
 
 export function ColorGroup({
@@ -44,13 +50,17 @@ export function ColorGroup({
     style,
     variant = "semantic",
     valuePrefix,
+    getTokenPath,
 }: Props) {
     return (
         <View style={[styles.group, style]}>
             {Object.entries(colors).map(([name, value]) => (
                 <Color
                     key={name}
-                    name={group + "." + name}
+                    name={
+                        getTokenPath ? getTokenPath(name) : group + "." + name
+                    }
+                    label={getTokenPath ? name : undefined}
                     value={value}
                     variant={variant}
                     valuePrefix={valuePrefix}
@@ -62,12 +72,17 @@ export function ColorGroup({
 
 type ColorProps = {
     name: string;
+    /**
+     * The label to show in the compact variant. Defaults to the last segment
+     * of the name.
+     */
+    label?: string;
     value: string;
     variant: Variant;
     valuePrefix?: string;
 };
 
-function Color({name, value, variant, valuePrefix}: ColorProps) {
+function Color({name, label, value, variant, valuePrefix}: ColorProps) {
     function renderInfo() {
         const rawValue = maybeGetCssVariableInfo(value).value;
 
@@ -76,7 +91,7 @@ function Color({name, value, variant, valuePrefix}: ColorProps) {
             return (
                 <View style={styles.card}>
                     <BodyText weight="bold" style={styles.capitalized}>
-                        {tokenName.at(tokenName.length - 1)}
+                        {label ?? tokenName.at(tokenName.length - 1)}
                     </BodyText>
                     <BodyText size="small">{name}</BodyText>
 
@@ -175,6 +190,12 @@ type ActionColorGroupProps = {
      * The prefix to use for the color value.
      */
     valuePrefix?: string;
+    /**
+     * Optional function to build the full token path for a color in a state,
+     * for groups where the token path doesn't follow the
+     * `group.state.name` structure (e.g. `group.name.state`).
+     */
+    getTokenPath?: (state: string, name: string) => string;
 };
 
 export function ActionColorGroup({
@@ -182,6 +203,7 @@ export function ActionColorGroup({
     group,
     includeExample = true,
     valuePrefix,
+    getTokenPath,
 }: ActionColorGroupProps) {
     return Object.entries(category).map(([state, colorGroup], index) => (
         <View style={styles.actionGroup} key={index}>
@@ -194,6 +216,11 @@ export function ActionColorGroup({
                 group={group + "." + state}
                 variant="compact"
                 valuePrefix={valuePrefix}
+                getTokenPath={
+                    getTokenPath
+                        ? (name) => getTokenPath(state, name)
+                        : undefined
+                }
             />
         </View>
     ));
@@ -209,7 +236,10 @@ function Example({style}: {style?: any}) {
                     padding: sizing.size_160,
                     backgroundColor: style.background,
                     color: style.foreground,
-                    outline: `4px solid ${style.border}`,
+                    // Only show the outline if the group has a border color.
+                    outline: style.border
+                        ? `4px solid ${style.border}`
+                        : undefined,
                     outlineOffset: 3,
                     textAlign: "center",
                 }}

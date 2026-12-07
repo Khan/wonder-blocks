@@ -265,11 +265,32 @@ export const Mastery = () => {
 };
 
 export const DataVisualizationHeatmapMastery = () => {
+    const {background, foreground} =
+        semanticColor.dataVisualization.heatmap.mastery;
+    // Group the tokens by band so that the background and foreground colors
+    // of each band are shown (and previewed) together.
+    const bands = Object.fromEntries(
+        Object.keys(background).map((band) => [
+            band,
+            {
+                background: background[band as keyof typeof background],
+                foreground: foreground[band as keyof typeof foreground],
+            },
+        ]),
+    );
+
     return (
-        <ColorGroupStory
-            category={semanticColor.dataVisualization.heatmap.mastery}
-            group="dataVisualization.heatmap.mastery"
-        />
+        <View style={styles.gridCompact}>
+            <ActionColorGroup
+                category={bands}
+                group="dataVisualization.heatmap.mastery"
+                includeExample={true}
+                valuePrefix={valuePrefix}
+                getTokenPath={(band, name) =>
+                    `dataVisualization.heatmap.mastery.${name}.${band}`
+                }
+            />
+        </View>
     );
 };
 
