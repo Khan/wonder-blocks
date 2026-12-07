@@ -8,8 +8,6 @@ import {ModalLauncher, OnePaneDialog} from "@khanacademy/wonder-blocks-modal";
 import {sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
-import {FocusReadout} from "./focus-readout";
-
 export default {
     title: "Packages / Modal / Testing / ModalLauncher - Playtesting",
     component: ModalLauncher,
@@ -104,7 +102,6 @@ export const SwappingOnePaneDialogComponents: Story = {
                     onClose={() => setStep("closed")}
                     modal={modal}
                 />
-                <FocusReadout />
             </View>
         );
     },
@@ -150,7 +147,6 @@ export const SwappingDialogWrapperComponents: Story = {
                         )
                     }
                 />
-                <FocusReadout />
             </View>
         );
     },
@@ -250,7 +246,6 @@ export const ClosingWithOpenedFalse: Story = {
                         />
                     )}
                 />
-                <FocusReadout />
             </View>
         );
     },

@@ -8,8 +8,6 @@ import {DrawerDialog, DrawerLauncher} from "@khanacademy/wonder-blocks-modal";
 import {sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
-import {FocusReadout} from "./focus-readout";
-
 export default {
     title: "Packages / Modal / Testing / DrawerLauncher - Playtesting",
     component: DrawerLauncher,
@@ -88,7 +86,6 @@ export const ClosingWithOpenedFalse: Story = {
                         />
                     )}
                 />
-                <FocusReadout />
             </View>
         );
     },
