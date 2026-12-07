@@ -334,6 +334,67 @@ describe("DrawerLauncher", () => {
         const waitForScheduledFocus = () =>
             new Promise((resolve) => setTimeout(resolve, 100));
 
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        // Runs animation frames as timeouts, so a frame the launcher schedules
+        // when it closes runs before the timeout in which a newly opened
+        // modal sets its initial focus.
+        const runAnimationFramesAsTimeouts = () => {
+            jest.spyOn(window, "requestAnimationFrame").mockImplementation(
+                (callback) =>
+                    window.setTimeout(() => callback(performance.now()), 0),
+            );
+            jest.spyOn(window, "cancelAnimationFrame").mockImplementation(
+                (id) => window.clearTimeout(id),
+            );
+        };
+
+        const ChainedModals = () => {
+            const [step, setStep] = React.useState<
+                "closed" | "first" | "second"
+            >("closed");
+
+            return (
+                <View>
+                    <Button onClick={() => setStep("first")}>Open modal</Button>
+                    <DrawerLauncher
+                        alignment="inlineStart"
+                        animated={false}
+                        onClose={() => setStep("closed")}
+                        opened={step === "first"}
+                        modal={
+                            <FlexibleDialog
+                                title="First modal"
+                                content={
+                                    <Button onClick={() => setStep("second")}>
+                                        Next
+                                    </Button>
+                                }
+                            />
+                        }
+                    />
+                    <DrawerLauncher
+                        alignment="inlineStart"
+                        animated={false}
+                        onClose={() => setStep("closed")}
+                        opened={step === "second"}
+                        initialFocusId="second-modal-button"
+                        modal={
+                            <FlexibleDialog
+                                title="Second modal"
+                                content={
+                                    <Button id="second-modal-button">
+                                        Second modal button
+                                    </Button>
+                                }
+                            />
+                        }
+                    />
+                </View>
+            );
+        };
         const ControlledDrawerLauncher = ({
             closedFocusId,
             animated = false,
@@ -421,54 +482,27 @@ describe("DrawerLauncher", () => {
 
         test("it keeps focus in another modal that opens as this one closes", async () => {
             // Arrange
-            const ChainedModals = () => {
-                const [step, setStep] = React.useState<
-                    "closed" | "first" | "second"
-                >("closed");
+            render(<ChainedModals />);
+            await userEvent.click(
+                screen.getByRole("button", {name: "Open modal"}),
+            );
 
-                return (
-                    <View>
-                        <Button onClick={() => setStep("first")}>
-                            Open modal
-                        </Button>
-                        <DrawerLauncher
-                            alignment="inlineStart"
-                            animated={false}
-                            onClose={() => setStep("closed")}
-                            opened={step === "first"}
-                            modal={
-                                <FlexibleDialog
-                                    title="First modal"
-                                    content={
-                                        <Button
-                                            onClick={() => setStep("second")}
-                                        >
-                                            Next
-                                        </Button>
-                                    }
-                                />
-                            }
-                        />
-                        <DrawerLauncher
-                            alignment="inlineStart"
-                            animated={false}
-                            onClose={() => setStep("closed")}
-                            opened={step === "second"}
-                            initialFocusId="second-modal-button"
-                            modal={
-                                <FlexibleDialog
-                                    title="Second modal"
-                                    content={
-                                        <Button id="second-modal-button">
-                                            Second modal button
-                                        </Button>
-                                    }
-                                />
-                            }
-                        />
-                    </View>
-                );
-            };
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Next"}),
+            );
+            const secondModalButton = await screen.findByRole("button", {
+                name: "Second modal button",
+            });
+            await waitForScheduledFocus();
+
+            // Assert
+            expect(secondModalButton).toHaveFocus();
+        });
+
+        test("it keeps focus in another modal when the frame that returns focus runs before the new modal sets its focus", async () => {
+            // Arrange
+            runAnimationFramesAsTimeouts();
             render(<ChainedModals />);
             await userEvent.click(
                 screen.getByRole("button", {name: "Open modal"}),

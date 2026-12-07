@@ -165,13 +165,21 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
         setOpened(true);
     }, [saveLastElementFocused]);
 
+    // Returns the element with the `closedFocusId` id, if there is one.
+    const getClosedFocusElement = React.useCallback((): HTMLElement | null => {
+        if (!closedFocusId) {
+            return null;
+        }
+        // eslint-disable-next-line import/no-deprecated
+        return ReactDOM.findDOMNode(
+            document.getElementById(closedFocusId),
+        ) as HTMLElement | null;
+    }, [closedFocusId]);
+
     const returnFocus = React.useCallback(() => {
         // Focus on the specified element after closing the modal.
         if (closedFocusId) {
-            // eslint-disable-next-line import/no-deprecated
-            const focusElement = ReactDOM.findDOMNode(
-                document.getElementById(closedFocusId),
-            ) as any;
+            const focusElement = getClosedFocusElement();
             if (focusElement) {
                 // Wait for the modal to leave the DOM before trying
                 // to focus on the specified element.
@@ -191,7 +199,7 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
                 lastElement.focus();
             });
         }
-    }, [closedFocusId, schedule]);
+    }, [closedFocusId, getClosedFocusElement, schedule]);
 
     const handleCloseModal = React.useCallback(() => {
         setOpened(false);
@@ -208,15 +216,21 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
         const wasOpened = prevControlledOpenedRef.current;
         prevControlledOpenedRef.current = controlledOpened;
         if (wasOpened === true && controlledOpened === false) {
-            // Wait for anything else that moves focus at the same time before
-            // checking whether focus was lost.
+            // Wait for the modal to leave the DOM, and for anything else that
+            // moves focus at the same time, before checking whether focus was
+            // lost. Check and focus in the same frame, so nothing can move
+            // focus in between.
             schedule.animationFrame(() => {
-                if (isFocusLost()) {
-                    returnFocus();
+                if (!isFocusLost()) {
+                    return;
                 }
+                const focusElement =
+                    getClosedFocusElement() ??
+                    lastElementFocusedOutsideModalRef.current;
+                focusElement?.focus();
             });
         }
-    }, [controlledOpened, returnFocus, schedule]);
+    }, [controlledOpened, getClosedFocusElement, schedule]);
 
     const renderModal = React.useCallback((): ModalElement => {
         if (typeof modal === "function") {
