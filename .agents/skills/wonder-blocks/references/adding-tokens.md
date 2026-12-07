@@ -24,7 +24,8 @@ engineers use the same names. Before adding tokens:
 - **Prefix numeric keys** with a non-numeric word (e.g. `size_010`,
   `radius_080`), so they can be accessed with dot notation instead of brackets
   (`sizing.size_010`, not `sizing["010"]`).
-- **Zero-pad numeric keys** to 3 digits, like the existing `sizing.size_010` and
+- **Zero-pad numeric keys** to the largest number of digits in the scale (e.g.
+  3 digits when it goes up to 100), like the existing `sizing.size_010` and
   `border.radius.radius_080`, so the keys sort in order and are easy to find
   with autocomplete.
 
