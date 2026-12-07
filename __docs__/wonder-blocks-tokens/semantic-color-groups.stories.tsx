@@ -264,6 +264,15 @@ export const Mastery = () => {
     );
 };
 
+export const DataVisualizationHeatmapMastery = () => {
+    return (
+        <ColorGroupStory
+            category={semanticColor.dataVisualization.heatmap.mastery}
+            group="dataVisualization.heatmap.mastery"
+        />
+    );
+};
+
 export const GraphicsCharactersFlesh = () => {
     return (
         <View style={styles.groupOfColorGroupStory}>

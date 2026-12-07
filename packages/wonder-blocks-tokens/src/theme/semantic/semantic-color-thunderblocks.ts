@@ -569,6 +569,45 @@ export const semanticColor = mergeTheme(defaultSemanticColor, {
         disabled: core.foreground.disabled.subtle,
     },
     core,
+    /**
+     * Colors used in data visualizations.
+     */
+    dataVisualization: {
+        heatmap: {
+            /**
+             * Colors for a heatmap that shows mastery levels, where each band
+             * covers a range of mastery percentages (e.g. `band_10` for 10%).
+             */
+            mastery: {
+                background: {
+                    band_0: color.red_50,
+                    band_10: color.red_60,
+                    band_20: color.orange_60,
+                    band_30: color.orange_50,
+                    band_40: color.yellow_40,
+                    band_50: color.yellow_50,
+                    band_60: color.yellow_60,
+                    band_70: color.green_70,
+                    band_80: color.green_60,
+                    band_90: color.green_50,
+                    band_100: color.green_40,
+                },
+                foreground: {
+                    band_0: color.black_100,
+                    band_10: color.black_100,
+                    band_20: color.black_100,
+                    band_30: color.black_100,
+                    band_40: color.black_100,
+                    band_50: color.black_100,
+                    band_60: color.black_100,
+                    band_70: color.black_100,
+                    band_80: color.black_100,
+                    band_90: color.black_100,
+                    band_100: color.black_100,
+                },
+            },
+        },
+    },
     feedback: {
         info: {
             subtle: {
