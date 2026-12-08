@@ -445,6 +445,60 @@ describe("DrawerLauncher", () => {
             await waitFor(() => expect(openButton).toHaveFocus());
         });
 
+        test("it returns focus to the element that opened the modal when the modal is open on mount", async () => {
+            // Arrange
+            const MountedOpenDrawerLauncher = () => {
+                const [mounted, setMounted] = React.useState(false);
+                const [opened, setOpened] = React.useState(false);
+
+                return (
+                    <View>
+                        <Button
+                            onClick={() => {
+                                setMounted(true);
+                                setOpened(true);
+                            }}
+                        >
+                            Open modal
+                        </Button>
+                        {mounted && (
+                            <DrawerLauncher
+                                alignment="inlineStart"
+                                animated={false}
+                                onClose={() => setOpened(false)}
+                                opened={opened}
+                                modal={
+                                    <FlexibleDialog
+                                        title="Controlled modal"
+                                        content={
+                                            <Button
+                                                onClick={() => setOpened(false)}
+                                            >
+                                                Cancel
+                                            </Button>
+                                        }
+                                    />
+                                }
+                            />
+                        )}
+                    </View>
+                );
+            };
+            render(<MountedOpenDrawerLauncher />);
+            const openButton = screen.getByRole("button", {
+                name: "Open modal",
+            });
+            await userEvent.click(openButton);
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+
+            // Assert
+            await waitFor(() => expect(openButton).toHaveFocus());
+        });
+
         test("it returns focus to the closedFocusId element", async () => {
             // Arrange
             render(<ControlledDrawerLauncher closedFocusId="other-button" />);
