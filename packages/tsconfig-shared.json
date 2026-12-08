@@ -8,10 +8,14 @@
 
         // TypeScript 6.0 changed the default `types` value from "include every
         // `@types/*` package" to `[]`. Composite builds no longer auto-include
-        // the global type packages (e.g. `@types/node`, `@types/jest`), so we
-        // list them explicitly here to keep them in scope when emitting
-        // declarations. (The root `tsconfig.json` used by `typecheck` does not
-        // extend this file, so its behaviour is unaffected.)
+        // the global type packages (e.g. `@types/node`), so we list them
+        // explicitly here to keep them in scope when emitting declarations.
+        // (The root `tsconfig.json` used by `typecheck` does not extend this
+        // file, so its behaviour is unaffected.)
+        //
+        // `rstest` isn't an `@types/*` package: it's our own type package in
+        // `types/rstest/`, with the test globals (`describe`, `it`, `expect`,
+        // `rs`, ...) and our custom matchers.
         //
         // This list must stay in sync with the repo's `@types/*` dependencies:
         // because `typecheck` still auto-resolves all `@types/*`, a missing
@@ -19,10 +23,9 @@
         // consistency-tests/__tests__/tsconfig-shared-types.test.ts enforces
         // this.
         "types": [
+            "rstest",
             "aria-query",
             "history",
-            "jest",
-            "jest-axe",
             "jscodeshift",
             "node",
             "react",
