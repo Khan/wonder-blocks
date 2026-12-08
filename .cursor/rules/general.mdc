@@ -13,7 +13,7 @@ alwaysApply: true
 * State Management: Primarily local state (`useState`) and React Context API (`useContext` with custom provider hooks).
 * Data Fetching: There should be no data fetching in the design system UI components.
 * Routing: Design system components that have link functionality should also support React-Router routes.
-* Testing: Jest, React Testing Library (RTL), `@testing-library/user-event`, Storybook.
+* Testing: rstest (Jest-compatible API, `rs.*` instead of `jest.*`), React Testing Library (RTL), `@testing-library/user-event`, Storybook.
 
 ## Coding Conventions & Style
 
@@ -341,7 +341,9 @@ packages/wonder-blocks-*/
 | `pnpm build` | Build all packages |
 | `pnpm lint` | Lint check |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Run tests |
+| `pnpm test` | Run unit tests, then build, lint, typecheck |
+| `pnpm test:unit` | Run unit tests (rstest) |
+| `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm build:storybook` | Build Storybook |
 | `pnpm dev` | Run for our custom CSS bundling |
 | `pnpm test:storybook` | Run Storybook tests, including automated a11y checks |
@@ -402,6 +404,6 @@ When working on components or stories, prefer using the MCP tools (list componen
 6. ✅ **Props**: Follow common patterns (`id`, `testId`, `disabled`, `onChange`, etc.)
 7. ✅ **States**: Use CSS pseudo-classes for hover/focus/active styling
 8. ✅ **Documentation**: JSDoc comments for props, Storybook stories for examples
-9. ✅ **Testing**: Jest + RTL for behavior, Storybook for visual regression
+9. ✅ **Testing**: rstest + RTL for behavior, Storybook for visual regression
 10. ✅ **Tokens**: Use `semanticColor`, `font`, and `sizing` tokens from `@khanacademy/wonder-blocks-tokens` (as `var(--wb-…)` in CSS)
 

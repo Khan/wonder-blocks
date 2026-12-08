@@ -13,8 +13,8 @@
         // GitLens because it is awesome
         "eamodio.gitlens",
 
-        // Jest
-        "orta.vscode-jest",
+        // Rstest (unit tests)
+        "rstack.rstack",
         "csstools.postcss",
 
         // CSS Modules autocomplete + go-to-definition. Pairs with the

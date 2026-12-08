@@ -1,12 +1,12 @@
 ---
 name: unit-tests
 description: >
-  Jest + React Testing Library best practices for Wonder Blocks unit tests.
+  rstest + React Testing Library best practices for Wonder Blocks unit tests.
   Use when creating or editing `.test.ts` / `.test.tsx` files.
 ---
-# Jest Testing Best Practices
+# Unit Testing Best Practices (rstest)
 
-This guide covers testing patterns and best practices for Jest and React Testing Library in the Wonder Blocks codebase.
+This guide covers testing patterns and best practices for [rstest](https://rstest.rs/) and React Testing Library in the Wonder Blocks codebase.
 
 ## Core Testing Principles
 
@@ -103,7 +103,7 @@ it("should apply primary color when kind is primary", () => {
 // ✅ DO: Test meaningful behavior
 it("should call onClick when clicked", async () => {
     // Arrange
-    const handleClick = jest.fn();
+    const handleClick = rs.fn();
     render(<Button onClick={handleClick}>Click me</Button>);
 
     // Act
@@ -140,7 +140,7 @@ it("should validate email format and return error message", () => {
 - ✅ **Use specific matchers** when possible (e.g., `toBe`, `toEqual`, `toHaveBeenCalledWith`)
 - ✅ **Prefer explicit assertions** over implicit ones
 - ✅ Use semantic matchers from RTL: `toBeInTheDocument()`, `toBeVisible()`, `toHaveAttribute()`
-- ❌ **Avoid Jest snapshots** (`.toMatchSnapshot()`, `.toMatchInlineSnapshot()`) - use Chromatic + Storybook for visual regression tests, or use specific attribute assertions instead
+- ❌ **Avoid snapshots** (`.toMatchSnapshot()`, `.toMatchInlineSnapshot()`) - use Chromatic + Storybook for visual regression tests, or use specific attribute assertions instead
 
 ### One Expect Per Test
 
@@ -184,13 +184,13 @@ describe("Calculator", () => {
 ### ⚠️ Critical Rules - ALWAYS Follow These
 
 1. **NEVER mock `console.error`** - This hides real implementation issues and errors
-2. **ALWAYS use `jest.spyOn()` to create spies** - Never treat the original function as though it were a spy
+2. **ALWAYS use `rs.spyOn()` to create spies** - Never treat the original function as though it were a spy
 3. **Store spy return values in variables ONLY when asserting on them** - Avoids unused variable linter errors
 4. **NEVER mock outside of tests** - Even if it means code duplication, keep mocks inside test cases
 
 ### Method Spying - Correct Pattern
 
-**✅ DO: Use jest.spyOn and store the result when asserting**
+**✅ DO: Use rs.spyOn and store the result when asserting**
 
 ```typescript
 import * as SomeFile from "./some-file.ts";
@@ -199,7 +199,7 @@ describe("MyComponent", () => {
     it("should call someMethod with correct args", () => {
         // Arrange
         // Store spy because we'll assert on it later
-        const spy = jest.spyOn(SomeFile, "someMethod").mockReturnValue(mockValue);
+        const spy = rs.spyOn(SomeFile, "someMethod").mockReturnValue(mockValue);
 
         // Act
         myFunction();
@@ -210,7 +210,7 @@ describe("MyComponent", () => {
 });
 ```
 
-**❌ DON'T: Treat the original function as a spy without jest.spyOn()**
+**❌ DON'T: Treat the original function as a spy without rs.spyOn()**
 
 ```typescript
 // ❌ WRONG - This will fail because someMethod is not a spy
@@ -239,7 +239,7 @@ describe("MyComponent", () => {
 it("should process user data", () => {
     // Arrange
     // Mock the API call to return test data, but don't store it
-    jest.spyOn(API, "fetchUser").mockResolvedValue(mockUserData);
+    rs.spyOn(API, "fetchUser").mockResolvedValue(mockUserData);
 
     // Act
     const result = processUserProfile();
@@ -257,7 +257,7 @@ it("should process user data", () => {
 it("should call analytics when button is clicked", () => {
     // Arrange
     // Store the spy because we'll assert on it
-    const trackEventSpy = jest
+    const trackEventSpy = rs
         .spyOn(Analytics, "trackEvent")
         .mockReturnValue(undefined);
 
@@ -280,16 +280,16 @@ it("should call analytics when button is clicked", () => {
 
 ```typescript
 // When you only need to control the return value
-jest.spyOn(module, "functionName").mockReturnValue(mockValue);
-jest.spyOn(module, "asyncFunction").mockResolvedValue(mockValue);
-jest.spyOn(module, "asyncFunction").mockRejectedValue(new Error("Test error"));
+rs.spyOn(module, "functionName").mockReturnValue(mockValue);
+rs.spyOn(module, "asyncFunction").mockResolvedValue(mockValue);
+rs.spyOn(module, "asyncFunction").mockRejectedValue(new Error("Test error"));
 ```
 
 **Mock and verify (store in variable):**
 
 ```typescript
 // When you need to assert the spy was called
-const spy = jest.spyOn(module, "functionName").mockReturnValue(mockValue);
+const spy = rs.spyOn(module, "functionName").mockReturnValue(mockValue);
 // ... later in Assert section:
 expect(spy).toHaveBeenCalledWith(expectedArgs);
 ```
@@ -298,24 +298,49 @@ expect(spy).toHaveBeenCalledWith(expectedArgs);
 
 ```typescript
 // Store only if you'll verify it was called
-const spy = jest.spyOn(module, "functionName").mockImplementation((arg) => {
+const spy = rs.spyOn(module, "functionName").mockImplementation((arg) => {
     return processedValue;
 });
 ```
 
+### rstest Notes
+
+Unit tests run with [rstest](https://rstest.rs/) (see `rstest.config.mts`). Its API
+is close to Jest's, with a few differences:
+
+- Test globals (`describe`, `it`, `expect`, `beforeEach`, ...) and the `rs`
+  utilities are available without importing them. Use `rs.*` where Jest used
+  `jest.*` (`rs.fn()`, `rs.spyOn()`, `rs.mock()`, `rs.useFakeTimers()`, ...).
+  Shared test helpers that aren't `*.test.*` files import them instead
+  (`import {rs} from "@rstest/core"`).
+- `rs.mock()` calls are hoisted like `jest.mock()`. Use
+  `rs.requireActual<typeof import("module")>("module")` in mock factories.
+- Mock types come from `@rstest/core`: `import type {Mock, MockInstance} from "@rstest/core"`.
+  `Mock` takes the function type (`Mock<() => Promise<Data>>`).
+- Fake timers: pass `toNotFake` (not Jest's `doNotFake`) to
+  `rs.useFakeTimers()`. Use `rs.setSystemTime(date)` to mock the current date,
+  and `rs.useRealTimers()` to undo it.
+- Automocked classes share their mocked methods across instances, so clear
+  calls between tests (`rs.clearAllMocks()` in `beforeEach`).
+- `toThrowErrorMatchingInlineSnapshot()` snapshots the error object
+  (`` `[Error: message]` ``), not only the message.
+- There's no `jest.isolateModules()`. `rs.resetModules()` followed by a
+  dynamic `import()` loads fresh copies of every module, mocked ones included,
+  so spies on modules imported earlier won't see the new calls.
+
 ### Mocking Guidelines
 
 **DO:**
-- ✅ Use `jest.spyOn()` for mocking functions and tracking calls
+- ✅ Use `rs.spyOn()` for mocking functions and tracking calls
 - ✅ Store spy return values in variables ONLY when you need to assert on them
-- ✅ Chain `.mockReturnValue()` or similar directly on `jest.spyOn()` when only mocking behavior
+- ✅ Chain `.mockReturnValue()` or similar directly on `rs.spyOn()` when only mocking behavior
 - ✅ Keep mocks and spies inside test cases when possible
 - ✅ Use mocking and spies to isolate the code under test at boundaries with other code
-- ✅ Clean up spies after tests (Jest does this automatically with `clearAllMocks`)
+- ✅ Clean up spies after tests (for example, with `rs.restoreAllMocks()` in `afterEach`)
 
 **DON'T:**
 - ❌ Never mock `console.error` - this hides real implementation issues
-- ❌ Never treat original functions as spies without `jest.spyOn()`
+- ❌ Never treat original functions as spies without `rs.spyOn()`
 - ❌ Never store spies in variables if you won't assert on them (causes unused variable linter errors)
 - ❌ Avoid mocking outside of tests, even if it means code duplication
 
@@ -353,11 +378,11 @@ fireEvent.click(button);
 
 ```typescript
 // Mock scrollIntoView
-const scrollIntoViewMock = jest.fn();
+const scrollIntoViewMock = rs.fn();
 Element.prototype.scrollIntoView = scrollIntoViewMock;
 
 // Mock getBoundingClientRect
-jest.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+rs.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
     top: 100, left: 100, bottom: 200, right: 200,
     width: 100, height: 100, x: 100, y: 100, toJSON: () => {},
 });
@@ -431,7 +456,7 @@ Unit tests for a component should cover:
 
 #### Accessibility
 - Confirm that roles, semantics, and aria attributes are correctly set and wired together
-- Use the `.toHaveNoA11yViolations` jest matcher to confirm that a component doesn't have accessibility warnings
+- Use the `.toHaveNoA11yViolations` matcher to confirm that a component doesn't have accessibility warnings
 - Confirm keyboard interactions and navigation
 - Focus management
 - Confirm accessible names
@@ -443,30 +468,29 @@ Unit tests for a component should cover:
 
 ```bash
 # Run all tests
-pnpm jest
+pnpm test:unit
 
 # Run tests in watch mode
-pnpm jest --watch
+pnpm test:watch
 
 # Update snapshots
-pnpm jest -u
+pnpm test:unit -u
 
 # Run tests with coverage
-pnpm jest --coverage
+pnpm test:unit --coverage
 
 # Run specific test file
-pnpm jest path/to/test-file.test.ts
+pnpm test:unit path/to/test-file.test.ts
 
-# Debug with verbose output
-pnpm jest --verbose --runInBand
+# Run tests whose name matches a pattern
+pnpm test:unit path/to/test-file.test.ts -t "renders the label"
 ```
 
 ### Debugging Priority Order
 
 **Terminal Commands**
 - Add `console.log` statements for debugging
-- Use `--verbose` flag for detailed output
-- Use `--runInBand` for sequential execution (easier to debug)
+- Use `-t "<test name>"` to run only the test you're debugging
 - Use Node debugger with `debugger` statements
 
 ## Best Practices Summary
@@ -475,7 +499,7 @@ pnpm jest --verbose --runInBand
 2. ✅ **Focus**: Test behavior, not implementation details
 3. ✅ **Queries**: Use semantic queries (`getByRole`, `getByLabelText`) over test IDs
 4. ✅ **Interactions**: Use `userEvent` instead of `fireEvent`
-5. ✅ **Spies**: Use `jest.spyOn()` and only store in variables when asserting
+5. ✅ **Spies**: Use `rs.spyOn()` and only store in variables when asserting
 6. ✅ **Accessibility**: Include `toHaveNoA11yViolations` tests
 7. ✅ **Organization**: Group related tests with `describe` blocks
 8. ✅ **Assertions**: One `expect` per test — split into separate tests if you need more

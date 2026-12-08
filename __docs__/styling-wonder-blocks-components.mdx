@@ -127,7 +127,7 @@ Run these before opening a PR:
 - `pnpm lint:css`: Stylelint. It runs with `--max-warnings 0`, so warnings fail
   too.
 - `pnpm typecheck`: also regenerates the `*.module.css.d.ts` files.
-- `pnpm test`: Jest maps `*.module.css` to `identity-obj-proxy`, so
-  `styles.badge` is the string `"badge"` in tests, and other `.css` imports to a
-  no-op mock. Don't assert on styles in unit tests; Chromatic snapshot stories
+- `pnpm test`: the rstest config keeps CSS Modules class names unhashed, so
+  `styles.badge` is the string `"badge"` in tests. No CSS is loaded into the
+  test DOM. Don't assert on styles in unit tests; Chromatic snapshot stories
   cover how components look.
