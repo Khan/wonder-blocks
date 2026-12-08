@@ -534,6 +534,51 @@ describe("DrawerLauncher", () => {
             await waitFor(() => expect(openButton).toHaveFocus());
         });
 
+        test("it focuses the opener only once when closed with closeModal", async () => {
+            // Arrange
+            const CloseModalLauncher = () => {
+                const [opened, setOpened] = React.useState(false);
+
+                return (
+                    <View>
+                        <Button onClick={() => setOpened(true)}>
+                            Open modal
+                        </Button>
+                        <DrawerLauncher
+                            alignment="inlineStart"
+                            animated={false}
+                            onClose={() => setOpened(false)}
+                            opened={opened}
+                            modal={({closeModal}) => (
+                                <FlexibleDialog
+                                    title="Controlled modal"
+                                    content={
+                                        <Button onClick={closeModal}>
+                                            Cancel
+                                        </Button>
+                                    }
+                                />
+                            )}
+                        />
+                    </View>
+                );
+            };
+            render(<CloseModalLauncher />);
+            const openButton = screen.getByRole("button", {name: "Open modal"});
+            await userEvent.click(openButton);
+            const cancelButton = await screen.findByRole("button", {
+                name: "Cancel",
+            });
+            const focusSpy = jest.spyOn(openButton, "focus");
+
+            // Act
+            await userEvent.click(cancelButton);
+            await waitForScheduledFocus();
+
+            // Assert
+            expect(focusSpy).toHaveBeenCalledTimes(1);
+        });
+
         test("it keeps focus in another modal that opens as this one closes", async () => {
             // Arrange
             render(<ChainedModals />);
