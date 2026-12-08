@@ -89,3 +89,76 @@ export const ClosingWithOpenedFalse: Story = {
         );
     },
 };
+
+/**
+ * Closing the drawer with `opened={false}` doesn't move focus that the parent
+ * already moved.
+ *
+ * When `opened` changes from `true` to `false`, `DrawerLauncher` only returns
+ * focus if no element has focus. Here, the parent focuses "Saved item" right
+ * after closing the drawer, so focus stays there instead of returning to
+ * "Open drawer".
+ *
+ * To test:
+ * 1. Click "Open drawer" (or press Enter on it).
+ * 2. Tab to "Save" and press Enter.
+ * 3. Focus moves to "Saved item", not "Open drawer".
+ */
+export const ParentMovesFocusAfterClosing: Story = {
+    render: function Render() {
+        const [opened, setOpened] = React.useState(false);
+        const [saved, setSaved] = React.useState(false);
+        const savedItemRef = React.useRef<HTMLButtonElement>(null);
+
+        React.useEffect(() => {
+            if (saved) {
+                savedItemRef.current?.focus();
+            }
+        }, [saved]);
+
+        const handleSave = () => {
+            setOpened(false);
+            setSaved(true);
+        };
+
+        return (
+            <View style={styles.page}>
+                <Button
+                    onClick={() => {
+                        setSaved(false);
+                        setOpened(true);
+                    }}
+                >
+                    Open drawer
+                </Button>
+                <Button ref={savedItemRef} kind="secondary">
+                    Saved item
+                </Button>
+                <DrawerLauncher
+                    alignment="inlineEnd"
+                    opened={opened}
+                    onClose={() => setOpened(false)}
+                    modal={
+                        <DrawerDialog
+                            title="Save this item"
+                            content={
+                                <View>
+                                    <BodyText>
+                                        Saving closes the drawer with
+                                        `opened=false`, then the parent focuses
+                                        &quot;Saved item&quot;.
+                                    </BodyText>
+                                    <View style={styles.actions}>
+                                        <Button onClick={handleSave}>
+                                            Save
+                                        </Button>
+                                    </View>
+                                </View>
+                            }
+                        />
+                    }
+                />
+            </View>
+        );
+    },
+};
