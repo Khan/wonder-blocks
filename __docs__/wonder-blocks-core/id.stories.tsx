@@ -1,7 +1,6 @@
 import * as React from "react";
 
 import {Meta} from "@storybook/react-vite";
-// eslint-disable-next-line @khanacademy/wonder-blocks/no-deprecated-wb-api -- This story documents Id
 import {View, Id} from "@khanacademy/wonder-blocks-core";
 import {BodyMonospace, BodyText} from "@khanacademy/wonder-blocks-typography";
 import {Strut} from "@khanacademy/wonder-blocks-layout";

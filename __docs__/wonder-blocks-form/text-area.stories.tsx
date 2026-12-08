@@ -655,7 +655,6 @@ export const ResizeType: StoryComponentType = {
     args: {},
     render(args) {
         return (
-            /* eslint-disable @khanacademy/wonder-blocks/no-deprecated-wb-api -- This story documents the deprecated resizeType prop */
             <div>
                 <LabeledField
                     label="Resize Type: both"
@@ -683,7 +682,6 @@ export const ResizeType: StoryComponentType = {
                 />
             </div>
         );
-        /* eslint-enable @khanacademy/wonder-blocks/no-deprecated-wb-api */
     },
 };
 

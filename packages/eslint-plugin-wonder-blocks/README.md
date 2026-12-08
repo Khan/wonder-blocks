@@ -71,7 +71,6 @@ The following shows what rules are enabled in each config:
 | Rule | Enabled in `recommended`| Enabled in `strict` |
 |------|-------------------------|---------------------|
 | [`no-custom-tab-role`](docs/no-custom-tab-role.md)| |✅|
-| [`no-deprecated-wb-api`](docs/no-deprecated-wb-api.md)| |✅|
 | [`no-excessive-bodytext-children`](docs/no-excessive-bodytext-children.md)| |✅|
 | [`no-hardcoded-color`](docs/no-hardcoded-color.md)| |✅|
 | [`no-heading-in-accordion-header`](docs/no-heading-in-accordion-header.md)|✅|✅|
