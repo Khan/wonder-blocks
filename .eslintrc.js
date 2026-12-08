@@ -48,6 +48,14 @@ module.exports = {
             },
         },
         {
+            // Wonder Blocks still uses `Id` in its own components, some of
+            // which are class components that can't call `useId`.
+            files: ["packages/**/src/**"],
+            rules: {
+                "@khanacademy/wonder-blocks/no-deprecated-wb-api": "off",
+            },
+        },
+        {
             files: ["**/*.test.*"],
             rules: {
                 "max-lines": "off",

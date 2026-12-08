@@ -9,5 +9,6 @@ export default {
         "@khanacademy/wonder-blocks/no-invalid-bodytext-parent": "error",
         "@khanacademy/wonder-blocks/no-hardcoded-color": "error",
         "@khanacademy/wonder-blocks/no-raw-button": "error",
+        "@khanacademy/wonder-blocks/no-deprecated-wb-api": "error",
     },
 };
