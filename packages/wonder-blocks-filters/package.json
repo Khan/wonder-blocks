@@ -3,7 +3,7 @@
   "description": "Filters are used to narrow the items shown in a list",
   "author": "Khan Academy",
   "license": "MIT",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publishConfig": {
     "access": "public"
   },
