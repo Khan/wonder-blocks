@@ -27,7 +27,7 @@ describe("Announcer.initAnnouncer", () => {
         it("updates the debounceThreshold", () => {
             // Arrange
             const announcer = Announcer.getInstance();
-            const debounceConfigureSpy = jest.spyOn(
+            const debounceConfigureSpy = rs.spyOn(
                 announcer,
                 "updateWaitThreshold",
             );

@@ -9,22 +9,22 @@ describe("useActionScheduler", () => {
         // originals. After restoreAllMocks(), RTL auto-cleanup calls jsdom's
         // cancelAnimationFrame (which safely ignores unknown IDs) rather than
         // jest's fake (which throws when given a setTimeout ID).
-        jest.useFakeTimers({
+        rs.useFakeTimers({
             doNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
         });
 
         // Map rAF/cAF to fake setTimeout/clearTimeout so we can control frame
-        // firing with jest.runOnlyPendingTimers().
-        jest.spyOn(global, "requestAnimationFrame").mockImplementation(
+        // firing with rs.runOnlyPendingTimers().
+        rs.spyOn(global, "requestAnimationFrame").mockImplementation(
             (fn: any) => setTimeout(fn, 0) as any,
         );
-        jest.spyOn(global, "cancelAnimationFrame").mockImplementation(
-            (id: any) => clearTimeout(id),
+        rs.spyOn(global, "cancelAnimationFrame").mockImplementation((id: any) =>
+            clearTimeout(id),
         );
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     it("should return an IScheduleActions", () => {
@@ -59,7 +59,7 @@ describe("useActionScheduler", () => {
     describe("#timeout", () => {
         it("should schedule a timeout that fires after the given period", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useActionScheduler());
 
             // Act
@@ -67,7 +67,7 @@ describe("useActionScheduler", () => {
                 result.current.timeout(action, 500);
             });
             act(() => {
-                jest.advanceTimersByTime(501);
+                rs.advanceTimersByTime(501);
             });
 
             // Assert
@@ -98,7 +98,7 @@ describe("useActionScheduler", () => {
     describe("#interval", () => {
         it("should schedule an interval that fires repeatedly", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useActionScheduler());
 
             // Act
@@ -106,7 +106,7 @@ describe("useActionScheduler", () => {
                 result.current.interval(action, 500);
             });
             act(() => {
-                jest.advanceTimersByTime(1501);
+                rs.advanceTimersByTime(1501);
             });
 
             // Assert
@@ -137,7 +137,7 @@ describe("useActionScheduler", () => {
     describe("#animationFrame", () => {
         it("should schedule an animation frame that fires", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useActionScheduler());
 
             // Act
@@ -145,7 +145,7 @@ describe("useActionScheduler", () => {
                 result.current.animationFrame(action);
             });
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -176,8 +176,8 @@ describe("useActionScheduler", () => {
     describe("#clearAll", () => {
         it("should clear all pending actions", () => {
             // Arrange
-            const timeoutAction = jest.fn();
-            const intervalAction = jest.fn();
+            const timeoutAction = rs.fn();
+            const intervalAction = rs.fn();
             const {result} = renderHook(() => useActionScheduler());
 
             act(() => {
@@ -190,7 +190,7 @@ describe("useActionScheduler", () => {
                 result.current.clearAll();
             });
             act(() => {
-                jest.advanceTimersByTime(1000);
+                rs.advanceTimersByTime(1000);
             });
 
             // Assert
@@ -202,7 +202,7 @@ describe("useActionScheduler", () => {
     describe("unmounting", () => {
         it("should clear all pending actions on unmount", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result, unmount} = renderHook(() => useActionScheduler());
 
             act(() => {
@@ -214,7 +214,7 @@ describe("useActionScheduler", () => {
                 unmount();
             });
             act(() => {
-                jest.advanceTimersByTime(501);
+                rs.advanceTimersByTime(501);
             });
 
             // Assert
@@ -223,7 +223,7 @@ describe("useActionScheduler", () => {
 
         it("should return noop actions after unmounting", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result, unmount} = renderHook(() => useActionScheduler());
 
             act(() => {
@@ -233,7 +233,7 @@ describe("useActionScheduler", () => {
             // Act
             act(() => {
                 result.current.timeout(action, 500);
-                jest.advanceTimersByTime(501);
+                rs.advanceTimersByTime(501);
             });
 
             // Assert

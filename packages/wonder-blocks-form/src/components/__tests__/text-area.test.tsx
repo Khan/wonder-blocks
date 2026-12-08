@@ -347,7 +347,7 @@ describe("TextArea", () => {
     describe("Event Handlers", () => {
         it("should call the onChange prop when the textarea value changes", async () => {
             // Arrange
-            const onChangeMock = jest.fn();
+            const onChangeMock = rs.fn();
             render(
                 <TextArea value="" onChange={onChangeMock} />,
                 defaultOptions,
@@ -367,7 +367,7 @@ describe("TextArea", () => {
 
         it("should not call the onChange prop when the textarea value changes and it is disabled", async () => {
             // Arrange
-            const onChangeMock = jest.fn();
+            const onChangeMock = rs.fn();
             render(
                 <TextArea value="" onChange={onChangeMock} disabled={true} />,
                 defaultOptions,
@@ -387,7 +387,7 @@ describe("TextArea", () => {
 
         it("should call the onClick prop when the textarea is clicked", async () => {
             // Arrange
-            const onClickMock = jest.fn();
+            const onClickMock = rs.fn();
             render(
                 <TextArea value="" onChange={() => {}} onClick={onClickMock} />,
                 defaultOptions,
@@ -402,7 +402,7 @@ describe("TextArea", () => {
 
         it("should not call the onClick prop when the textarea is clicked and it is disabled", async () => {
             // Arrange
-            const onClickMock = jest.fn();
+            const onClickMock = rs.fn();
             render(
                 <TextArea
                     value=""
@@ -422,7 +422,7 @@ describe("TextArea", () => {
 
         it("should call the onKeyDown prop when a key is typed in the textarea", async () => {
             // Arrange
-            const handleOnKeyDown = jest.fn(
+            const handleOnKeyDown = rs.fn(
                 (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
                     return event.key;
                 },
@@ -446,7 +446,7 @@ describe("TextArea", () => {
 
         it("should not call the onKeyDown prop when a key is typed in the textarea and it is disabled", async () => {
             // Arrange
-            const handleOnKeyDown = jest.fn();
+            const handleOnKeyDown = rs.fn();
 
             render(
                 <TextArea
@@ -467,7 +467,7 @@ describe("TextArea", () => {
 
         it("should call the onKeyUp prop when a key is typed in the textarea", async () => {
             // Arrange
-            const handleOnKeyUp = jest.fn(
+            const handleOnKeyUp = rs.fn(
                 (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
                     return event.key;
                 },
@@ -491,7 +491,7 @@ describe("TextArea", () => {
 
         it("should not call the onKeyUp prop when a key is typed in the textarea and it is disabled", async () => {
             // Arrange
-            const handleOnKeyUp = jest.fn();
+            const handleOnKeyUp = rs.fn();
 
             render(
                 <TextArea
@@ -512,7 +512,7 @@ describe("TextArea", () => {
 
         it("should call the onFocus prop when the textarea is focused", async () => {
             // Arrange
-            const handleOnFocus = jest.fn();
+            const handleOnFocus = rs.fn();
 
             render(
                 <TextArea
@@ -532,7 +532,7 @@ describe("TextArea", () => {
 
         it("should continue to call the onFocus prop when the textarea is focused and it is disabled", async () => {
             // Arrange
-            const handleOnFocus = jest.fn();
+            const handleOnFocus = rs.fn();
 
             render(
                 <TextArea
@@ -553,7 +553,7 @@ describe("TextArea", () => {
 
         it("should call the onBlur prop when the textarea is blurred", async () => {
             // Arrange
-            const handleOnBlur = jest.fn();
+            const handleOnBlur = rs.fn();
 
             render(
                 <TextArea value="" onChange={() => {}} onBlur={handleOnBlur} />,
@@ -572,7 +572,7 @@ describe("TextArea", () => {
 
         it("should continue to call the onBlur prop when the textarea is blurred and it is disabled", async () => {
             // Arrange
-            const handleOnBlur = jest.fn();
+            const handleOnBlur = rs.fn();
 
             render(
                 <TextArea
@@ -596,7 +596,7 @@ describe("TextArea", () => {
 
         it("should call the onPaste prop when text is pasted into the textarea", async () => {
             // Arrange
-            const handleOnPaste = jest.fn();
+            const handleOnPaste = rs.fn();
             render(
                 <TextArea
                     value=""
@@ -617,7 +617,7 @@ describe("TextArea", () => {
 
         it("should not call the onPaste prop when text is pasted into the textarea and it is disabled", async () => {
             // Arrange
-            const handleOnPaste = jest.fn();
+            const handleOnPaste = rs.fn();
             render(
                 <TextArea
                     value=""
@@ -1047,7 +1047,7 @@ describe("TextArea", () => {
 
             it("should call the validate function twice when it is first rendered (once on initialization, once after mount)", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 render(
@@ -1065,7 +1065,7 @@ describe("TextArea", () => {
 
             it("should call the onValidate function only once when it is first rendered (once after mount)", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const errorMessage = "Error message";
 
                 // Act
@@ -1087,7 +1087,7 @@ describe("TextArea", () => {
 
             it("should not call the validate function when it is first rendered if it is disabled and value is not empty", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 render(
@@ -1106,7 +1106,7 @@ describe("TextArea", () => {
 
             it("should not call the validate function when it is first rendered if the value is empty", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 render(
@@ -1124,7 +1124,7 @@ describe("TextArea", () => {
 
             it("should call the validate function when the value is updated", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const Controlled = () => {
                     const [value, setValue] = React.useState("text");
                     return (
@@ -1149,7 +1149,7 @@ describe("TextArea", () => {
 
             it("should call the validate function when the value is updated to an empty string", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const Controlled = () => {
                     const [value, setValue] = React.useState("t");
                     return (
@@ -1178,7 +1178,7 @@ describe("TextArea", () => {
         describe("onValidate prop", () => {
             it("should call the onValidate prop with the error message when the textarea is validated", () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 const errorMsg = "error message";
 
                 // Act
@@ -1200,7 +1200,7 @@ describe("TextArea", () => {
 
             it("should call the onValidate prop with null if the validate prop returns null", () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
 
                 // Act
                 render(
@@ -1219,7 +1219,7 @@ describe("TextArea", () => {
 
             it("should call the onValidate prop with null if the validate prop is a void function", () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
 
                 // Act
                 render(
@@ -1318,7 +1318,7 @@ describe("TextArea", () => {
             it("should not call onValidate on first render if the value is empty and required prop is used", async () => {
                 // Arrange
                 // Act
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextArea
                         value=""
@@ -1336,7 +1336,7 @@ describe("TextArea", () => {
             it("should call onValidate with no error message on first render if the value is not empty and required prop is used", async () => {
                 // Arrange
                 // Act
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextArea
                         value="Text"
@@ -1353,7 +1353,7 @@ describe("TextArea", () => {
 
             it("should call onValidate when the value is cleared", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextArea
                         value="T"
@@ -1379,7 +1379,7 @@ describe("TextArea", () => {
             it("should call onValidate with the custom error message from the required prop when it is a string", async () => {
                 // Arrange
                 const requiredErrorMsg = "Custom required error message";
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextArea
                         value="T"
@@ -1406,7 +1406,7 @@ describe("TextArea", () => {
 
             it("should call onValidate with a default error message if required is not a string", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextArea
                         value="T"
@@ -1433,7 +1433,7 @@ describe("TextArea", () => {
 
             it("should prioritize validate prop over required prop if both are provided", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 const requiredErrorMessage = "Error because it is required";
                 const validateErrorMessage = "Error because of validation";
                 render(
@@ -1465,7 +1465,7 @@ describe("TextArea", () => {
         describe("instantValidation prop", () => {
             it("should call validate each time the value changes if the instantValidation prop is not provided", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 render(
                     <ControlledTextArea validate={validate} />,
                     defaultOptions,
@@ -1488,7 +1488,7 @@ describe("TextArea", () => {
             describe("instantValidation=true", () => {
                 it("should call validate each time the value changes", async () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     render(
                         <ControlledTextArea
                             validate={validate}
@@ -1513,7 +1513,7 @@ describe("TextArea", () => {
 
                 it("should call onValidate with the error message each time the value changes", async () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const errorMessage = "Error";
                     render(
                         <ControlledTextArea
@@ -1558,7 +1558,7 @@ describe("TextArea", () => {
             describe("instantValidation=false", () => {
                 it("should call validate once the user leaves the field", async () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     render(
                         <ControlledTextArea
                             validate={validate}
@@ -1578,7 +1578,7 @@ describe("TextArea", () => {
 
                 it("should call onValidate once the user leaves the field", async () => {
                     // Arrange
-                    const handleValidate = jest.fn();
+                    const handleValidate = rs.fn();
                     const errorMsg = "error message";
                     render(
                         <ControlledTextArea
@@ -1659,7 +1659,7 @@ describe("TextArea", () => {
 
                 it("should call onValidate with null when the user changes the value after there was an error", async () => {
                     // Arrange
-                    const handleValidate = jest.fn();
+                    const handleValidate = rs.fn();
                     const errorMsg = "error message";
                     render(
                         <ControlledTextArea
@@ -1687,7 +1687,7 @@ describe("TextArea", () => {
 
                 it("should not call the validate prop on blur if it is disabled", async () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     render(
                         <ControlledTextArea
                             value="test"
@@ -1755,7 +1755,7 @@ describe("TextArea", () => {
 
                     it("shound call onValidate with the required message if it is required, the value changes to an empty string, and the user tabs away", async () => {
                         // Arrange
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const requiredMessage = "Required";
                         render(
                             <ControlledTextArea
@@ -1805,7 +1805,7 @@ describe("TextArea", () => {
 
                     it("shound call onValidate with the required message if it is required, the value is empty, and the user tabs away", async () => {
                         // Arrange
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const requiredMessage = "Required";
                         render(
                             <ControlledTextArea
@@ -1854,7 +1854,7 @@ describe("TextArea", () => {
 
                     it("should not call onValidate if it is not required, the value is empty, and the user tabs away", async () => {
                         // Arrange
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         render(
                             <ControlledTextArea
                                 required={undefined}

@@ -6,7 +6,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() => Promise.resolve("BAD JSON")),
+            text: rs.fn(() => Promise.resolve("BAD JSON")),
         };
 
         // Act
@@ -24,7 +24,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() => Promise.resolve("BAD JSON")),
+            text: rs.fn(() => Promise.resolve("BAD JSON")),
         };
 
         // Act
@@ -41,7 +41,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 400,
-            text: jest.fn(() => Promise.resolve("{}")),
+            text: rs.fn(() => Promise.resolve("{}")),
         };
 
         // Act
@@ -57,9 +57,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 400,
-            text: jest.fn(() =>
-                Promise.resolve(JSON.stringify({data: "DATA"})),
-            ),
+            text: rs.fn(() => Promise.resolve(JSON.stringify({data: "DATA"}))),
         };
 
         // Act
@@ -78,7 +76,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() => Promise.resolve("{}")),
+            text: rs.fn(() => Promise.resolve("{}")),
         };
 
         // Act
@@ -94,7 +92,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() =>
+            text: rs.fn(() =>
                 Promise.resolve(JSON.stringify({malformed: "response"})),
             ),
         };
@@ -115,7 +113,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() =>
+            text: rs.fn(() =>
                 Promise.resolve(
                     JSON.stringify({
                         data: {},
@@ -138,7 +136,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() =>
+            text: rs.fn(() =>
                 Promise.resolve(
                     JSON.stringify({
                         data: {},
@@ -165,7 +163,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() =>
+            text: rs.fn(() =>
                 Promise.resolve(
                     JSON.stringify({
                         data: {thing: null, other: "value"},
@@ -186,7 +184,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() =>
+            text: rs.fn(() =>
                 Promise.resolve(
                     JSON.stringify({
                         data: {thing: null, other: "value"},
@@ -213,7 +211,7 @@ describe("#getGqlDataFromReponse", () => {
         // Arrange
         const response: any = {
             status: 200,
-            text: jest.fn(() =>
+            text: rs.fn(() =>
                 Promise.resolve(
                     JSON.stringify({
                         data: {

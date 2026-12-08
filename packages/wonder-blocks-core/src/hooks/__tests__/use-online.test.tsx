@@ -7,7 +7,7 @@ import {useOnline} from "../use-online";
 describe("useOnline", () => {
     it("should return true when navigator.onLine is true", () => {
         // Arrange
-        jest.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+        rs.spyOn(navigator, "onLine", "get").mockReturnValue(true);
 
         // Act
         const {result} = renderHook(useOnline);
@@ -18,7 +18,7 @@ describe("useOnline", () => {
 
     it("should return false when navigator.onLine is false", () => {
         // Arrange
-        jest.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+        rs.spyOn(navigator, "onLine", "get").mockReturnValue(false);
 
         // Act
         const {result} = renderHook(useOnline);

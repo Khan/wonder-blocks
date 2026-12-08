@@ -6,7 +6,7 @@ import {useOnMountEffect} from "../use-on-mount-effect";
 describe("#useOnMountEffect", () => {
     it("should call the callback once", () => {
         // Arrange
-        const callback = jest.fn();
+        const callback = rs.fn();
 
         // Act
         const {rerender} = renderHook(() => useOnMountEffect(callback));
@@ -18,8 +18,8 @@ describe("#useOnMountEffect", () => {
 
     it("should call the cleanup function if one is returned by the callback", () => {
         // Arrange
-        const cleanup = jest.fn();
-        const callback = jest.fn().mockReturnValue(cleanup);
+        const cleanup = rs.fn();
+        const callback = rs.fn().mockReturnValue(cleanup);
 
         // Act
         const {unmount} = renderHook(() => useOnMountEffect(callback));
@@ -31,7 +31,7 @@ describe("#useOnMountEffect", () => {
 
     it("should pass {current: true} as isMountedRef on initial render", () => {
         // Arrange
-        const callback = jest.fn();
+        const callback = rs.fn();
 
         // Act
         renderHook(() => useOnMountEffect(callback));
@@ -42,7 +42,7 @@ describe("#useOnMountEffect", () => {
 
     it("should pass {current: false} as isMountedRef after being unmounted", () => {
         // Arrange
-        const callback = jest.fn();
+        const callback = rs.fn();
 
         // Act
         const {unmount} = renderHook(() => useOnMountEffect(callback));

@@ -110,7 +110,7 @@ describe("CloseButton", () => {
 
     it("should call close from the popover context when clicked", async () => {
         // Arrange
-        const closeMock = jest.fn();
+        const closeMock = rs.fn();
         render(
             <PopoverContext.Provider value={{close: closeMock}}>
                 <CloseButton />

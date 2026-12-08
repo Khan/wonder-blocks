@@ -11,7 +11,7 @@ describe("DropdownOpener", () => {
             render(
                 <DropdownOpener
                     readOnly={true}
-                    onClick={jest.fn()}
+                    onClick={rs.fn()}
                     opened={false}
                     text="Custom opener"
                     role="combobox"
@@ -33,7 +33,7 @@ describe("DropdownOpener", () => {
             render(
                 <DropdownOpener
                     readOnly={false}
-                    onClick={jest.fn()}
+                    onClick={rs.fn()}
                     opened={false}
                     text="Custom opener"
                     role="combobox"
@@ -53,7 +53,7 @@ describe("DropdownOpener", () => {
             // Act
             render(
                 <DropdownOpener
-                    onClick={jest.fn()}
+                    onClick={rs.fn()}
                     opened={false}
                     text="Custom opener"
                     role="combobox"
@@ -70,7 +70,7 @@ describe("DropdownOpener", () => {
 
         it("should not call onClick if readOnly is true and the opener is clicked", async () => {
             // Arrange
-            const onClick = jest.fn();
+            const onClick = rs.fn();
             render(
                 <DropdownOpener
                     readOnly={true}
@@ -92,7 +92,7 @@ describe("DropdownOpener", () => {
 
         it("should not call onClick if readOnly is true and the opener is pressed using the enter key", async () => {
             // Arrange
-            const onClick = jest.fn();
+            const onClick = rs.fn();
             render(
                 <DropdownOpener
                     readOnly={true}
@@ -115,7 +115,7 @@ describe("DropdownOpener", () => {
 
         it("should not call onClick if readOnly is true and the opener is pressed using the space key", async () => {
             // Arrange
-            const onClick = jest.fn();
+            const onClick = rs.fn();
             render(
                 <DropdownOpener
                     readOnly={true}
@@ -143,7 +143,7 @@ describe("DropdownOpener", () => {
             render(
                 <DropdownOpener
                     aria-label="Custom opener"
-                    onClick={jest.fn()}
+                    onClick={rs.fn()}
                     opened={false}
                     text="Custom opener"
                     role="combobox"

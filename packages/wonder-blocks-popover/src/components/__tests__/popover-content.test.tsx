@@ -13,7 +13,7 @@ import PopoverContext from "../popover-context";
 describe("PopoverContent", () => {
     it("should close the popover from the actions", async () => {
         // Arrange
-        const onCloseMock = jest.fn();
+        const onCloseMock = rs.fn();
 
         render(
             <PopoverContext.Provider

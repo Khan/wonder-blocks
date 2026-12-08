@@ -12,10 +12,10 @@ import ActionItem from "../action-item";
 import OptionItem from "../option-item";
 import SeparatorItem from "../separator-item";
 
-jest.mock("react-router-dom", () => ({
+rs.mock("react-router-dom", () => ({
     __esModule: true,
-    ...jest.requireActual("react-router-dom"),
-    Link: jest.fn().mockReturnValue(<a href="/link">some link</a>),
+    ...rs.requireActual("react-router-dom"),
+    Link: rs.fn().mockReturnValue(<a href="/link">some link</a>),
 }));
 
 describe("ActionItem", () => {
@@ -66,7 +66,7 @@ describe("ActionItem", () => {
     // appears to not be mockable, it's an object instead of a function.
     it.skip("should render a Link if there's a router", () => {
         // Arrange
-        const linkSpy = jest.spyOn(ReactRouterDOMV5Compat, "Link");
+        const linkSpy = rs.spyOn(ReactRouterDOMV5Compat, "Link");
 
         // Act
         render(
@@ -185,7 +185,7 @@ describe("ActionItem", () => {
             <ActionItem
                 label="ActionItem"
                 aria-label="ActionItem aria-label"
-                onClick={jest.fn()}
+                onClick={rs.fn()}
             />,
         );
 

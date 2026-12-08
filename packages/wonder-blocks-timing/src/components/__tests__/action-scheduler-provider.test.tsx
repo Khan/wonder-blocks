@@ -4,12 +4,12 @@ import {render} from "@testing-library/react";
 import ActionSchedulerProvider from "../action-scheduler-provider";
 import ActionScheduler from "../../util/action-scheduler";
 
-jest.mock("../../util/action-scheduler");
+rs.mock("../../util/action-scheduler");
 
 describe("ActionSchedulerProvider", () => {
     it("should render children with action scheduler instance", () => {
         // Arrange
-        const childrenMock = jest.fn().mockReturnValueOnce(null);
+        const childrenMock = rs.fn().mockReturnValueOnce(null);
 
         // Act
         render(
@@ -22,7 +22,7 @@ describe("ActionSchedulerProvider", () => {
 
     it("should call disable on the action scheduler at unmount", () => {
         // Arrange
-        const childrenMock = jest.fn().mockReturnValueOnce(null);
+        const childrenMock = rs.fn().mockReturnValueOnce(null);
         const {unmount} = render(
             <ActionSchedulerProvider>{childrenMock}</ActionSchedulerProvider>,
         );

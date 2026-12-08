@@ -1,4 +1,4 @@
-import {describe, it, expect} from "@jest/globals";
+import {describe, it, expect} from "@rstest/core";
 import {renderHook} from "@testing-library/react";
 import {Temporal} from "temporal-polyfill";
 

@@ -36,7 +36,7 @@ const ForwardRefTrigger = React.forwardRef<
 
 describe("Floating", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     describe("rendering", () => {
@@ -230,7 +230,7 @@ describe("Floating", () => {
 
         it("should not inject a ref into a trigger that can't receive one", () => {
             // Arrange
-            const consoleErrorSpy = jest
+            const consoleErrorSpy = rs
                 .spyOn(console, "error")
                 .mockImplementation(() => {});
 
@@ -270,7 +270,7 @@ describe("Floating", () => {
 
         it("should warn when the trigger doesn't spread the props it is given", () => {
             // Arrange
-            const consoleWarnSpy = jest
+            const consoleWarnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
             // Without the injected props there is no way to find the trigger's
@@ -342,7 +342,7 @@ describe("Floating", () => {
                     <input ref={ref} aria-label="Inner input" />
                 </div>
             ));
-            jest.spyOn(
+            rs.spyOn(
                 Element.prototype,
                 "getBoundingClientRect",
             ).mockImplementation(function (this: Element) {
@@ -470,7 +470,7 @@ describe("Floating", () => {
     describe("Props", () => {
         it("should call onMouseEnter when the pointer enters the floating element", async () => {
             // Arrange
-            const onMouseEnter = jest.fn();
+            const onMouseEnter = rs.fn();
             render(
                 <Floating
                     content="Floating content"
@@ -492,7 +492,7 @@ describe("Floating", () => {
 
         it("should call onMouseLeave when the pointer leaves the floating element", async () => {
             // Arrange
-            const onMouseLeave = jest.fn();
+            const onMouseLeave = rs.fn();
             render(
                 <Floating
                     content="Floating content"
@@ -517,7 +517,7 @@ describe("Floating", () => {
         describe("onOpenChange", () => {
             it("should call onOpenChange when open prop changes", async () => {
                 // Arrange
-                const onOpenChange = jest.fn();
+                const onOpenChange = rs.fn();
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(false);
                     return (
@@ -547,7 +547,7 @@ describe("Floating", () => {
 
             it("should call onOpenChange with false when the floating content is closed", async () => {
                 // Arrange
-                const onOpenChange = jest.fn();
+                const onOpenChange = rs.fn();
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(false);
                     return (
@@ -793,7 +793,7 @@ describe("Floating", () => {
         describe("dismissEnabled", () => {
             it("should not dismiss the floating element when dismissEnabled is false", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const {container} = render(
                     <Floating
@@ -822,7 +822,7 @@ describe("Floating", () => {
 
             it("should dismiss the floating element when dismissEnabled is true", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
@@ -860,7 +860,7 @@ describe("Floating", () => {
 
             it("should dismiss the floating element when the escape key is pressed", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
@@ -898,7 +898,7 @@ describe("Floating", () => {
 
             it("should not dismiss the floating element when the escape key is pressed and dismissEnabled is false", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
@@ -937,7 +937,7 @@ describe("Floating", () => {
         describe("onPlacementChange", () => {
             it("should call onPlacementChange with the resolved placement", async () => {
                 // Arrange
-                const onPlacementChange = jest.fn();
+                const onPlacementChange = rs.fn();
 
                 // Act
                 render(
@@ -965,7 +965,7 @@ describe("Floating", () => {
             // Popover test suite, which consumes this prop.
             it("should not close the floating element when focus leaves it and closeOnFocusOut is false", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
                     return (

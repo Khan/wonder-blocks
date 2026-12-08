@@ -84,7 +84,7 @@ describe("Checkbox", () => {
 
     test("clicking the checkbox triggers `onChange`", () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <Checkbox
                 label="Receive assignment reminders for Algebra"
@@ -104,7 +104,7 @@ describe("Checkbox", () => {
 
     test("clicks the label triggers `onChange`", () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <Checkbox
                 label="Receive assignment reminders for Algebra"
@@ -126,7 +126,7 @@ describe("Checkbox", () => {
 
     test("clicking the inputWrapper triggers `onChange`", () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <Checkbox
                 label="Receive assignment reminders for Algebra"

@@ -103,7 +103,7 @@ describe("useSelectValidation", () => {
                 "should call the validate prop with value (%s) twice initially (once on state initalization and once after mounting)",
                 (value) => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
 
                     // Act
                     renderHook(() =>
@@ -125,7 +125,7 @@ describe("useSelectValidation", () => {
                 "should not call the validate prop if value is `%s`",
                 (value) => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
 
                     // Act
                     renderHook(() =>
@@ -142,7 +142,7 @@ describe("useSelectValidation", () => {
 
             it("should not call the validate prop if it is disabled", () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 renderHook(() =>
@@ -163,7 +163,7 @@ describe("useSelectValidation", () => {
                 "should call the onValidate prop once initially (only after mount) when value is `%s`",
                 (value) => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
 
                     // Act
                     renderHook(() =>
@@ -185,7 +185,7 @@ describe("useSelectValidation", () => {
                 "should not call the onValidate prop if value is `%s`",
                 (value) => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
 
                     // Act
                     renderHook(() =>
@@ -203,7 +203,7 @@ describe("useSelectValidation", () => {
 
             it("should not call the onValidate prop if it is disabled", () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
 
                 // Act
                 renderHook(() =>
@@ -229,7 +229,7 @@ describe("useSelectValidation", () => {
             "should call the onValidate prop with the required prop message if the dropdown is closed, the field is required, and no value (%s) is selected",
             (value) => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {result} = renderHook(() =>
                     useSelectValidation({
                         value,
@@ -253,7 +253,7 @@ describe("useSelectValidation", () => {
 
         it("should call the onValidate prop with the default required message if required=true, dropdown is closed, the field is required, and no value is selected", () => {
             // Arrange
-            const onValidate = jest.fn();
+            const onValidate = rs.fn();
             const value = "";
             const {result} = renderHook(() =>
                 useSelectValidation({
@@ -279,7 +279,7 @@ describe("useSelectValidation", () => {
             "should have the errorMessage be the required prop message if the dropdown is closed, the field is required, and no value (%s) is selected",
             (value) => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {result} = renderHook(() =>
                     useSelectValidation({
                         value,
@@ -303,7 +303,7 @@ describe("useSelectValidation", () => {
 
         it("should have the errorMessage be the default required message if the required=true, dropdown is closed, the field is required, and no value is selected", () => {
             // Arrange
-            const onValidate = jest.fn();
+            const onValidate = rs.fn();
             const value = "";
             const {result} = renderHook(() =>
                 useSelectValidation({
@@ -333,7 +333,7 @@ describe("useSelectValidation", () => {
             },
         ])("should not call the onValidate prop $condition", ({props}) => {
             // Arrange
-            const onValidate = jest.fn();
+            const onValidate = rs.fn();
             const {result} = renderHook(() =>
                 useSelectValidation({
                     value: props.value || "",
@@ -364,7 +364,7 @@ describe("useSelectValidation", () => {
             },
         ])("should not have an error message $condition", ({props}) => {
             // Arrange
-            const onValidate = jest.fn();
+            const onValidate = rs.fn();
             const {result} = renderHook(() =>
                 useSelectValidation({
                     value: props.value || "",
@@ -391,7 +391,7 @@ describe("useSelectValidation", () => {
             "should call the onValidate prop with the required prop message if the field is required, and no value (%s) is selected",
             (value) => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {result} = renderHook(() =>
                     useSelectValidation({
                         value,
@@ -470,7 +470,7 @@ describe("useSelectValidation", () => {
             "should not call the onValidate prop $condition",
             ({props}: {props: SelectValidationProps<string | string[]>}) => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {result} = renderHook(() =>
                     useSelectValidation({
                         ...props,
@@ -512,7 +512,7 @@ describe("useSelectValidation", () => {
         describe("validate prop", () => {
             it("should not call the validate prop if it is disabled", () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const {result} = renderHook(() =>
                     useSelectValidation<string>({
                         value: "Test",
@@ -544,7 +544,7 @@ describe("useSelectValidation", () => {
             ])("$condition", ({value, newValue}) => {
                 it("should call the validate prop with the new value", () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     const {result} = renderHook(() =>
                         useSelectValidation({value, validate}),
                     );
@@ -597,7 +597,7 @@ describe("useSelectValidation", () => {
 
                 it("should call onValidate with the message returned by the validate prop", () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {result} = renderHook(() =>
                         useSelectValidation({
                             value,
@@ -620,7 +620,7 @@ describe("useSelectValidation", () => {
 
                 it("should call onValidate with null if the validate prop doesn't return an error message", () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {result} = renderHook(() =>
                         useSelectValidation({
                             value,
@@ -701,7 +701,7 @@ describe("useSelectValidation", () => {
 
                 it("should call onValidate with the required prop message", () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {result} = renderHook(() =>
                         useSelectValidation<SelectValue>({
                             value,
@@ -724,7 +724,7 @@ describe("useSelectValidation", () => {
 
                 it("should call onValidate with the default required message if the required prop is true", () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {result} = renderHook(() =>
                         useSelectValidation<SelectValue>({
                             value,
@@ -778,7 +778,7 @@ describe("useSelectValidation", () => {
 
                 it("should call the onValidate prop with null since the field has a value", () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {result} = renderHook(() =>
                         useSelectValidation<SelectValue>({
                             value,
@@ -867,7 +867,7 @@ describe("useSelectValidation", () => {
             // Arrange
             // Mounting with a value and validate prop returning an error message
             // will trigger it to have an error message already
-            const onValidate = jest.fn();
+            const onValidate = rs.fn();
             const {result} = renderHook(() =>
                 useSelectValidation({
                     value: "Test",

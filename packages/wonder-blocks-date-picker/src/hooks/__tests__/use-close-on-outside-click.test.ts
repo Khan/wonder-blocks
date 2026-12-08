@@ -1,4 +1,4 @@
-import {describe, it, expect, beforeEach, afterEach} from "@jest/globals";
+import {describe, it, expect, beforeEach, afterEach} from "@rstest/core";
 import {renderHook} from "@testing-library/react";
 import * as React from "react";
 
@@ -7,16 +7,16 @@ import {useCloseOnOutsideClick} from "../use-close-on-outside-click";
 describe("useCloseOnOutsideClick", () => {
     let refWrapper: React.MutableRefObject<HTMLDivElement | null>;
     let datePickerRef: React.MutableRefObject<HTMLElement | null>;
-    let close: ReturnType<typeof jest.fn>;
+    let close: ReturnType<typeof rs.fn>;
 
     beforeEach(() => {
         refWrapper = {current: null};
         datePickerRef = {current: null};
-        close = jest.fn();
+        close = rs.fn();
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         document.body.innerHTML = "";
     });
 
@@ -24,7 +24,7 @@ describe("useCloseOnOutsideClick", () => {
         // Arrange
         refWrapper.current = document.createElement("div");
         datePickerRef.current = document.createElement("div");
-        const addSpy = jest.spyOn(document, "addEventListener");
+        const addSpy = rs.spyOn(document, "addEventListener");
 
         // Act
         renderHook(() =>
@@ -45,8 +45,8 @@ describe("useCloseOnOutsideClick", () => {
         // Arrange
         refWrapper.current = document.createElement("div");
         datePickerRef.current = document.createElement("div");
-        const addSpy = jest.spyOn(document, "addEventListener");
-        const removeSpy = jest.spyOn(document, "removeEventListener");
+        const addSpy = rs.spyOn(document, "addEventListener");
+        const removeSpy = rs.spyOn(document, "removeEventListener");
         const {unmount} = renderHook(() =>
             useCloseOnOutsideClick({
                 refWrapper,

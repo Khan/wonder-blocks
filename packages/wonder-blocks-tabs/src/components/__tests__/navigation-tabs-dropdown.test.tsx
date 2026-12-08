@@ -8,12 +8,12 @@ import {
 import {Icon, PhosphorIcon} from "@khanacademy/wonder-blocks-icon";
 import {NavigationTabsDropdown} from "../navigation-tabs-dropdown";
 
-jest.mock("react-popper", () => ({
-    ...jest.requireActual("react-popper"),
-    Popper: jest.fn().mockImplementation(({children}) => {
+rs.mock("react-popper", () => ({
+    ...rs.requireActual("react-popper"),
+    Popper: rs.fn().mockImplementation(({children}) => {
         // Mock `isReferenceHidden` to always return false (or true for testing visibility)
         return children({
-            ref: jest.fn(),
+            ref: rs.fn(),
             style: {},
             placement: "bottom",
             isReferenceHidden: false, // Mocking isReferenceHidden
@@ -48,7 +48,7 @@ describe("NavigationTabsDropdown", () => {
             <NavigationTabsDropdown
                 tabs={tabs}
                 selectedTabId="tab-1"
-                onTabSelected={jest.fn()}
+                onTabSelected={rs.fn()}
                 ref={ref}
             />,
         );
@@ -66,7 +66,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -92,7 +92,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={[]}
                         selectedTabId=""
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -106,7 +106,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -160,7 +160,7 @@ describe("NavigationTabsDropdown", () => {
                                         },
                                     ]}
                                     selectedTabId="tab-1"
-                                    onTabSelected={jest.fn()}
+                                    onTabSelected={rs.fn()}
                                 />,
                             );
 
@@ -188,7 +188,7 @@ describe("NavigationTabsDropdown", () => {
                                         },
                                     ]}
                                     selectedTabId="tab-1"
-                                    onTabSelected={jest.fn()}
+                                    onTabSelected={rs.fn()}
                                 />,
                             );
 
@@ -211,7 +211,7 @@ describe("NavigationTabsDropdown", () => {
                                         },
                                     ]}
                                     selectedTabId="tab-1"
-                                    onTabSelected={jest.fn()}
+                                    onTabSelected={rs.fn()}
                                 />,
                             );
 
@@ -245,7 +245,7 @@ describe("NavigationTabsDropdown", () => {
                                         },
                                     ]}
                                     selectedTabId="tab-1"
-                                    onTabSelected={jest.fn()}
+                                    onTabSelected={rs.fn()}
                                 />,
                             );
 
@@ -297,7 +297,7 @@ describe("NavigationTabsDropdown", () => {
                                         },
                                     ]}
                                     selectedTabId="tab-1"
-                                    onTabSelected={jest.fn()}
+                                    onTabSelected={rs.fn()}
                                 />,
                             );
 
@@ -322,7 +322,7 @@ describe("NavigationTabsDropdown", () => {
                                         },
                                     ]}
                                     selectedTabId="tab-1"
-                                    onTabSelected={jest.fn()}
+                                    onTabSelected={rs.fn()}
                                 />,
                             );
 
@@ -347,7 +347,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-2"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -361,7 +361,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-2"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -381,7 +381,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="invalid-id"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -400,7 +400,7 @@ describe("NavigationTabsDropdown", () => {
                             id="navigation-tabs-dropdown-id"
                             tabs={tabs}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />,
                     );
 
@@ -420,7 +420,7 @@ describe("NavigationTabsDropdown", () => {
                             id="navigation-tabs-dropdown-id"
                             tabs={tabs}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />,
                     );
 
@@ -440,7 +440,7 @@ describe("NavigationTabsDropdown", () => {
                         <NavigationTabsDropdown
                             tabs={tabs}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />,
                     );
 
@@ -455,7 +455,7 @@ describe("NavigationTabsDropdown", () => {
                         <NavigationTabsDropdown
                             tabs={tabs}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />,
                     );
                     // Act
@@ -476,7 +476,7 @@ describe("NavigationTabsDropdown", () => {
                         testId="navigation-tabs-dropdown-test-id"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -496,7 +496,7 @@ describe("NavigationTabsDropdown", () => {
                         testId="navigation-tabs-dropdown-test-id"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -520,7 +520,7 @@ describe("NavigationTabsDropdown", () => {
                             },
                         ]}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -540,7 +540,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="invalid-id"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -555,7 +555,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="invalid-id"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         labels={{defaultOpenerLabel: "Custom Navigation"}}
                     />,
                 );
@@ -573,7 +573,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-2"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         labels={{defaultOpenerLabel: "Custom Navigation"}}
                     />,
                 );
@@ -598,7 +598,7 @@ describe("NavigationTabsDropdown", () => {
                         <NavigationTabsDropdown
                             tabs={tabs}
                             selectedTabId="invalid-id"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />
                     </WonderBlocksConfigProvider>,
                 );
@@ -625,7 +625,7 @@ describe("NavigationTabsDropdown", () => {
                         <NavigationTabsDropdown
                             tabs={tabs}
                             selectedTabId="invalid-id"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                             labels={{defaultOpenerLabel: "overriding label"}}
                         />
                     </WonderBlocksConfigProvider>,
@@ -646,7 +646,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -661,7 +661,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         opened={true}
                     />,
                 );
@@ -676,7 +676,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         opened={true}
                     />,
                 );
@@ -699,7 +699,7 @@ describe("NavigationTabsDropdown", () => {
         describe("onTabSelected", () => {
             it("should call the onTabSelected handler with the tab id when a tab is clicked", async () => {
                 // Arrange
-                const onTabSelected = jest.fn();
+                const onTabSelected = rs.fn();
                 render(
                     <NavigationTabsDropdown
                         tabs={tabs}
@@ -728,7 +728,7 @@ describe("NavigationTabsDropdown", () => {
                 <NavigationTabsDropdown
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                     aria-label="Navigation tabs"
                 />,
             );
@@ -745,7 +745,7 @@ describe("NavigationTabsDropdown", () => {
                 <NavigationTabsDropdown
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                     aria-label="Main navigation"
                 />,
             );
@@ -765,7 +765,7 @@ describe("NavigationTabsDropdown", () => {
                     <NavigationTabsDropdown
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-labelledby="nav-heading"
                     />
                 </>,
@@ -784,7 +784,7 @@ describe("NavigationTabsDropdown", () => {
                 <NavigationTabsDropdown
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                     tag="div"
                 />,
             );
@@ -808,7 +808,7 @@ describe("NavigationTabsDropdown", () => {
                         },
                     ]}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 
@@ -836,7 +836,7 @@ describe("NavigationTabsDropdown", () => {
                         },
                     ]}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 

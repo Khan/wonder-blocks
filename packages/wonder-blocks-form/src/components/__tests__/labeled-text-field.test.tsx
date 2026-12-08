@@ -135,7 +135,7 @@ describe("LabeledTextField", () => {
 
     it("value prop change from parent reflects on input value", async () => {
         // Arrange
-        const handleChange = jest.fn((newValue: string) => {});
+        const handleChange = rs.fn((newValue: string) => {});
 
         const {rerender} = render(
             <LabeledTextField label="Label" value="" onChange={handleChange} />,
@@ -217,7 +217,7 @@ describe("LabeledTextField", () => {
 
     it("validate prop is called when input changes", async () => {
         // Arrange
-        const validate = jest.fn((value: string): any => {});
+        const validate = rs.fn((value: string): any => {});
         render(
             <LabeledTextField
                 label="Label"
@@ -241,7 +241,7 @@ describe("LabeledTextField", () => {
 
     it("onValidate prop is called on new validated input", async () => {
         // Arrange
-        const handleValidate = jest.fn((errorMessage?: string | null) => {});
+        const handleValidate = rs.fn((errorMessage?: string | null) => {});
         const errorMessage = "Password must be at least 8 characters long";
 
         const validate = (value: string): string | null | undefined => {
@@ -273,7 +273,7 @@ describe("LabeledTextField", () => {
 
     it("onChange prop is called on input change", async () => {
         // Arrange
-        const handleChange = jest.fn((newValue: string) => {});
+        const handleChange = rs.fn((newValue: string) => {});
 
         render(
             <LabeledTextField label="Label" value="" onChange={handleChange} />,
@@ -293,7 +293,7 @@ describe("LabeledTextField", () => {
 
     it("onKeyDown prop is called on keyboard keypress", async () => {
         // Arrange
-        const handleKeyDown = jest.fn(
+        const handleKeyDown = rs.fn(
             (event: React.KeyboardEvent<HTMLInputElement>) => {
                 return event.key;
             },
@@ -317,7 +317,7 @@ describe("LabeledTextField", () => {
 
     it("onFocus prop is called when field is focused", async () => {
         // Arrange
-        const handleFocus = jest.fn(() => {});
+        const handleFocus = rs.fn(() => {});
         render(
             <LabeledTextField
                 label="Label"
@@ -337,7 +337,7 @@ describe("LabeledTextField", () => {
 
     it("onBlur prop is called when field is blurred", async () => {
         // Arrange
-        const handleBlur = jest.fn(() => {});
+        const handleBlur = rs.fn(() => {});
         render(
             <LabeledTextField
                 label="Label"
@@ -479,7 +479,7 @@ describe("LabeledTextField", () => {
 
     it("aria-invalid is set true if given an invalid input", async () => {
         // Arrange
-        const handleValidate = jest.fn((errorMessage?: string | null) => {});
+        const handleValidate = rs.fn((errorMessage?: string | null) => {});
 
         const validate = (value: string): string | null | undefined => {
             if (value.length < 8) {
@@ -516,7 +516,7 @@ describe("LabeledTextField", () => {
 
     it("aria-invalid is set false if given a valid input", async () => {
         // Arrange
-        const handleValidate = jest.fn((errorMessage?: string | null) => {});
+        const handleValidate = rs.fn((errorMessage?: string | null) => {});
 
         const validate = (value: string): string | null | undefined => {
             if (value.length < 8) {
@@ -718,7 +718,7 @@ describe("Required LabeledTextField", () => {
                     value={value}
                     onChange={setValue}
                     validate={validate}
-                    onValidate={jest.fn()}
+                    onValidate={rs.fn()}
                     testId="test-labeled-text-field"
                 />
             );

@@ -19,7 +19,7 @@ describe("WonderBlocksData.adapter", () => {
         // Arrange
 
         const TestFixture = () => {
-            const [result] = useCachedEffect("ID", jest.fn());
+            const [result] = useCachedEffect("ID", rs.fn());
 
             return (
                 <div>
@@ -47,7 +47,7 @@ describe("WonderBlocksData.adapter", () => {
         // test failures of the other cases. The other cases assert specifics.
         // Arrange
         const TestFixture = () => {
-            const [result] = useCachedEffect("ID", jest.fn());
+            const [result] = useCachedEffect("ID", rs.fn());
 
             return (
                 <div>

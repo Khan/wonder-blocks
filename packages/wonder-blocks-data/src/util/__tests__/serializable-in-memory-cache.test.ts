@@ -23,7 +23,7 @@ describe("SerializableInMemoryCache", () => {
         it("should throw if the cloning fails", () => {
             // Arrange
             const WSCore = require("@khanacademy/wonder-stuff-core");
-            jest.spyOn(WSCore, "clone").mockImplementationOnce(() => {
+            rs.spyOn(WSCore, "clone").mockImplementationOnce(() => {
                 throw new Error("BANG!");
             });
 
@@ -347,7 +347,7 @@ describe("SerializableInMemoryCache", () => {
                 scope2: {key: "1"},
                 scope3: {key: "2"},
             });
-            jest.spyOn(WSCore, "clone").mockImplementationOnce(() => {
+            rs.spyOn(WSCore, "clone").mockImplementationOnce(() => {
                 throw new Error("BANG!");
             });
 

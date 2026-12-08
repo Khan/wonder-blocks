@@ -1,5 +1,5 @@
 import * as React from "react";
-import {afterEach, describe, it} from "@jest/globals";
+import {afterEach, describe, it} from "@rstest/core";
 import {render, screen} from "@testing-library/react";
 
 import {
@@ -15,7 +15,7 @@ describe("DatePickerOverlay", () => {
         // `document.querySelector` to return null; without restoring it,
         // that mock leaks into later tests and makes every subsequent
         // DatePickerOverlay render bail out with `modalHost` missing.
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     it("renders the children if valid props are passed in", async () => {
@@ -63,7 +63,7 @@ describe("DatePickerOverlay", () => {
         const referenceElement = document.createElement("input");
 
         // mock that the body does not exist (just for science)
-        jest.spyOn(globalThis.document, "querySelector").mockReturnValue(null);
+        rs.spyOn(globalThis.document, "querySelector").mockReturnValue(null);
 
         // Act
         render(

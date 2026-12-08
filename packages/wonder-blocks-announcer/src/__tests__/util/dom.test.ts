@@ -7,8 +7,8 @@ import {
 } from "../../util/dom";
 import {type PolitenessLevel} from "../../util/announcer.types";
 
-jest.useFakeTimers();
-jest.spyOn(global, "setTimeout");
+rs.useFakeTimers();
+rs.spyOn(global, "setTimeout");
 
 describe("Announcer utility functions", () => {
     describe("createRegionWrapper", () => {

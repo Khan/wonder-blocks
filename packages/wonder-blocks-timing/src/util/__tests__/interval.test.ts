@@ -3,11 +3,11 @@ import {SchedulePolicy, ClearPolicy} from "../policies";
 
 describe("Interval", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     describe("constructor", () => {
@@ -47,7 +47,7 @@ describe("Interval", () => {
 
         it("sets an interval when schedule policy is SchedulePolicy.Immediately", () => {
             // Arrange
-            const intervalSpy = jest.spyOn(global, "setInterval");
+            const intervalSpy = rs.spyOn(global, "setInterval");
 
             // Act
             // eslint-disable-next-line no-new
@@ -103,7 +103,7 @@ describe("Interval", () => {
     describe("#set", () => {
         it("should call setInterval", () => {
             // Arrange
-            const intervalSpy = jest.spyOn(global, "setInterval");
+            const intervalSpy = rs.spyOn(global, "setInterval");
             const interval = new Interval(
                 () => {},
                 500,
@@ -123,8 +123,8 @@ describe("Interval", () => {
 
         it("should invoke setInterval to call the given action", () => {
             // Arrange
-            const intervalSpy = jest.spyOn(global, "setInterval");
-            const action = jest.fn();
+            const intervalSpy = rs.spyOn(global, "setInterval");
+            const action = rs.fn();
             const interval = new Interval(
                 () => action(),
                 500,
@@ -142,7 +142,7 @@ describe("Interval", () => {
 
         it("should clear the active interval", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const interval = new Interval(
                 () => action(),
                 500,
@@ -152,7 +152,7 @@ describe("Interval", () => {
 
             // Act
             interval.set();
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Assert
             expect(action).toHaveBeenCalledTimes(1);
@@ -160,12 +160,12 @@ describe("Interval", () => {
 
         it("should set an interval that stays active while not cleared", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const interval = new Interval(() => action(), 500);
             interval.set();
 
             // Act
-            jest.advanceTimersByTime(1501);
+            rs.advanceTimersByTime(1501);
 
             // Assert
             expect(action).toHaveBeenCalledTimes(3);
@@ -175,13 +175,13 @@ describe("Interval", () => {
     describe("#clear", () => {
         it("should clear an active interval", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const interval = new Interval(action, 500);
             interval.set();
 
             // Act
             interval.clear();
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Assert
             expect(action).not.toHaveBeenCalled();
@@ -189,13 +189,13 @@ describe("Interval", () => {
 
         it("should invoke the action if clear policy is ClearPolicy.Resolve", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const interval = new Interval(action, 500);
             interval.set();
 
             // Act
             interval.clear(ClearPolicy.Resolve);
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Assert
             expect(action).toHaveBeenCalledTimes(1);
@@ -203,7 +203,7 @@ describe("Interval", () => {
 
         it("should not invoke the action if clear policy is ClearPolicy.Cancel", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const interval = new Interval(
                 action,
                 500,
@@ -212,7 +212,7 @@ describe("Interval", () => {
 
             // Act
             interval.clear(ClearPolicy.Cancel);
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Assert
             expect(action).not.toHaveBeenCalled();
@@ -220,12 +220,12 @@ describe("Interval", () => {
 
         it("should not invoke the action if interval is inactive and clear policy is ClearPolicy.Resolve", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const interval = new Interval(action, 500, SchedulePolicy.OnDemand);
 
             // Act
             interval.clear(ClearPolicy.Resolve);
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Assert
             expect(action).not.toHaveBeenCalled();

@@ -16,7 +16,7 @@ describe("#useSharedCache", () => {
         ${() => "BOO"}
     `("should throw if the id is $id", ({id}: any) => {
         // Arrange
-        const captureErrorFn = jest.fn();
+        const captureErrorFn = rs.fn();
 
         // Act
         renderHook(() => useSharedCache(id, "scope"), {
@@ -36,7 +36,7 @@ describe("#useSharedCache", () => {
         ${() => "BOO"}
     `("should throw if the scope is $scope", ({scope}: any) => {
         // Arrange
-        const captureErrorFn = jest.fn();
+        const captureErrorFn = rs.fn();
 
         // Act
         renderHook(() => useSharedCache("id", scope), {

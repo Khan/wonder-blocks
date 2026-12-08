@@ -10,7 +10,7 @@ describe("GqlRouter", () => {
         const defaultContext = {
             foo: "bar",
         } as const;
-        const fetch = jest.fn();
+        const fetch = rs.fn();
         const CaptureContext = ({captureFn}: any) => {
             captureFn(React.useContext(GqlRouterContext));
             return null;
@@ -37,7 +37,7 @@ describe("GqlRouter", () => {
         const defaultContext = {
             foo: "bar",
         } as const;
-        const fetch = jest.fn();
+        const fetch = rs.fn();
         let renderCount = 0;
         const Child = React.memo(() => {
             const context = React.useContext(GqlRouterContext);

@@ -7,12 +7,12 @@ import {RequestTracker, TrackerContext} from "../../util/request-tracking";
 
 describe("TrackData", () => {
     afterEach(() => {
-        jest.resetAllMocks();
+        rs.resetAllMocks();
     });
 
     it("should throw if used when server-side mode is off", () => {
         // Arrange
-        jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+        rs.spyOn(Server, "isServerSide").mockReturnValue(false);
 
         // Act
         const underTest = () => render(<TrackData>SOME CHILDREN</TrackData>);
@@ -25,7 +25,7 @@ describe("TrackData", () => {
 
     it("should render children when server-side mode is on", () => {
         // Arrange
-        jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+        rs.spyOn(Server, "isServerSide").mockReturnValue(true);
 
         // Act
         render(<TrackData>SOME CHILDREN</TrackData>);
@@ -37,7 +37,7 @@ describe("TrackData", () => {
 
     it("should provide tracker function for tracking context", async () => {
         // Arrange
-        jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+        rs.spyOn(Server, "isServerSide").mockReturnValue(true);
 
         // Act
         const result = await new Promise((resolve: any, reject: any) => {

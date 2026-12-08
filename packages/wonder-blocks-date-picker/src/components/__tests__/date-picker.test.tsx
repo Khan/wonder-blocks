@@ -1,5 +1,5 @@
 import * as React from "react";
-import {describe, it} from "@jest/globals";
+import {describe, it} from "@rstest/core";
 import {render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as DateMock from "jest-date-mock";
@@ -24,7 +24,7 @@ describe("DatePicker", () => {
     beforeEach(() => {
         // Mock getBoundingClientRect to provide realistic dimensions
         // This prevents Popper from thinking elements are out of bounds
-        Element.prototype.getBoundingClientRect = jest.fn(() => ({
+        Element.prototype.getBoundingClientRect = rs.fn(() => ({
             width: 300,
             height: 50,
             top: 100,
@@ -468,7 +468,7 @@ describe("DatePicker", () => {
     });
 
     it("allows keyboard users to select a date using Tab and Enter", async () => {
-        const updateDateMock = jest.fn();
+        const updateDateMock = rs.fn();
         renderPicker({
             selectedDate: Temporal.PlainDate.from("2021-05-07"),
             updateDate: updateDateMock,
@@ -520,7 +520,7 @@ describe("DatePicker", () => {
             <DatePicker
                 minDate={Temporal.PlainDate.from("2023-05-07")}
                 maxDate={Temporal.PlainDate.from("2023-05-22")}
-                updateDate={jest.fn()}
+                updateDate={rs.fn()}
             />,
         );
         await userEvent.tab();
@@ -540,7 +540,7 @@ describe("DatePicker", () => {
                 closeOnSelect={false}
                 minDate={Temporal.PlainDate.from("2023-05-07")}
                 maxDate={Temporal.PlainDate.from("2023-05-22")}
-                updateDate={jest.fn()}
+                updateDate={rs.fn()}
             />,
         );
         await userEvent.tab();
@@ -553,7 +553,7 @@ describe("DatePicker", () => {
     it("changes the date in the input if we pick a date from the overlay", async () => {
         const {container} = renderPicker({
             selectedDate: Temporal.PlainDate.from("2021-05-07"),
-            updateDate: jest.fn(),
+            updateDate: rs.fn(),
             dateFormat: "YYYY-MM-DD",
         });
         await userEvent.tab();
@@ -590,7 +590,7 @@ describe("DatePicker", () => {
         ).toBeInTheDocument();
     });
     it("accepts unpadded date input for MM/DD/YYYY format", async () => {
-        const updateDateMock = jest.fn();
+        const updateDateMock = rs.fn();
         renderPicker({
             selectedDate: Temporal.PlainDate.from("2026-01-16"),
             updateDate: updateDateMock,
@@ -651,7 +651,7 @@ describe("DatePicker", () => {
                 <>
                     <DatePicker
                         selectedDate={selectedDate}
-                        updateDate={jest.fn()}
+                        updateDate={rs.fn()}
                         minDate={minDate}
                         maxDate={maxDate}
                     />
@@ -678,7 +678,7 @@ describe("DatePicker", () => {
             <>
                 <DatePicker
                     selectedDate={lastValidDate}
-                    updateDate={jest.fn()}
+                    updateDate={rs.fn()}
                     dateFormat="MMMM D, YYYY"
                 />
                 <button>Other element</button>
@@ -719,7 +719,7 @@ describe("DatePicker", () => {
                 <>
                     <DatePicker
                         selectedDate={Temporal.PlainDate.from("2026-01-16")}
-                        updateDate={jest.fn()}
+                        updateDate={rs.fn()}
                         minDate={minDate}
                         resetInvalidValueOnBlur={false}
                     />
@@ -761,7 +761,7 @@ describe("DatePicker", () => {
         "calls updateDate with expected arg for $desc without resetInvalidValueOnBlur",
         async ({testInput, minDate, expectedCall}) => {
             // Arrange
-            const updateDateMock = jest.fn();
+            const updateDateMock = rs.fn();
             render(
                 <>
                     <DatePicker
@@ -793,7 +793,7 @@ describe("DatePicker", () => {
             render(
                 <DatePicker
                     selectedDate={Temporal.PlainDate.from("2026-01-16")}
-                    updateDate={jest.fn()}
+                    updateDate={rs.fn()}
                     resetInvalidValueOnBlur={resetInvalidValueOnBlur}
                 />,
             );
@@ -1183,7 +1183,7 @@ describe("DatePicker", () => {
     describe("Localization", () => {
         const localeProps = {
             locale: enUS,
-            updateDate: jest.fn(),
+            updateDate: rs.fn(),
             dateFormat: "MMMM D, YYYY",
         };
         describe("locale prop accepts Locale object directly", () => {
@@ -1393,7 +1393,7 @@ describe("DatePicker", () => {
                 );
             });
             it("parses edited LL format text in English", async () => {
-                const updateDateMock = jest.fn();
+                const updateDateMock = rs.fn();
                 renderPicker({
                     selectedDate: Temporal.PlainDate.from("2026-01-16"),
                     updateDate: updateDateMock,
@@ -1411,7 +1411,7 @@ describe("DatePicker", () => {
                 );
             });
             it("parses edited LL format text in Spanish", async () => {
-                const updateDateMock = jest.fn();
+                const updateDateMock = rs.fn();
                 renderPicker({
                     selectedDate: Temporal.PlainDate.from("2026-01-16"),
                     updateDate: updateDateMock,

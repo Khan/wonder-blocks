@@ -24,7 +24,7 @@ describe("Popover", () => {
         // doesn't treat the anchor as hidden. jsdom reports zero-size rects for
         // every element, which would otherwise cause the popover to render with
         // `visibility: hidden` (making role-based queries fail).
-        Element.prototype.getBoundingClientRect = jest.fn(() => ({
+        Element.prototype.getBoundingClientRect = rs.fn(() => ({
             width: 300,
             height: 50,
             top: 100,
@@ -172,23 +172,23 @@ describe("Popover", () => {
     });
 
     describe("when the content overflows", () => {
-        let scrollHeightSpy: jest.SpyInstance;
-        let clientHeightSpy: jest.SpyInstance;
+        let scrollHeightSpy: MockInstance;
+        let clientHeightSpy: MockInstance;
 
         beforeEach(() => {
             // ResizeObserver is not available in jsdom, and it's needed to
             // track the overflow.
-            window.ResizeObserver = jest.fn().mockImplementation(() => ({
-                observe: jest.fn(),
-                unobserve: jest.fn(),
-                disconnect: jest.fn(),
+            window.ResizeObserver = rs.fn().mockImplementation(() => ({
+                observe: rs.fn(),
+                unobserve: rs.fn(),
+                disconnect: rs.fn(),
             }));
             // jsdom doesn't do layout, so make every element look like its
             // content overflows.
-            scrollHeightSpy = jest
+            scrollHeightSpy = rs
                 .spyOn(HTMLElement.prototype, "scrollHeight", "get")
                 .mockReturnValue(200);
-            clientHeightSpy = jest
+            clientHeightSpy = rs
                 .spyOn(HTMLElement.prototype, "clientHeight", "get")
                 .mockReturnValue(100);
         });
@@ -287,7 +287,7 @@ describe("Popover", () => {
 
     it("should close the popover from inside the content", async () => {
         // Arrange
-        const onCloseMock = jest.fn();
+        const onCloseMock = rs.fn();
 
         render(
             <Popover
@@ -329,7 +329,7 @@ describe("Popover", () => {
 
     it("should close the Popover using the default close button", async () => {
         // Arrange
-        const onCloseMock = jest.fn();
+        const onCloseMock = rs.fn();
 
         render(
             <Popover
@@ -436,7 +436,7 @@ describe("Popover", () => {
         render(
             <Popover
                 placement="top"
-                onClose={jest.fn()}
+                onClose={rs.fn()}
                 content={
                     <PopoverContent
                         title="Title"
@@ -446,7 +446,7 @@ describe("Popover", () => {
                     />
                 }
             >
-                <Button onClick={jest.fn()}>Open default popover</Button>
+                <Button onClick={rs.fn()}>Open default popover</Button>
             </Popover>,
         );
 
@@ -794,7 +794,7 @@ describe("Popover", () => {
             // Arrange
             render(
                 <Popover
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     content={
                         <PopoverContent
                             title="The title is read by the screen reader"
@@ -828,7 +828,7 @@ describe("Popover", () => {
             // Arrange
             render(
                 <Popover
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     id="custom-popover"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -866,7 +866,7 @@ describe("Popover", () => {
             render(
                 <Popover
                     id="test-popover"
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     aria-label="Popover Aria Label"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -903,7 +903,7 @@ describe("Popover", () => {
             render(
                 <Popover
                     id="test-popover"
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     aria-describedby="describing-popover-id"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -940,7 +940,7 @@ describe("Popover", () => {
             render(
                 <Popover
                     id="test-popover"
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     aria-describedby="describing-popover-id"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -976,7 +976,7 @@ describe("Popover", () => {
             // Arrange
             render(
                 <Popover
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     content={
                         <PopoverContentCore aria-label="Popover Content Core">
                             <button data-close-button onClick={close}>
@@ -1012,7 +1012,7 @@ describe("Popover", () => {
                 <>
                     <Button>Prev focusable element outside</Button>
                     <Popover
-                        onClose={jest.fn()}
+                        onClose={rs.fn()}
                         portal={portal}
                         content={
                             <PopoverContent

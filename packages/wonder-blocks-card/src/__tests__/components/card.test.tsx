@@ -78,7 +78,7 @@ describe("Card", () => {
 
         it("should call onDismiss when dismiss button is clicked", async () => {
             // Arrange
-            const mockOnDismiss = jest.fn();
+            const mockOnDismiss = rs.fn();
             render(
                 <Card
                     labels={{dismissButtonAriaLabel: "Close it!"}}
@@ -168,7 +168,7 @@ describe("Card", () => {
                         locale: "es",
                     }}
                 >
-                    <Card onDismiss={jest.fn()}>
+                    <Card onDismiss={rs.fn()}>
                         <div>Content</div>
                     </Card>
                 </WonderBlocksConfigProvider>,

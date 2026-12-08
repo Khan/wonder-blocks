@@ -34,8 +34,8 @@ describe("ClickableBehavior", () => {
         // @ts-expect-error [FEI-5019] - TS2790 - The operand of a 'delete' operator must be optional.
         delete window.location;
         // @ts-expect-error [FEI-5019] - TS2740 - Type '{ assign: Mock<any, any, any>; }' is missing the following properties from type 'Location': ancestorOrigins, hash, host, hostname, and 8 more.
-        window.location = {assign: jest.fn()};
-        window.open = jest.fn();
+        window.location = {assign: rs.fn()};
+        window.open = rs.fn();
     });
 
     afterEach(() => {
@@ -46,7 +46,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("renders a label", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -63,7 +63,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes hovered state on mouse enter/leave", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -99,7 +99,7 @@ describe("ClickableBehavior", () => {
         },
     ])("$description", async ({eventName, userAction}) => {
         // Arrange
-        const mockHandler = jest.fn();
+        const mockHandler = rs.fn();
         const props = {[eventName]: mockHandler};
 
         render(
@@ -120,7 +120,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes hovered state on mouse enter while dragging", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -142,7 +142,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes pressed and hover states on mouse leave while dragging", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -167,7 +167,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes pressed state on mouse down/up", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -188,7 +188,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes pressed state on touch start/end/cancel", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -215,7 +215,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("enters focused state on key press after click", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -238,7 +238,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("exits focused state on click after key press", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
 
         render(
             <ClickableBehavior
@@ -264,7 +264,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes pressed state on space/enter key down/up if <button>", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -290,7 +290,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes pressed state on only enter key down/up for a link", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         // Use mount instead of a shallow render to trigger event defaults
         render(
             <ClickableBehavior
@@ -326,7 +326,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("gains focused state on focus event", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -344,7 +344,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("changes focused state on blur", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -460,7 +460,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("does not change state if disabled", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior disabled={true} onClick={(e: any) => onClick(e)}>
                 {(state: any, childrenProps: any) => {
@@ -545,7 +545,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("has onClick triggered just once per click by various means", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -577,7 +577,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("resets state when set to disabled", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         const {rerender} = render(
             <ClickableBehavior
                 disabled={false}
@@ -611,7 +611,7 @@ describe("ClickableBehavior", () => {
 
     describe("full page load navigation", () => {
         it("both navigates and calls onClick for an anchor link", async () => {
-            const onClick = jest.fn();
+            const onClick = rs.fn();
             // Use mount instead of a shallow render to trigger event defaults
             render(
                 <ClickableBehavior
@@ -751,7 +751,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("calls onClick correctly for a component that doesn't respond to enter", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         // Use mount instead of a shallow render to trigger event defaults
         render(
             // triggerOnEnter may be false for some elements e.g. checkboxes
@@ -779,7 +779,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("calls onClick for a button component on both enter/space", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         // Use mount instead of a shallow render to trigger event defaults
         render(
             <ClickableBehavior onClick={(e: any) => onClick(e)}>
@@ -810,7 +810,7 @@ describe("ClickableBehavior", () => {
     // not canonically clickable (like a div). The browser doesn't naturally
     // trigger keyboard click events for such an element.
     it("calls onClick listener on space/enter with a non-usually clickable element", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         // Use mount instead of a shallow render to trigger event defaults
         const {container} = render(
             <ClickableBehavior onClick={(e: any) => onClick(e)}>
@@ -868,7 +868,7 @@ describe("ClickableBehavior", () => {
     //    drag back into the button, and mouseup inside the button.
     //    This should result in a successful click.
     it("does not call onClick on mouseup when the mouse presses inside and drags away", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -888,7 +888,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("does not call onClick on mouseup when the mouse presses outside and drags in", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         render(
             <ClickableBehavior
                 disabled={false}
@@ -907,7 +907,7 @@ describe("ClickableBehavior", () => {
     });
 
     it("doesn't trigger enter key when browser doesn't stop the click", async () => {
-        const onClick = jest.fn();
+        const onClick = rs.fn();
         // Use mount instead of a shallow render to trigger event defaults
         render(
             <ClickableBehavior onClick={(e: any) => onClick(e)} role="checkbox">
@@ -1116,7 +1116,7 @@ describe("ClickableBehavior", () => {
 
             it("calls safeWithNav if provided if beforeNav resolves", async () => {
                 // Arrange
-                const safeWithNavMock = jest.fn();
+                const safeWithNavMock = rs.fn();
                 render(
                     <MemoryRouter>
                         <CompatRouter>
@@ -1282,7 +1282,7 @@ describe("ClickableBehavior", () => {
         it("opens a new tab when using 'safeWithNav'", async () => {
             // Arrange
             // @ts-expect-error [FEI-5019] - TS2554 - Expected 1 arguments, but got 0.
-            const safeWithNavMock = jest.fn().mockResolvedValue();
+            const safeWithNavMock = rs.fn().mockResolvedValue();
             render(
                 <ClickableBehavior
                     disabled={false}
@@ -1317,7 +1317,7 @@ describe("ClickableBehavior", () => {
         it("calls 'safeWithNav'", async () => {
             // Arrange
             // @ts-expect-error [FEI-5019] - TS2554 - Expected 1 arguments, but got 0.
-            const safeWithNavMock = jest.fn().mockResolvedValue();
+            const safeWithNavMock = rs.fn().mockResolvedValue();
             render(
                 <ClickableBehavior
                     disabled={false}
@@ -1385,7 +1385,7 @@ describe("ClickableBehavior", () => {
         it("opens a new tab when using 'safeWithNav' inside a router", async () => {
             // Arrange
             // @ts-expect-error [FEI-5019] - TS2554 - Expected 1 arguments, but got 0.
-            const safeWithNavMock = jest.fn().mockResolvedValue();
+            const safeWithNavMock = rs.fn().mockResolvedValue();
             render(
                 <MemoryRouter initialEntries={["/"]}>
                     <CompatRouter>
@@ -1424,7 +1424,7 @@ describe("ClickableBehavior", () => {
         it("calls 'safeWithNav' inside a router", async () => {
             // Arrange
             // @ts-expect-error [FEI-5019] - TS2554 - Expected 1 arguments, but got 0.
-            const safeWithNavMock = jest.fn().mockResolvedValue();
+            const safeWithNavMock = rs.fn().mockResolvedValue();
             render(
                 <MemoryRouter initialEntries={["/"]}>
                     <CompatRouter>
@@ -1461,7 +1461,7 @@ describe("ClickableBehavior", () => {
     describe("rel", () => {
         it("should use the 'rel' that was passed in", async () => {
             // Arrange
-            const childrenMock = jest.fn().mockImplementation(() => null);
+            const childrenMock = rs.fn().mockImplementation(() => null);
             render(
                 <ClickableBehavior
                     href="https://www.khanacademy.org"
@@ -1478,7 +1478,7 @@ describe("ClickableBehavior", () => {
 
         it("should use 'noopener noreferrer' as a default when target='_blank'", async () => {
             // Arrange
-            const childrenMock = jest.fn().mockImplementation(() => null);
+            const childrenMock = rs.fn().mockImplementation(() => null);
             render(
                 <ClickableBehavior
                     href="https://www.khanacademy.org"
@@ -1494,7 +1494,7 @@ describe("ClickableBehavior", () => {
 
         it("should not use the default if target != '_blank'", async () => {
             // Arrange
-            const childrenMock = jest.fn().mockImplementation(() => null);
+            const childrenMock = rs.fn().mockImplementation(() => null);
             render(
                 <ClickableBehavior href="https://www.khanacademy.org">
                     {childrenMock}
@@ -1509,7 +1509,7 @@ describe("ClickableBehavior", () => {
     describe("viewTransition", () => {
         it("should call navigate with viewTransition when passed in", async () => {
             // Arrange
-            const navigateMock = jest.fn();
+            const navigateMock = rs.fn();
 
             render(
                 <ClickableBehavior
@@ -1544,7 +1544,7 @@ describe("ClickableBehavior", () => {
 
         it("should not pass viewTransition to the navigate function when it is not set", async () => {
             // Arrange
-            const navigateMock = jest.fn();
+            const navigateMock = rs.fn();
 
             render(
                 <ClickableBehavior

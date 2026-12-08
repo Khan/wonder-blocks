@@ -122,7 +122,7 @@ describe("CustomOpener", () => {
     describe("Event Handlers", () => {
         it("should call onClick when clicked", async () => {
             // Arrange
-            const handleClick = jest.fn();
+            const handleClick = rs.fn();
             render(<CustomOpener onClick={handleClick}>Open</CustomOpener>);
 
             // Act
@@ -134,7 +134,7 @@ describe("CustomOpener", () => {
 
         it("should not call onClick when disabled", async () => {
             // Arrange
-            const handleClick = jest.fn();
+            const handleClick = rs.fn();
             render(
                 <CustomOpener onClick={handleClick} disabled={true}>
                     Open
@@ -150,7 +150,7 @@ describe("CustomOpener", () => {
 
         it("should call onBlur when the button loses focus", async () => {
             // Arrange
-            const handleBlur = jest.fn();
+            const handleBlur = rs.fn();
             render(<CustomOpener onBlur={handleBlur}>Open</CustomOpener>);
             await userEvent.tab(); // focus the button
 
@@ -173,7 +173,7 @@ describe("CustomOpener", () => {
                 // Act
                 // Use real timers for jest-axe — fake timers cause it to timeout
                 // https://github.com/dequelabs/axe-core/issues/3055
-                jest.useRealTimers();
+                rs.useRealTimers();
 
                 // Assert
                 await expect(container).toHaveNoA11yViolations();
@@ -188,7 +188,7 @@ describe("CustomOpener", () => {
                 // Act
                 // Use real timers for jest-axe — fake timers cause it to timeout
                 // https://github.com/dequelabs/axe-core/issues/3055
-                jest.useRealTimers();
+                rs.useRealTimers();
 
                 // Assert
                 await expect(container).toHaveNoA11yViolations();
@@ -224,7 +224,7 @@ describe("CustomOpener", () => {
         describe("Keyboard Interactions", () => {
             it("should call onClick when Enter is pressed", async () => {
                 // Arrange
-                const handleClick = jest.fn();
+                const handleClick = rs.fn();
                 render(<CustomOpener onClick={handleClick}>Open</CustomOpener>);
                 await userEvent.tab();
 
@@ -237,7 +237,7 @@ describe("CustomOpener", () => {
 
             it("should call onClick when Space is pressed", async () => {
                 // Arrange
-                const handleClick = jest.fn();
+                const handleClick = rs.fn();
                 render(<CustomOpener onClick={handleClick}>Open</CustomOpener>);
                 await userEvent.tab();
 

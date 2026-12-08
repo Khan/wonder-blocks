@@ -12,27 +12,27 @@ import * as UseSharedCache from "../use-shared-cache";
 
 import {useHydratableEffect, WhenClientSide} from "../use-hydratable-effect";
 
-jest.mock("../use-request-interception");
-jest.mock("../use-server-effect");
-jest.mock("../use-shared-cache");
+rs.mock("../use-request-interception");
+rs.mock("../use-server-effect");
+rs.mock("../use-shared-cache");
 
 describe("#useHydratableEffect", () => {
     beforeEach(() => {
-        jest.resetAllMocks();
+        rs.resetAllMocks();
 
         // Clear out inflight requests between tests.
         RequestFulfillment.Default.abortAll();
 
         // Simple implementation of request interception that just returns
         // the handler.
-        jest.spyOn(
+        rs.spyOn(
             UseRequestInterception,
             "useRequestInterception",
         ).mockImplementation((_: any, handler: any) => handler);
 
         // We need the cache to work a little so that we get our result.
         const cache: Record<string, any> = {};
-        jest.spyOn(UseSharedCache, "useSharedCache").mockImplementation(
+        rs.spyOn(UseSharedCache, "useSharedCache").mockImplementation(
             (id: any, _: any, defaultValue: any) => {
                 const setCache = React.useCallback(
                     (v: any) => (cache[id] = v),
@@ -51,15 +51,15 @@ describe("#useHydratableEffect", () => {
 
     describe("when server-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         it("should call useRequestInterception", () => {
             // Arrange
-            const useRequestInterceptSpy = jest
+            const useRequestInterceptSpy = rs
                 .spyOn(UseRequestInterception, "useRequestInterception")
-                .mockReturnValue(jest.fn());
-            const fakeHandler = jest.fn();
+                .mockReturnValue(rs.fn());
+            const fakeHandler = rs.fn();
 
             // Act
             renderHookStatic(() => useHydratableEffect("ID", fakeHandler));
@@ -82,10 +82,10 @@ describe("#useHydratableEffect", () => {
             "should call useServerEffect with the handler and hydrate=$hydrate for $clientBehavior",
             ({hydrate, clientBehavior}: any) => {
                 // Arrange
-                const useServerEffectSpy = jest
+                const useServerEffectSpy = rs
                     .spyOn(UseServerEffect, "useServerEffect")
                     .mockReturnValue(null);
-                const fakeHandler = jest.fn();
+                const fakeHandler = rs.fn();
 
                 // Act
                 renderHookStatic(() =>
@@ -110,11 +110,11 @@ describe("#useHydratableEffect", () => {
         `(
             "should call useSharedCache with id, scope=$scope, and a function to set the default",
             ({scope, expectedScope}: any) => {
-                const fakeHandler = jest.fn();
-                jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
+                const fakeHandler = rs.fn();
+                rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
                     Status.success({thisIs: "some data"}),
                 );
-                const useSharedCacheSpy = jest.spyOn(
+                const useSharedCacheSpy = rs.spyOn(
                     UseSharedCache,
                     "useSharedCache",
                 );
@@ -135,7 +135,7 @@ describe("#useHydratableEffect", () => {
 
         it("should not request data", () => {
             // Arrange
-            const fakeHandler = jest.fn().mockResolvedValue("data");
+            const fakeHandler = rs.fn().mockResolvedValue("data");
 
             // Act
             renderHookStatic(() => useHydratableEffect("ID", fakeHandler));
@@ -147,7 +147,7 @@ describe("#useHydratableEffect", () => {
         describe("without server result", () => {
             it("should return a loading result", () => {
                 // Arrange
-                const fakeHandler = jest.fn();
+                const fakeHandler = rs.fn();
 
                 // Act
                 const {
@@ -164,9 +164,9 @@ describe("#useHydratableEffect", () => {
         describe("with server result", () => {
             it("should return the result", () => {
                 // Arrange
-                const fakeHandler = jest.fn();
+                const fakeHandler = rs.fn();
                 const serverResult = Status.success("data");
-                jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
+                rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
                     serverResult,
                 );
 
@@ -185,7 +185,7 @@ describe("#useHydratableEffect", () => {
 
     describe("when client-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(false);
         });
 
         it.each`
@@ -199,10 +199,10 @@ describe("#useHydratableEffect", () => {
             "should call useServerEffect with the handler and hydrate=$hydrate for $clientBehavior",
             ({hydrate, clientBehavior}: any) => {
                 // Arrange
-                const useServerEffectSpy = jest
+                const useServerEffectSpy = rs
                     .spyOn(UseServerEffect, "useServerEffect")
                     .mockReturnValue(null);
-                const fakeHandler = jest.fn().mockResolvedValue("data");
+                const fakeHandler = rs.fn().mockResolvedValue("data");
 
                 // Act
                 renderHook(() =>
@@ -222,10 +222,8 @@ describe("#useHydratableEffect", () => {
 
         it("should fulfill request when there is no server value to hydrate", () => {
             // Arrange
-            const fakeHandler = jest.fn().mockResolvedValue("data");
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn().mockResolvedValue("data");
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             renderHook(() => useHydratableEffect("ID", fakeHandler));
@@ -239,7 +237,7 @@ describe("#useHydratableEffect", () => {
             const pending = new Promise((resolve: any, reject: any) => {
                 /*pending*/
             });
-            const fakeHandler = jest.fn().mockReturnValue(pending);
+            const fakeHandler = rs.fn().mockReturnValue(pending);
 
             // Act
             renderHook(() => useHydratableEffect("ID", fakeHandler));
@@ -257,8 +255,8 @@ describe("#useHydratableEffect", () => {
             "should fulfill request when server value is $serverResult and clientBehavior is ExecuteWhenNoSuccessResult",
             ({serverResult}: any) => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
                     serverResult,
                 );
 
@@ -284,8 +282,8 @@ describe("#useHydratableEffect", () => {
             "should fulfill request when server value is $serveResult and clientBehavior is AlwaysExecute",
             ({serverResult}: any) => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
                     serverResult,
                 );
 
@@ -303,8 +301,8 @@ describe("#useHydratableEffect", () => {
 
         it("should not fulfill request when server value is success and clientBehavior is ExecuteWhenNoSuccessResult", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
+            const fakeHandler = rs.fn();
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
                 Status.success("data"),
             );
 
@@ -326,8 +324,8 @@ describe("#useHydratableEffect", () => {
         `(
             "should not fulfill request when server value is $serverResult and clientBehavior is ExecuteWhenNoResult",
             ({serverResult}: any) => {
-                const fakeHandler = jest.fn();
-                jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
+                const fakeHandler = rs.fn();
+                rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
                     serverResult,
                 );
 
@@ -344,10 +342,8 @@ describe("#useHydratableEffect", () => {
         );
 
         it("should fulfill request once only if requestId does not change", async () => {
-            const fakeHandler = jest.fn().mockResolvedValue("data");
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn().mockResolvedValue("data");
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender} = renderHook(() =>
@@ -363,10 +359,8 @@ describe("#useHydratableEffect", () => {
 
         it("should fulfill request again if requestId changes", async () => {
             // Arrange
-            const fakeHandler = jest.fn().mockResolvedValue("data");
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn().mockResolvedValue("data");
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender} = renderHook(
@@ -386,8 +380,8 @@ describe("#useHydratableEffect", () => {
 
         it("should default shared cache to hydrate value for new requestId", () => {
             // Arrange
-            const fakeHandler = jest.fn().mockResolvedValue("NEVER CALLED");
-            jest.spyOn(UseServerEffect, "useServerEffect")
+            const fakeHandler = rs.fn().mockResolvedValue("NEVER CALLED");
+            rs.spyOn(UseServerEffect, "useServerEffect")
                 // First requestId will get hydrated value. No fetch will occur.
                 // The hook result will be this value.
                 .mockReturnValueOnce(Status.success("BADDATA"))
@@ -411,12 +405,12 @@ describe("#useHydratableEffect", () => {
 
         it("should update shared cache with result when request is fulfilled", async () => {
             // Arrange
-            const setCacheFn = jest.fn();
-            jest.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+            const setCacheFn = rs.fn();
+            rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
                 null,
                 setCacheFn,
             ]);
-            const fakeHandler = jest.fn().mockResolvedValue("DATA");
+            const fakeHandler = rs.fn().mockResolvedValue("DATA");
 
             // Act
             renderHook(() => useHydratableEffect("ID", fakeHandler));
@@ -431,13 +425,11 @@ describe("#useHydratableEffect", () => {
             // Arrange
             const response1 = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender, result} = renderHook(
@@ -463,13 +455,11 @@ describe("#useHydratableEffect", () => {
             // Arrange
             const response1 = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender, result} = renderHook(
@@ -488,10 +478,8 @@ describe("#useHydratableEffect", () => {
 
         it("should not fulfill request when skip is true", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn();
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             renderHook(() =>
@@ -505,10 +493,8 @@ describe("#useHydratableEffect", () => {
         it("should ignore inflight request if skip changes", async () => {
             // Arrange
             const response1 = Promise.resolve("DATA1");
-            const fakeHandler = jest.fn().mockReturnValueOnce(response1);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn().mockReturnValueOnce(response1);
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender, result} = renderHook(
@@ -534,11 +520,9 @@ describe("#useHydratableEffect", () => {
             // Arrange
             const response1 = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler1 = jest.fn().mockReturnValueOnce(response1);
-            const fakeHandler2 = jest.fn().mockReturnValueOnce(response2);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler1 = rs.fn().mockReturnValueOnce(response1);
+            const fakeHandler2 = rs.fn().mockReturnValueOnce(response2);
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender, result} = renderHook(
@@ -557,10 +541,8 @@ describe("#useHydratableEffect", () => {
         it("should not ignore inflight request if options (other than skip) change", async () => {
             // Arrange
             const response1 = Promise.resolve("DATA1");
-            const fakeHandler = jest.fn().mockReturnValueOnce(response1);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn().mockReturnValueOnce(response1);
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender, result} = renderHook(
@@ -585,13 +567,11 @@ describe("#useHydratableEffect", () => {
             // Arrange
             const response1 = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender, result: hookResult} = renderHook(
@@ -620,13 +600,11 @@ describe("#useHydratableEffect", () => {
             const response2 = new Promise(() => {
                 /*pending*/
             });
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {rerender, result} = renderHook(
@@ -649,10 +627,8 @@ describe("#useHydratableEffect", () => {
         it("should trigger render when request is fulfilled and onResultChanged is undefined", async () => {
             // Arrange
             const response = Promise.resolve("DATA");
-            const fakeHandler = jest.fn().mockReturnValue(response);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn().mockReturnValue(response);
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {result} = renderHook(() =>
@@ -668,10 +644,8 @@ describe("#useHydratableEffect", () => {
         it("should not trigger render when request is fulfilled and onResultChanged is defined", async () => {
             // Arrange
             const response = Promise.resolve("DATA");
-            const fakeHandler = jest.fn().mockReturnValue(response);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
+            const fakeHandler = rs.fn().mockReturnValue(response);
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
 
             // Act
             const {result} = renderHook(() =>
@@ -689,11 +663,9 @@ describe("#useHydratableEffect", () => {
         it("should call onResultChanged when request is fulfilled and onResultChanged is defined", async () => {
             // Arrange
             const response = Promise.resolve("DATA");
-            const fakeHandler = jest.fn().mockReturnValue(response);
-            jest.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(
-                null,
-            );
-            const onResultChanged = jest.fn();
+            const fakeHandler = rs.fn().mockReturnValue(response);
+            rs.spyOn(UseServerEffect, "useServerEffect").mockReturnValue(null);
+            const onResultChanged = rs.fn();
 
             // Act
             renderHook(() =>

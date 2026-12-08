@@ -19,8 +19,8 @@ import {useCachedEffect} from "../use-cached-effect";
 
 import {FetchPolicy} from "../../util/types";
 
-jest.mock("../use-request-interception");
-jest.mock("../use-shared-cache");
+rs.mock("../use-request-interception");
+rs.mock("../use-shared-cache");
 
 const allPolicies = Array.from(values(FetchPolicy));
 const allPoliciesBut = (
@@ -29,21 +29,21 @@ const allPoliciesBut = (
 
 describe("#useCachedEffect", () => {
     beforeEach(() => {
-        jest.resetAllMocks();
+        rs.resetAllMocks();
 
         // Clear out inflight requests between tests.
         RequestFulfillment.Default.abortAll();
 
         // Simple implementation of request interception that just returns
         // the handler.
-        jest.spyOn(
+        rs.spyOn(
             UseRequestInterception,
             "useRequestInterception",
         ).mockImplementation((_: any, handler: any) => handler);
 
         // We need the cache to work a little so that we get our result.
         const cache: Record<string, any> = {};
-        jest.spyOn(UseSharedCache, "useSharedCache").mockImplementation(
+        rs.spyOn(UseSharedCache, "useSharedCache").mockImplementation(
             (id: any, _: any, defaultValue: any) => {
                 const setCache = React.useCallback(
                     (v: any) => (cache[id] = v),
@@ -56,15 +56,15 @@ describe("#useCachedEffect", () => {
 
     describe("when server-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         it("should call useRequestInterception", () => {
             // Arrange
-            const useRequestInterceptSpy = jest
+            const useRequestInterceptSpy = rs
                 .spyOn(UseRequestInterception, "useRequestInterception")
-                .mockReturnValue(jest.fn());
-            const fakeHandler = jest.fn();
+                .mockReturnValue(rs.fn());
+            const fakeHandler = rs.fn();
 
             // Act
             renderHookStatic(() => useCachedEffect("ID", fakeHandler));
@@ -83,8 +83,8 @@ describe("#useCachedEffect", () => {
         `(
             "should call useSharedCache with id, scope=$scope, without a default",
             ({scope, cachedResult, expectedScope}: any) => {
-                const fakeHandler = jest.fn();
-                const useSharedCacheSpy = jest.spyOn(
+                const fakeHandler = rs.fn();
+                const useSharedCacheSpy = rs.spyOn(
                     UseSharedCache,
                     "useSharedCache",
                 );
@@ -106,7 +106,7 @@ describe("#useCachedEffect", () => {
             "should not request data for FetchPolicy.%s",
             (fetchPolicy: any) => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
+                const fakeHandler = rs.fn().mockResolvedValue("data");
 
                 // Act
                 renderHookStatic(() =>
@@ -123,7 +123,7 @@ describe("#useCachedEffect", () => {
             (fetchPolicy: any) => {
                 it("should return a loading result", () => {
                     // Arrange
-                    const fakeHandler = jest.fn();
+                    const fakeHandler = rs.fn();
 
                     // Act
                     const {
@@ -143,7 +143,7 @@ describe("#useCachedEffect", () => {
         describe("with FetchPolicy.CacheOnly without cached result", () => {
             it("should return a no-data result", () => {
                 // Arrange
-                const fakeHandler = jest.fn();
+                const fakeHandler = rs.fn();
 
                 // Act
                 const {
@@ -166,12 +166,12 @@ describe("#useCachedEffect", () => {
             (fetchPolicy: any) => {
                 it("should return the result", () => {
                     // Arrange
-                    const fakeHandler = jest.fn();
+                    const fakeHandler = rs.fn();
                     const cachedResult = Status.success("data");
-                    jest.spyOn(
-                        UseSharedCache,
-                        "useSharedCache",
-                    ).mockReturnValue([cachedResult, jest.fn()]);
+                    rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+                        cachedResult,
+                        rs.fn(),
+                    ]);
 
                     // Act
                     const {
@@ -191,10 +191,10 @@ describe("#useCachedEffect", () => {
         describe("with FetchPolicy.NetworkOnly with cached result", () => {
             it("should return a loading result", () => {
                 // Arrange
-                const fakeHandler = jest.fn();
-                jest.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+                const fakeHandler = rs.fn();
+                rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
                     Status.success("data"),
-                    jest.fn(),
+                    rs.fn(),
                 ]);
 
                 // Act
@@ -216,15 +216,15 @@ describe("#useCachedEffect", () => {
 
     describe("when client-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(false);
         });
 
         it("should call useRequestInterception", () => {
             // Arrange
-            const useRequestInterceptSpy = jest
+            const useRequestInterceptSpy = rs
                 .spyOn(UseRequestInterception, "useRequestInterception")
-                .mockReturnValue(jest.fn().mockResolvedValue("data"));
-            const fakeHandler = jest.fn();
+                .mockReturnValue(rs.fn().mockResolvedValue("data"));
+            const fakeHandler = rs.fn();
 
             // Act
             clientRenderHook(() => useCachedEffect("ID", fakeHandler));
@@ -241,7 +241,7 @@ describe("#useCachedEffect", () => {
             const pending = new Promise((resolve: any, reject: any) => {
                 /*pending*/
             });
-            const fakeHandler = jest.fn().mockReturnValue(pending);
+            const fakeHandler = rs.fn().mockReturnValue(pending);
 
             // Act
             clientRenderHook(() => useCachedEffect("ID", fakeHandler));
@@ -256,7 +256,7 @@ describe("#useCachedEffect", () => {
             async (fetchPolicy: any) => {
                 // Arrange
                 const response: any = Promise.resolve("DATA1");
-                const fakeHandler = jest.fn().mockReturnValue(response);
+                const fakeHandler = rs.fn().mockReturnValue(response);
 
                 // Act
                 const {
@@ -278,7 +278,7 @@ describe("#useCachedEffect", () => {
 
         it("should throw with FetchPolicy.CacheOnly", () => {
             // Arrange
-            const fakeHandler = jest.fn();
+            const fakeHandler = rs.fn();
 
             // Act
             const {
@@ -302,10 +302,10 @@ describe("#useCachedEffect", () => {
             "should fulfill request when there is no cached value and FetchPolicy.%s",
             (fetchPolicy: any) => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                jest.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
                     null,
-                    jest.fn(),
+                    rs.fn(),
                 ]);
 
                 // Act
@@ -322,10 +322,10 @@ describe("#useCachedEffect", () => {
             "should fulfill request when there is a cached value and FetchPolicy.%s",
             (fetchPolicy: any) => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                jest.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
                     Status.success("data"),
-                    jest.fn(),
+                    rs.fn(),
                 ]);
 
                 // Act
@@ -348,10 +348,10 @@ describe("#useCachedEffect", () => {
         `(
             "should not fulfill request when there is a cached response of $cachedResult and FetchPolicy.CacheBeforeNetwork",
             ({cachedResult}: any) => {
-                const fakeHandler = jest.fn();
-                jest.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+                const fakeHandler = rs.fn();
+                rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
                     cachedResult,
-                    jest.fn(),
+                    rs.fn(),
                 ]);
 
                 // Act
@@ -375,10 +375,10 @@ describe("#useCachedEffect", () => {
         `(
             "should not fulfill request when there is a cached response of $cachedResult and FetchPolicy.CacheOnly",
             ({cachedResult}: any) => {
-                const fakeHandler = jest.fn();
-                jest.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+                const fakeHandler = rs.fn();
+                rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
                     cachedResult,
-                    jest.fn(),
+                    rs.fn(),
                 ]);
 
                 // Act
@@ -395,7 +395,7 @@ describe("#useCachedEffect", () => {
 
         it("should fulfill request once-only if requestId does not change", async () => {
             // Arrange
-            const fakeHandler = jest.fn().mockResolvedValue("data");
+            const fakeHandler = rs.fn().mockResolvedValue("data");
 
             // Act
             const {rerender} = clientRenderHook(() =>
@@ -411,7 +411,7 @@ describe("#useCachedEffect", () => {
 
         it("should fulfill request again if requestId changes", async () => {
             // Arrange
-            const fakeHandler = jest.fn().mockResolvedValue("data");
+            const fakeHandler = rs.fn().mockResolvedValue("data");
 
             // Act
             const {rerender} = clientRenderHook(
@@ -430,12 +430,12 @@ describe("#useCachedEffect", () => {
 
         it("should update shared cache with result when request is fulfilled", async () => {
             // Arrange
-            const setCacheFn = jest.fn();
-            jest.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
+            const setCacheFn = rs.fn();
+            rs.spyOn(UseSharedCache, "useSharedCache").mockReturnValue([
                 null,
                 setCacheFn,
             ]);
-            const fakeHandler = jest.fn().mockResolvedValue("DATA");
+            const fakeHandler = rs.fn().mockResolvedValue("DATA");
 
             // Act
             clientRenderHook(() => useCachedEffect("ID", fakeHandler));
@@ -450,7 +450,7 @@ describe("#useCachedEffect", () => {
             // Arrange
             const response1: any = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
@@ -473,7 +473,7 @@ describe("#useCachedEffect", () => {
             // Arrange
             const response1: any = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
@@ -494,7 +494,7 @@ describe("#useCachedEffect", () => {
 
         it("should not fulfill request when skip is true", () => {
             // Arrange
-            const fakeHandler = jest.fn();
+            const fakeHandler = rs.fn();
 
             // Act
             clientRenderHook(() =>
@@ -508,7 +508,7 @@ describe("#useCachedEffect", () => {
         it("should ignore result of inflight request if skip changes", async () => {
             // Arrange
             const response1: any = Promise.resolve("DATA1");
-            const fakeHandler = jest.fn().mockReturnValueOnce(response1);
+            const fakeHandler = rs.fn().mockReturnValueOnce(response1);
 
             // Act
             const {rerender, result} = clientRenderHook(
@@ -528,8 +528,8 @@ describe("#useCachedEffect", () => {
             // Arrange
             const response1: any = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler1 = jest.fn().mockReturnValueOnce(response1);
-            const fakeHandler2 = jest.fn().mockReturnValueOnce(response2);
+            const fakeHandler1 = rs.fn().mockReturnValueOnce(response1);
+            const fakeHandler2 = rs.fn().mockReturnValueOnce(response2);
 
             // Act
             const {rerender, result} = clientRenderHook(
@@ -548,7 +548,7 @@ describe("#useCachedEffect", () => {
         it("should not ignore inflight request if options (other than skip) change", async () => {
             // Arrange
             const response1: any = Promise.resolve("DATA1");
-            const fakeHandler = jest.fn().mockReturnValueOnce(response1);
+            const fakeHandler = rs.fn().mockReturnValueOnce(response1);
 
             // Act
             const {rerender, result} = clientRenderHook(
@@ -572,7 +572,7 @@ describe("#useCachedEffect", () => {
             // Arrange
             const response1: any = Promise.resolve("DATA1");
             const response2 = Promise.resolve("DATA2");
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
@@ -603,7 +603,7 @@ describe("#useCachedEffect", () => {
             const response2 = new Promise(() => {
                 /*pending*/
             });
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
@@ -631,7 +631,7 @@ describe("#useCachedEffect", () => {
             const response2 = new Promise(() => {
                 /*pending*/
             });
-            const fakeHandler = jest
+            const fakeHandler = rs
                 .fn()
                 .mockReturnValueOnce(response1)
                 .mockReturnValueOnce(response2);
@@ -659,7 +659,7 @@ describe("#useCachedEffect", () => {
             async (fetchPolicy: any) => {
                 // Arrange
                 const response: any = Promise.resolve("DATA");
-                const fakeHandler = jest.fn().mockReturnValue(response);
+                const fakeHandler = rs.fn().mockReturnValue(response);
                 let renderCount = 0;
                 const Component = React.memo(() => {
                     useCachedEffect("ID", fakeHandler, {fetchPolicy});
@@ -681,7 +681,7 @@ describe("#useCachedEffect", () => {
             async (fetchPolicy: any) => {
                 // Arrange
                 const response: any = Promise.resolve("DATA");
-                const fakeHandler = jest.fn().mockReturnValue(response);
+                const fakeHandler = rs.fn().mockReturnValue(response);
                 let renderCount = 0;
                 const Component = React.memo(() => {
                     const [, refetch] = useCachedEffect("ID", fakeHandler, {
@@ -711,7 +711,7 @@ describe("#useCachedEffect", () => {
             async (fetchPolicy: any) => {
                 // Arrange
                 const response: any = Promise.resolve("DATA");
-                const fakeHandler = jest.fn().mockReturnValue(response);
+                const fakeHandler = rs.fn().mockReturnValue(response);
                 let renderCount = 0;
                 const Component = React.memo(() => {
                     useCachedEffect("ID", fakeHandler, {
@@ -736,8 +736,8 @@ describe("#useCachedEffect", () => {
             async (fetchPolicy: any) => {
                 // Arrange
                 const response: any = Promise.resolve("DATA");
-                const fakeHandler = jest.fn().mockReturnValue(response);
-                const onResultChanged = jest.fn();
+                const fakeHandler = rs.fn().mockReturnValue(response);
+                const onResultChanged = rs.fn();
 
                 // Act
                 clientRenderHook(() =>
@@ -760,8 +760,8 @@ describe("#useCachedEffect", () => {
             async (fetchPolicy: any) => {
                 // Arrange
                 const response: any = Promise.resolve("DATA");
-                const fakeHandler = jest.fn().mockReturnValue(response);
-                const onResultChanged = jest.fn();
+                const fakeHandler = rs.fn().mockReturnValue(response);
+                const onResultChanged = rs.fn();
 
                 // Act
                 const {
@@ -793,7 +793,7 @@ describe("#useCachedEffect", () => {
                 const response: any = new Promise((resolve) => {
                     resolveResponse = resolve;
                 });
-                const fakeHandler = jest.fn().mockReturnValue(response);
+                const fakeHandler = rs.fn().mockReturnValue(response);
                 const {rerender} = clientRenderHook(
                     () =>
                         useCachedEffect("ID", fakeHandler, {
@@ -826,9 +826,9 @@ describe("#useCachedEffect", () => {
                 const response: any = new Promise((resolve) => {
                     resolveResponse = resolve;
                 });
-                const fakeHandler = jest.fn().mockReturnValue(response);
-                const firstCallback = jest.fn();
-                const latestCallback = jest.fn();
+                const fakeHandler = rs.fn().mockReturnValue(response);
+                const firstCallback = rs.fn();
+                const latestCallback = rs.fn();
                 const {rerender} = clientRenderHook(
                     ({onResultChanged}: any) =>
                         useCachedEffect("ID", fakeHandler, {
@@ -860,9 +860,9 @@ describe("#useCachedEffect", () => {
                 const response: any = new Promise((resolve) => {
                     resolveResponse = resolve;
                 });
-                const fakeHandler = jest.fn().mockReturnValue(response);
-                const firstCallback = jest.fn();
-                const latestCallback = jest.fn();
+                const fakeHandler = rs.fn().mockReturnValue(response);
+                const firstCallback = rs.fn();
+                const latestCallback = rs.fn();
                 const {rerender} = clientRenderHook(
                     ({onResultChanged}: any) =>
                         useCachedEffect("ID", fakeHandler, {

@@ -139,7 +139,7 @@ describe("SearchField", () => {
 
     test("onFocus prop is called when field is focused", async () => {
         // Arrange
-        const focusFn = jest.fn(() => {});
+        const focusFn = rs.fn(() => {});
         render(
             <SearchField
                 value=""
@@ -158,7 +158,7 @@ describe("SearchField", () => {
 
     test("onBlur prop is called when field is blurred", async () => {
         // Arrange
-        const blurFn = jest.fn(() => {});
+        const blurFn = rs.fn(() => {});
         render(
             <SearchField
                 value=""
@@ -504,7 +504,7 @@ describe("SearchField", () => {
 
     it("onKeyDown is called after keyboard key press", async () => {
         // Arrange
-        const handleOnKeyDown = jest.fn(
+        const handleOnKeyDown = rs.fn(
             (event: React.KeyboardEvent<HTMLInputElement>) => {
                 return event.key;
             },
@@ -572,7 +572,7 @@ describe("SearchField", () => {
     describe("validation", () => {
         it("should call the validate prop when a user types in the field and instantValidation is not set", async () => {
             // Arrange
-            const validate = jest.fn();
+            const validate = rs.fn();
             render(
                 <ControlledSearchField
                     value=""
@@ -592,7 +592,7 @@ describe("SearchField", () => {
         describe("instantValidation=true", () => {
             it("should call the validate prop when a user types in the field", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 render(
                     <ControlledSearchField
                         value=""
@@ -612,7 +612,7 @@ describe("SearchField", () => {
 
             it("should call the onValidate prop when the field is validated after a user types in the field", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const errorMsg = "Error message";
                 render(
                     <ControlledSearchField
@@ -656,7 +656,7 @@ describe("SearchField", () => {
         describe("instantValidation=false", () => {
             it("should call the validate prop when a user leaves the field", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 render(
                     <ControlledSearchField
                         value=""
@@ -677,7 +677,7 @@ describe("SearchField", () => {
 
             it("should not call the validate prop before a user leaves the field", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 render(
                     <ControlledSearchField
                         value=""
@@ -697,7 +697,7 @@ describe("SearchField", () => {
 
             it("should call the onValidate prop when the field is validated after a user leaves the field", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const errorMsg = "Error message";
                 render(
                     <ControlledSearchField

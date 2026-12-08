@@ -19,7 +19,7 @@ describe("useIsMounted", () => {
 
     describe("when client side, the returned function", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(false);
         });
 
         it("should return false on initial render", () => {
@@ -66,7 +66,7 @@ describe("useIsMounted", () => {
 
     describe("when server side, the returned function", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         it("should return false", () => {

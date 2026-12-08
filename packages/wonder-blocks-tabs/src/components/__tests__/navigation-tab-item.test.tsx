@@ -39,7 +39,7 @@ describe("NavigationTabItem", () => {
     describe("children render function", () => {
         it("should call it with the link props", () => {
             // Arrange
-            const childrenMock = jest.fn();
+            const childrenMock = rs.fn();
 
             // Act
             render(

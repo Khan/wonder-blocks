@@ -23,7 +23,7 @@ describe("SettleSignal", () => {
 
     it("should invoke the passed function with a function", () => {
         // Arrange
-        const setSettleFn = jest.fn();
+        const setSettleFn = rs.fn();
 
         // Act
         // eslint-disable-next-line no-new
@@ -36,7 +36,7 @@ describe("SettleSignal", () => {
     describe("setSettleFn argument", () => {
         it("should set settled to true", () => {
             // Arrange
-            const setSettleFn = jest.fn();
+            const setSettleFn = rs.fn();
             const signal = new SettleSignal(setSettleFn);
             const settle = setSettleFn.mock.calls[0][0];
 
@@ -49,10 +49,10 @@ describe("SettleSignal", () => {
 
         it("should raise the settled event", () => {
             // Arrange
-            const setSettleFn = jest.fn();
+            const setSettleFn = rs.fn();
             const signal = new SettleSignal(setSettleFn);
             const settle = setSettleFn.mock.calls[0][0];
-            const handler = jest.fn();
+            const handler = rs.fn();
             signal.addEventListener("settled", handler);
 
             // Act
@@ -64,7 +64,7 @@ describe("SettleSignal", () => {
 
         it("should throw if the signal has already been settled", () => {
             // Arrange
-            const setSettleFn = jest.fn();
+            const setSettleFn = rs.fn();
             // eslint-disable-next-line no-new
             new SettleSignal(setSettleFn);
             const settle = setSettleFn.mock.calls[0][0];

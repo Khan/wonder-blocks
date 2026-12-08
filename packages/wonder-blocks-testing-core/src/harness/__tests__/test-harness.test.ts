@@ -2,22 +2,22 @@ import {jest as ws} from "@khanacademy/wonder-stuff-testing";
 import * as MTH from "../make-test-harness";
 import {DefaultAdapters, DefaultConfigs} from "../adapters/adapters";
 
-jest.mock("../make-test-harness", () => {
+rs.mock("../make-test-harness", () => {
     const returnValueFake = {
         thisisa: "PRETEND REACT COMPONENT",
     } as const;
-    const harnessFake = jest.fn().mockReturnValue(returnValueFake);
+    const harnessFake = rs.fn().mockReturnValue(returnValueFake);
     return {
         harnessFake,
         returnValueFake,
-        makeTestHarness: jest.fn().mockReturnValue(harnessFake),
+        makeTestHarness: rs.fn().mockReturnValue(harnessFake),
     };
 });
 
 describe("#testHarness", () => {
     it("should be created by calling makeTestHarness with the DefaultAdapters and DefaultConfigs", async () => {
         // Arrange
-        const makeTestHarnessSpy = jest.spyOn(MTH, "makeTestHarness");
+        const makeTestHarnessSpy = rs.spyOn(MTH, "makeTestHarness");
 
         // Act
         await ws.isolateModules(() => import("../hook-harness"));

@@ -3,21 +3,21 @@ import {SchedulePolicy, ClearPolicy} from "../policies";
 
 describe("AnimationFrame", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
 
         // Jest doesn't fake out the animation frame API, so we're going to do
         // it here and map it to timeouts, that way we can use the fake timer
         // API to test our animation frame things.
-        jest.spyOn(global, "requestAnimationFrame").mockImplementation(
+        rs.spyOn(global, "requestAnimationFrame").mockImplementation(
             (fn: any, ...args: any) => setTimeout(fn, 0) as any,
         );
-        jest.spyOn(global, "cancelAnimationFrame").mockImplementation(
+        rs.spyOn(global, "cancelAnimationFrame").mockImplementation(
             (id: any, ...args: any) => clearTimeout(id),
         );
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     describe("constructor", () => {
@@ -45,7 +45,7 @@ describe("AnimationFrame", () => {
 
         it("requests an animation frame when schedule policy is SchedulePolicy.Immediately", () => {
             // Arrange
-            const spy = jest.spyOn(global, "requestAnimationFrame");
+            const spy = rs.spyOn(global, "requestAnimationFrame");
 
             // Act
             // eslint-disable-next-line no-new
@@ -87,7 +87,7 @@ describe("AnimationFrame", () => {
             // Arrange
             const animationFrame = new AnimationFrame(() => {});
             animationFrame.set();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Act
             const result = animationFrame.isSet;
@@ -100,7 +100,7 @@ describe("AnimationFrame", () => {
     describe("#set", () => {
         it("should call requestAnimationFrame", () => {
             // Arrange
-            const spy = jest.spyOn(global, "requestAnimationFrame");
+            const spy = rs.spyOn(global, "requestAnimationFrame");
             const animationFrame = new AnimationFrame(() => {});
 
             // Act
@@ -112,8 +112,8 @@ describe("AnimationFrame", () => {
 
         it("should invoke requestAnimationFrame to call the given action", () => {
             // Arrange
-            const spy = jest.spyOn(global, "requestAnimationFrame");
-            const action = jest.fn();
+            const spy = rs.spyOn(global, "requestAnimationFrame");
+            const action = rs.fn();
             const animationFrame = new AnimationFrame((time: any) =>
                 action(time),
             );
@@ -130,13 +130,13 @@ describe("AnimationFrame", () => {
 
         it("should clear any pending request", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const animationFrame = new AnimationFrame(() => action());
             animationFrame.set();
 
             // Act
             animationFrame.set();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).toHaveBeenCalledTimes(1);
@@ -144,14 +144,14 @@ describe("AnimationFrame", () => {
 
         it("should set the timeout again if it has already executed", () => {
             // Arrange
-            const spy = jest.spyOn(global, "requestAnimationFrame");
-            const action = jest.fn();
+            const spy = rs.spyOn(global, "requestAnimationFrame");
+            const action = rs.fn();
             const animationFrame = new AnimationFrame(
                 action,
                 SchedulePolicy.OnDemand,
             );
             animationFrame.set();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Act
             animationFrame.set();
@@ -164,13 +164,13 @@ describe("AnimationFrame", () => {
     describe("#clear", () => {
         it("should clear a pending timout", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const animationFrame = new AnimationFrame(action);
             animationFrame.set();
 
             // Act
             animationFrame.clear();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).not.toHaveBeenCalled();
@@ -178,14 +178,14 @@ describe("AnimationFrame", () => {
 
         it("should invoke the action if clear policy is ClearPolicy.Resolve", () => {
             // Arrange
-            jest.spyOn(performance, "now").mockReturnValue(42);
-            const action = jest.fn();
+            rs.spyOn(performance, "now").mockReturnValue(42);
+            const action = rs.fn();
             const animationFrame = new AnimationFrame(action);
             animationFrame.set();
 
             // Act
             animationFrame.clear(ClearPolicy.Resolve);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).toHaveBeenCalledTimes(1);
@@ -194,7 +194,7 @@ describe("AnimationFrame", () => {
 
         it("should not invoke the action if clear policy is ClearPolicy.Cancel", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const animationFrame = new AnimationFrame(
                 action,
                 SchedulePolicy.Immediately,
@@ -202,7 +202,7 @@ describe("AnimationFrame", () => {
 
             // Act
             animationFrame.clear(ClearPolicy.Cancel);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).not.toHaveBeenCalled();
@@ -210,7 +210,7 @@ describe("AnimationFrame", () => {
 
         it("should not invoke the action if timeout is not pending and clear policy is ClearPolicy.Resolve", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const animationFrame = new AnimationFrame(
                 action,
                 SchedulePolicy.OnDemand,
@@ -218,7 +218,7 @@ describe("AnimationFrame", () => {
 
             // Act
             animationFrame.clear(ClearPolicy.Resolve);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).not.toHaveBeenCalled();

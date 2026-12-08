@@ -189,13 +189,13 @@ describe("tokenValue", () => {
     // throw a `ReferenceError` when imported in those environments.
     describe("when document is undefined", () => {
         beforeEach(() => {
-            jest.spyOn(globalThis, "document", "get").mockReturnValue(
+            rs.spyOn(globalThis, "document", "get").mockReturnValue(
                 undefined as unknown as Document,
             );
         });
 
         afterEach(() => {
-            jest.restoreAllMocks();
+            rs.restoreAllMocks();
         });
 
         it("returns an empty string for a var() token", () => {

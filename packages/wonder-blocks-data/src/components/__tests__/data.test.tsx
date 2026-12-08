@@ -19,18 +19,18 @@ describe("Data", () => {
         SharedCache.purgeAll();
 
         const responseCache = new SsrCache();
-        jest.spyOn(SsrCache, "Default", "get").mockReturnValue(responseCache);
-        jest.spyOn(RequestFulfillment, "Default", "get").mockReturnValue(
+        rs.spyOn(SsrCache, "Default", "get").mockReturnValue(responseCache);
+        rs.spyOn(RequestFulfillment, "Default", "get").mockReturnValue(
             new RequestFulfillment(),
         );
-        jest.spyOn(RequestTracker, "Default", "get").mockReturnValue(
+        rs.spyOn(RequestTracker, "Default", "get").mockReturnValue(
             new RequestTracker(responseCache),
         );
     });
 
     describe("CSR: isServerSide false", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(false);
         });
 
         describe("without hydrated data", () => {
@@ -39,7 +39,7 @@ describe("Data", () => {
                  * Each of these test cases will not have cached data to be
                  * retrieved in the beginning.
                  */
-                jest.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce(
+                rs.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce(
                     null,
                 );
             });
@@ -47,8 +47,8 @@ describe("Data", () => {
             it("should make request for data on construction", async () => {
                 // Arrange
                 const response: any = Promise.resolve("data");
-                const fakeHandler = jest.fn().mockReturnValue(response);
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockReturnValue(response);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -65,8 +65,8 @@ describe("Data", () => {
             it("should initially render children with loading", async () => {
                 // Arrange
                 const response: any = Promise.resolve("data");
-                const fakeHandler = jest.fn().mockReturnValue(response);
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockReturnValue(response);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -84,10 +84,10 @@ describe("Data", () => {
 
             it("should share single request across all uses", () => {
                 // Arrange
-                const fakeHandler = jest.fn(
+                const fakeHandler = rs.fn(
                     () => new Promise((resolve: any, reject: any) => {}),
-                ) as jest.Mock<Promise<any>>;
-                const fakeChildrenFn = jest.fn(() => null);
+                ) as Mock<Promise<any>>;
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -107,12 +107,12 @@ describe("Data", () => {
 
             it("should render with an error if the handler request rejects to an error", async () => {
                 // Arrange
-                const fulfillSpy = jest.spyOn(
+                const fulfillSpy = rs.spyOn(
                     RequestFulfillment.Default,
                     "fulfill",
                 );
                 const fakeHandler = () => Promise.reject(new Error("OH NOES!"));
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -140,13 +140,13 @@ describe("Data", () => {
 
             it("should render with data if the handler resolves with data", async () => {
                 // Arrange
-                const fulfillSpy = jest.spyOn(
+                const fulfillSpy = rs.spyOn(
                     RequestFulfillment.Default,
                     "fulfill",
                 );
 
                 const fakeHandler = () => Promise.resolve("YAY! DATA!");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -169,7 +169,7 @@ describe("Data", () => {
 
             it("should render with aborted if the request rejects with an abort error", async () => {
                 // Arrange
-                const fulfillSpy = jest.spyOn(
+                const fulfillSpy = rs.spyOn(
                     RequestFulfillment.Default,
                     "fulfill",
                 );
@@ -177,7 +177,7 @@ describe("Data", () => {
                 const abortError = new Error("bang bang, abort!");
                 abortError.name = "AbortError";
                 const fakeHandler = () => Promise.reject(abortError);
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -199,7 +199,7 @@ describe("Data", () => {
 
             it("should render with an error if the RequestFulfillment rejects with an error", async () => {
                 // Arrange
-                const fulfillSpy = jest
+                const fulfillSpy = rs
                     .spyOn(RequestFulfillment.Default, "fulfill")
                     .mockResolvedValue({
                         status: "error",
@@ -207,7 +207,7 @@ describe("Data", () => {
                     });
 
                 const fakeHandler = () => Promise.resolve("YAY!");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -232,13 +232,13 @@ describe("Data", () => {
 
             it("should start loading if the id changes and request not cached", async () => {
                 // Arrange
-                const fulfillSpy = jest.spyOn(
+                const fulfillSpy = rs.spyOn(
                     RequestFulfillment.Default,
                     "fulfill",
                 );
 
                 const fakeHandler = () => Promise.resolve("HELLO!");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
                 const wrapper = render(
                     <Data handler={fakeHandler} requestId="ID">
                         {fakeChildrenFn}
@@ -270,7 +270,7 @@ describe("Data", () => {
             it("should ignore resolution of pending handler fulfillment when id changes", async () => {
                 // Arrange
                 const oldRequest: any = Promise.resolve("OLD DATA");
-                const oldHandler = jest
+                const oldHandler = rs
                     .fn()
                     .mockReturnValueOnce(oldRequest)
                     .mockReturnValue(
@@ -280,7 +280,7 @@ describe("Data", () => {
                     );
 
                 // Act
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
                 const wrapper = render(
                     <Data handler={oldHandler} requestId="ID">
                         {fakeChildrenFn}
@@ -303,7 +303,7 @@ describe("Data", () => {
             it("should ignore rejection of pending handler fulfillment when id changes", async () => {
                 // Arrange
                 const oldRequest = Promise.reject(new Error("BOOM!"));
-                const oldHandler = jest
+                const oldHandler = rs
                     .fn()
                     .mockReturnValueOnce(oldRequest)
                     .mockReturnValue(
@@ -313,7 +313,7 @@ describe("Data", () => {
                     );
 
                 // Act
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
                 const wrapper = render(
                     <Data handler={oldHandler} requestId="ID">
                         {fakeChildrenFn}
@@ -343,14 +343,14 @@ describe("Data", () => {
                     status: "error",
                     error: new Error("CATASTROPHE!"),
                 });
-                jest.spyOn(
+                rs.spyOn(
                     RequestFulfillment.Default,
                     "fulfill",
                 ).mockReturnValueOnce(catastrophe);
-                const oldHandler = jest.fn().mockResolvedValue("OLD DATA");
+                const oldHandler = rs.fn().mockResolvedValue("OLD DATA");
 
                 // Act
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
                 const wrapper = render(
                     <Data handler={oldHandler} requestId="ID">
                         {fakeChildrenFn}
@@ -377,9 +377,9 @@ describe("Data", () => {
             describe("with data interceptor", () => {
                 it("should request data from interceptor", async () => {
                     // Arrange
-                    const fakeHandler = jest.fn().mockResolvedValue("data");
-                    const fakeChildrenFn = jest.fn(() => null);
-                    const interceptHandler = jest
+                    const fakeHandler = rs.fn().mockResolvedValue("data");
+                    const fakeChildrenFn = rs.fn(() => null);
+                    const interceptHandler = rs
                         .fn()
                         .mockResolvedValue("INTERCEPTED DATA");
 
@@ -400,9 +400,9 @@ describe("Data", () => {
 
                 it("should invoke handler method if interceptor method returns null", async () => {
                     // Arrange
-                    const fakeHandler = jest.fn().mockResolvedValue("data");
-                    const fakeChildrenFn = jest.fn(() => null);
-                    const interceptHandler = jest.fn(() => null);
+                    const fakeHandler = rs.fn().mockResolvedValue("data");
+                    const fakeChildrenFn = rs.fn(() => null);
+                    const interceptHandler = rs.fn(() => null);
 
                     // Act
                     render(
@@ -426,7 +426,7 @@ describe("Data", () => {
                 const response2: any = Promise.resolve("data2");
                 const fakeHandler1 = () => response1;
                 const fakeHandler2 = () => response2;
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 const wrapper = render(
@@ -472,7 +472,7 @@ describe("Data", () => {
                  * Each of these test cases will start out with some cached data
                  * retrieved.
                  */
-                jest.spyOn(
+                rs.spyOn(
                     SsrCache.Default,
                     "getEntry",
                     // Fake once because that's how the cache would work,
@@ -485,7 +485,7 @@ describe("Data", () => {
             it("should render first time with the cached data", () => {
                 // Arrange
                 const fakeHandler = () => Promise.resolve("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -503,8 +503,8 @@ describe("Data", () => {
 
             it("should not request data when clientBehavior is WhenClientSide.ExecuteWhenNoSuccessResult and cache has a valid success result", () => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -525,8 +525,8 @@ describe("Data", () => {
 
             it("should request data if cached data value is valid but clientBehavior is WhenClientSide.AlwaysExecute is true", async () => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -550,7 +550,7 @@ describe("Data", () => {
                 /**
                  * Each of these test cases will start out with a cached error.
                  */
-                jest.spyOn(
+                rs.spyOn(
                     SsrCache.Default,
                     "getEntry",
                     // Fake once because that's how the cache would work,
@@ -562,8 +562,8 @@ describe("Data", () => {
 
             it("should always request data if there's a cached error", async () => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 render(
@@ -582,7 +582,7 @@ describe("Data", () => {
 
     describe("SSR: isServerSide true", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         describe("without cached data", () => {
@@ -591,13 +591,13 @@ describe("Data", () => {
                  * Each of these test cases will never have cached data
                  * retrieved.
                  */
-                jest.spyOn(SsrCache.Default, "getEntry").mockReturnValue(null);
+                rs.spyOn(SsrCache.Default, "getEntry").mockReturnValue(null);
             });
 
             it("should not request data", () => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 ReactDOMServer.renderToString(
@@ -612,8 +612,8 @@ describe("Data", () => {
 
             it("should render children with loading", () => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 ReactDOMServer.renderToString(
@@ -630,12 +630,12 @@ describe("Data", () => {
 
             it("should invoke the tracking call", () => {
                 // Arrange
-                const trackSpy = jest.spyOn(
+                const trackSpy = rs.spyOn(
                     RequestTracker.Default,
                     "trackDataRequest",
                 );
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 ReactDOMServer.renderToString(
@@ -657,9 +657,9 @@ describe("Data", () => {
             describe("with data interceptor", () => {
                 it("should not request data from the interceptor", () => {
                     // Arrange
-                    const fakeHandler = jest.fn().mockResolvedValue("data");
-                    const fakeChildrenFn = jest.fn(() => null);
-                    const interceptedHandler = jest.fn(() =>
+                    const fakeHandler = rs.fn().mockResolvedValue("data");
+                    const fakeChildrenFn = rs.fn(() => null);
+                    const interceptedHandler = rs.fn(() =>
                         Promise.resolve("DATA!"),
                     );
 
@@ -679,13 +679,13 @@ describe("Data", () => {
 
                 it("should invoke the tracking call", () => {
                     // Arrange
-                    const trackSpy = jest.spyOn(
+                    const trackSpy = rs.spyOn(
                         RequestTracker.Default,
                         "trackDataRequest",
                     );
-                    const fakeHandler = jest.fn().mockResolvedValue("data");
-                    const fakeChildrenFn = jest.fn(() => null);
-                    const interceptedHandler = jest
+                    const fakeHandler = rs.fn().mockResolvedValue("data");
+                    const fakeChildrenFn = rs.fn(() => null);
+                    const interceptedHandler = rs
                         .fn()
                         .mockResolvedValue("INTERCEPTED");
 
@@ -716,15 +716,15 @@ describe("Data", () => {
                  * Each of these test cases will start out with some cached data
                  * retrieved.
                  */
-                jest.spyOn(SsrCache.Default, "getEntry").mockReturnValue({
+                rs.spyOn(SsrCache.Default, "getEntry").mockReturnValue({
                     data: "YAY! DATA!",
                 });
             });
 
             it("should not request data", () => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 ReactDOMServer.renderToString(
@@ -739,8 +739,8 @@ describe("Data", () => {
 
             it("should render children with data", () => {
                 // Arrange
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 ReactDOMServer.renderToString(
@@ -758,11 +758,11 @@ describe("Data", () => {
 
             it("should render children with error", () => {
                 // Arrange
-                jest.spyOn(SsrCache.Default, "getEntry").mockReturnValue({
+                rs.spyOn(SsrCache.Default, "getEntry").mockReturnValue({
                     error: "OH NO! IT GO BOOM",
                 });
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 ReactDOMServer.renderToString(
@@ -780,12 +780,12 @@ describe("Data", () => {
 
             it("should not invoke the tracking call", () => {
                 // Arrange
-                const trackSpy = jest.spyOn(
+                const trackSpy = rs.spyOn(
                     RequestTracker.Default,
                     "trackDataRequest",
                 );
-                const fakeHandler = jest.fn().mockResolvedValue("data");
-                const fakeChildrenFn = jest.fn(() => null);
+                const fakeHandler = rs.fn().mockResolvedValue("data");
+                const fakeChildrenFn = rs.fn(() => null);
 
                 // Act
                 ReactDOMServer.renderToString(
@@ -806,9 +806,9 @@ describe("Data", () => {
             describe("with data interceptor", () => {
                 it("should not request data from interceptor", () => {
                     // Arrange
-                    const fakeHandler = jest.fn().mockResolvedValue("data");
-                    const fakeChildrenFn = jest.fn(() => null);
-                    const interceptHandler = jest
+                    const fakeHandler = rs.fn().mockResolvedValue("data");
+                    const fakeChildrenFn = rs.fn(() => null);
+                    const interceptHandler = rs
                         .fn()
                         .mockResolvedValue("INTERCEPTED");
 

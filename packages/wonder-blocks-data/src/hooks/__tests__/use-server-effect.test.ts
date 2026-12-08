@@ -15,24 +15,24 @@ import * as UseRequestInterception from "../use-request-interception";
 
 import {useServerEffect} from "../use-server-effect";
 
-jest.mock("../use-request-interception");
+rs.mock("../use-request-interception");
 
 describe("#useServerEffect", () => {
     beforeEach(() => {
-        jest.resetAllMocks();
+        rs.resetAllMocks();
 
         const responseCache = new SsrCache();
-        jest.spyOn(SsrCache, "Default", "get").mockReturnValue(responseCache);
-        jest.spyOn(RequestFulfillment, "Default", "get").mockReturnValue(
+        rs.spyOn(SsrCache, "Default", "get").mockReturnValue(responseCache);
+        rs.spyOn(RequestFulfillment, "Default", "get").mockReturnValue(
             new RequestFulfillment(),
         );
-        jest.spyOn(RequestTracker, "Default", "get").mockReturnValue(
+        rs.spyOn(RequestTracker, "Default", "get").mockReturnValue(
             new RequestTracker(responseCache),
         );
 
         // Simple implementation of request interception that just returns
         // the handler.
-        jest.spyOn(
+        rs.spyOn(
             UseRequestInterception,
             "useRequestInterception",
         ).mockImplementation((_: any, handler: any) => handler);
@@ -40,10 +40,10 @@ describe("#useServerEffect", () => {
 
     it("should call useRequestInterception", () => {
         // Arrange
-        const useRequestInterceptSpy = jest
+        const useRequestInterceptSpy = rs
             .spyOn(UseRequestInterception, "useRequestInterception")
-            .mockReturnValue(jest.fn());
-        const fakeHandler = jest.fn();
+            .mockReturnValue(rs.fn());
+        const fakeHandler = rs.fn();
 
         // Act
         renderHookStatic(() => useServerEffect("ID", fakeHandler));
@@ -54,12 +54,12 @@ describe("#useServerEffect", () => {
 
     describe("when server-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         it("should return null if no cached result", () => {
             // Arrange
-            const fakeHandler = jest.fn();
+            const fakeHandler = rs.fn();
 
             // Act
             const {
@@ -72,8 +72,8 @@ describe("#useServerEffect", () => {
 
         it("should not directly request fulfillment", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            const fulfillRequestSpy = jest.spyOn(
+            const fakeHandler = rs.fn();
+            const fulfillRequestSpy = rs.spyOn(
                 RequestFulfillment.Default,
                 "fulfill",
             );
@@ -87,13 +87,13 @@ describe("#useServerEffect", () => {
 
         it("should track the intercepted request", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            const interceptedHandler = jest.fn();
-            jest.spyOn(
+            const fakeHandler = rs.fn();
+            const interceptedHandler = rs.fn();
+            rs.spyOn(
                 UseRequestInterception,
                 "useRequestInterception",
             ).mockReturnValue(interceptedHandler);
-            const trackDataRequestSpy = jest.spyOn(
+            const trackDataRequestSpy = rs.spyOn(
                 RequestTracker.Default,
                 "trackDataRequest",
             );
@@ -113,13 +113,13 @@ describe("#useServerEffect", () => {
 
         it("should not track the intercepted request if skip is true", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            const interceptedHandler = jest.fn();
-            jest.spyOn(
+            const fakeHandler = rs.fn();
+            const interceptedHandler = rs.fn();
+            rs.spyOn(
                 UseRequestInterception,
                 "useRequestInterception",
             ).mockReturnValue(interceptedHandler);
-            const trackDataRequestSpy = jest.spyOn(
+            const trackDataRequestSpy = rs.spyOn(
                 RequestTracker.Default,
                 "trackDataRequest",
             );
@@ -138,17 +138,17 @@ describe("#useServerEffect", () => {
 
         it("should not track the intercepted request if there is a cached result", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            const interceptedHandler = jest.fn();
-            jest.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
+            const fakeHandler = rs.fn();
+            const interceptedHandler = rs.fn();
+            rs.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
                 data: "DATA",
                 error: undefined,
             });
-            jest.spyOn(
+            rs.spyOn(
                 UseRequestInterception,
                 "useRequestInterception",
             ).mockReturnValue(interceptedHandler);
-            const trackDataRequestSpy = jest.spyOn(
+            const trackDataRequestSpy = rs.spyOn(
                 RequestTracker.Default,
                 "trackDataRequest",
             );
@@ -164,8 +164,8 @@ describe("#useServerEffect", () => {
 
         it("should return data cached result", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            jest.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
+            const fakeHandler = rs.fn();
+            rs.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
                 data: "DATA",
                 error: undefined,
             });
@@ -181,8 +181,8 @@ describe("#useServerEffect", () => {
 
         it("should return error cached result", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            jest.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
+            const fakeHandler = rs.fn();
+            rs.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
                 error: "ERROR",
             });
 
@@ -201,12 +201,12 @@ describe("#useServerEffect", () => {
 
     describe("when client-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(false);
         });
 
         it("should return null if no cached result", () => {
             // Arrange
-            const fakeHandler = jest.fn();
+            const fakeHandler = rs.fn();
 
             // Act
             const {
@@ -219,8 +219,8 @@ describe("#useServerEffect", () => {
 
         it("should return data cached result", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            jest.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
+            const fakeHandler = rs.fn();
+            rs.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
                 data: "DATA",
                 error: undefined,
             });
@@ -236,8 +236,8 @@ describe("#useServerEffect", () => {
 
         it("should return error cached result", () => {
             // Arrange
-            const fakeHandler = jest.fn();
-            jest.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
+            const fakeHandler = rs.fn();
+            rs.spyOn(SsrCache.Default, "getEntry").mockReturnValueOnce({
                 error: "ERROR",
             });
 
@@ -255,18 +255,18 @@ describe("#useServerEffect", () => {
 
         it("should not track the request", () => {
             // Arrange
-            const fakeHandler = jest.fn().mockReturnValue(
+            const fakeHandler = rs.fn().mockReturnValue(
                 new Promise(() => {
                     /*prevent act() warning*/
                 }),
             );
-            const trackDataRequestSpy = jest.spyOn(
+            const trackDataRequestSpy = rs.spyOn(
                 RequestTracker.Default,
                 "trackDataRequest",
             );
             const HarnessedTrackData = testHarness(TrackData, {
                 // We don't care about the error that can get thrown.
-                boundary: jest.fn(),
+                boundary: rs.fn(),
             });
 
             // Act
@@ -280,12 +280,12 @@ describe("#useServerEffect", () => {
 
         it("should not request fulfillment", () => {
             // Arrange
-            const fakeHandler = jest.fn().mockReturnValue(
+            const fakeHandler = rs.fn().mockReturnValue(
                 new Promise(() => {
                     /*prevent act() warning*/
                 }),
             );
-            const fulfillRequestSpy = jest.spyOn(
+            const fulfillRequestSpy = rs.spyOn(
                 RequestFulfillment.Default,
                 "fulfill",
             );

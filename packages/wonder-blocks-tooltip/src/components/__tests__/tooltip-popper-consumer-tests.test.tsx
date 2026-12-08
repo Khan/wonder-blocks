@@ -29,7 +29,7 @@ describe("TooltipPopper (consumer test environment)", () => {
         // Arrange
         const anchor = document.createElement("div");
         document.body.appendChild(anchor);
-        const children = jest.fn().mockReturnValue(null);
+        const children = rs.fn().mockReturnValue(null);
 
         // Act
         render(
