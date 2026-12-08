@@ -158,8 +158,10 @@ type ControlledProps = BaseProps & {
      * when using this prop. `onClose` is required and `children` is forbidden.
      *
      * When `opened` changes from `true` to `false`, focus returns to
-     * `closedFocusId` or to the element that opened the drawer. If focus has
-     * already moved to another element by then, it's left there.
+     * `closedFocusId` or to the element that had focus when `opened` changed
+     * to `true`. If focus has already moved to another element by then, it's
+     * left there. If `opened` is already `true` when the `DrawerLauncher`
+     * mounts, there's no element to return to, so use `closedFocusId`.
      */
     opened: boolean;
     /**
@@ -247,9 +249,7 @@ const DrawerLauncher = (props: Props) => {
         prevControlledOpened.current = controlledOpened;
     }, [controlledOpened, saveLastElementFocused]);
 
-    // Starts as `false` so the element that opened the drawer is also saved
-    // when the drawer is already open on mount, as `ModalLauncher` does.
-    const prevControlledOpened = React.useRef<boolean | undefined>(false);
+    const prevControlledOpened = React.useRef(controlledOpened);
 
     // Returns the element with the `closedFocusId` id, if there is one.
     const getClosedFocusElement = React.useCallback(
