@@ -4,7 +4,8 @@ description: >
   Implements user interfaces using the Wonder Blocks (WB) design system — Khan Academy's
   React component library. Use this skill whenever the user asks you to build, modify,
   or review UI components; wants to use or map WB tokens for colors/spacing/typography
-  (including translating Figma designs to WB components and tokens); or asks how
+  (including translating Figma designs to WB components and tokens, or adding new
+  tokens to `wonder-blocks-tokens`); or asks how
   to do something "the Wonder Blocks way". If the user is building any kind of
   form, layout, modal, button, dropdown, or typography treatment in a WB-enabled
   codebase, this skill applies — even if they don't explicitly say "Wonder Blocks".
@@ -142,6 +143,11 @@ const Example = () => (
 ## Design tokens
 
 Always reach for tokens rather than hardcoded values. The two main namespaces:
+
+> When adding or renaming tokens in the Wonder Blocks repo (e.g. new
+> `semanticColor` tokens from Figma), read `./references/adding-tokens.md` for
+> working with design, naming, where values go across themes, and the docs
+> checklist.
 
 **`semanticColor`** — the right choice for most UI work. Tokens like
 `semanticColor.core.background.base.default`, `semanticColor.core.foreground.neutral.strong`,

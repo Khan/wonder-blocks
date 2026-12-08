@@ -62,6 +62,10 @@ This file provides frontend development instructions for the Wonder Blocks desig
 - Use the breakpoint custom media queries from `@khanacademy/wonder-blocks-tokens` (e.g. `@media (--wb-breakpoint-mediaQuery-mdOrLarger)`), not hard-coded widths
 - See [Styling Wonder Blocks Components](../../__docs__/styling-wonder-blocks-components.mdx) for the full conventions (class names, shared style mixins, generated types and checks). Stylelint (`pnpm lint:css`) enforces most of them
 
+### Adding Tokens
+
+- When adding or renaming tokens in `@khanacademy/wonder-blocks-tokens`, follow `.agents/skills/wonder-blocks/references/adding-tokens.md`
+
 ### Wonder Blocks Usage
 
 - Use `View` from `@khanacademy/wonder-blocks-core` for layout containers instead of plain divs
