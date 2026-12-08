@@ -1,5 +1,23 @@
 # @khanacademy/wonder-blocks-cell
 
+## 7.0.1
+
+### Patch Changes
+
+- e3d0f64: Pass the `FloatingReferenceAttributeName` attribute along, so these components can be the anchor of a `Tooltip`:
+
+    - `Switch`, `Checkbox`, `Radio` and `Choice` apply it to their root element (their ref keeps pointing at the inner `<input>`), so the tooltip covers the whole control.
+    - `DetailCell`, `CompactCell` and `ActionItem` apply it to their root element.
+    - `ModalLauncher` passes it to the opener rendered by `children`.
+
+- Updated dependencies [107031d]
+- Updated dependencies [d06a5e6]
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-tokens@18.4.0
+    - @khanacademy/wonder-blocks-clickable@9.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+    - @khanacademy/wonder-blocks-styles@1.0.1
+
 ## 7.0.0
 
 ### Major Changes
@@ -94,19 +112,20 @@
 - b66b7b7: Extend `processStyleList` to accept CSS Module class names (WB-2325, CSS
   Modules Phase 1).
 
-    - `StyleType` is widened to also accept `string` (and nested arrays of
-      strings). Existing `CSSProperties` / falsy / nested-array values continue
-      to work unchanged.
-    - `processStyleList` now sorts each leaf into one of three buckets:
-      Aphrodite stylesheets (detected via the existing `_definition` symbol)
-      → `css(...)`; plain strings → appended to `className`; plain objects
-      without `_definition` → forwarded as inline `style`. Non-string,
-      non-object truthy leaves are silently ignored.
+        - `StyleType` is widened to also accept `string` (and nested arrays of
+          strings). Existing `CSSProperties` / falsy / nested-array values continue
+          to work unchanged.
+        - `processStyleList` now sorts each leaf into one of three buckets:
+          Aphrodite stylesheets (detected via the existing `_definition` symbol)
+          → `css(...)`; plain strings → appended to `className`; plain objects
+          without `_definition` → forwarded as inline `style`. Non-string,
+          non-object truthy leaves are silently ignored.
 
-    The Cell / DatePicker / Modal patches are call-site fixes for latent
-    spread-of-`StyleType` bugs that the widened union now flags at type-check
-    time. Behavior is preserved or improved (no more accidental `{0: 'f',
-1: 'o', ...}` results when a non-object slips into a spread).
+        The Cell / DatePicker / Modal patches are call-site fixes for latent
+        spread-of-`StyleType` bugs that the widened union now flags at type-check
+        time. Behavior is preserved or improved (no more accidental `{0: 'f',
+
+    1: 'o', ...}` results when a non-object slips into a spread).
 
 - Updated dependencies [0c6d97d]
 - Updated dependencies [185dbbc]

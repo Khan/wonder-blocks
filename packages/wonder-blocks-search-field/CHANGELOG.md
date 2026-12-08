@@ -1,5 +1,19 @@
 # @khanacademy/wonder-blocks-search-field
 
+## 6.0.1
+
+### Patch Changes
+
+- Updated dependencies [e3d0f64]
+- Updated dependencies [107031d]
+- Updated dependencies [d06a5e6]
+    - @khanacademy/wonder-blocks-form@8.0.1
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-tokens@18.4.0
+    - @khanacademy/wonder-blocks-icon@7.0.1
+    - @khanacademy/wonder-blocks-icon-button@13.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+
 ## 6.0.0
 
 ### Major Changes

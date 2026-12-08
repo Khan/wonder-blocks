@@ -1,5 +1,11 @@
 # @khanacademy/wonder-blocks-tokens
 
+## 18.4.0
+
+### Minor Changes
+
+- d06a5e6: Add `semanticColor.dataVisualization.heatmap.mastery` tokens (`background` and `foreground`, `band_000` to `band_100`)
+
 ## 18.3.0
 
 ### Minor Changes

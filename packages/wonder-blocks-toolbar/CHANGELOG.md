@@ -1,5 +1,15 @@
 # @khanacademy/wonder-blocks-toolbar
 
+## 6.0.1
+
+### Patch Changes
+
+- Updated dependencies [107031d]
+- Updated dependencies [d06a5e6]
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-tokens@18.4.0
+    - @khanacademy/wonder-blocks-typography@6.0.1
+
 ## 6.0.0
 
 ### Major Changes
