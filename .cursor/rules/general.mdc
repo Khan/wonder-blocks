@@ -65,11 +65,7 @@ alwaysApply: true
 
 ### 6. Adding Tokens
 
-* ✅ Work with design: token names and values should match the Figma variables. Confirm with the designer which tokens are finalized, agree on any naming change with them (and ask them to update Figma), and check whether the default (legacy) theme should follow the thunderblocks (SYL Light) theme
-* ✅ Prefix numeric keys with a non-numeric word so they can be accessed with dot notation instead of brackets (e.g. `sizing.size_010`, not `sizing["010"]`)
-* ✅ Zero-pad numeric keys to the largest number of digits in the scale (e.g. 3 digits when it goes up to 100: `step_000`, `step_010`, …, `step_100`), like `sizing.size_010` and `border.radius.radius_080`
-* ✅ If the default theme uses the same values as SYL Light, define them once in the default theme and only override themes that differ (e.g. SYL Dark)
-* ✅ See `.agents/skills/wonder-blocks/references/adding-tokens.md` for the full guidance and the docs checklist
+* ✅ When adding or renaming tokens in `@khanacademy/wonder-blocks-tokens`, follow `.agents/skills/wonder-blocks/references/adding-tokens.md`
 
 ### 7. Wonder Blocks Usage
 
