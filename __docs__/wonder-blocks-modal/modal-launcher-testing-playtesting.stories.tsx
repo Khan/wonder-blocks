@@ -48,6 +48,8 @@ const styles = StyleSheet.create({
  * 2. Focus moves to the close button of "Step 1".
  * 3. Tab to "Continue" and press Enter.
  * 4. Focus moves to the close button of the "Step 2" dialog.
+ * 5. Tab to "Done" and press Enter.
+ * 6. Focus returns to "Open modal".
  */
 export const SwappingOnePaneDialogComponents: Story = {
     render: function Render() {
