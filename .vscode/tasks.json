@@ -44,7 +44,7 @@
                 "focus": false,
                 "panel": "dedicated"
             },
-            "script": "jest",
+            "script": "test:unit",
             "group": {
                 "kind": "test",
                 "isDefault": true

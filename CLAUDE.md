@@ -10,7 +10,7 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - **State Management**: Local state (`useState`) and React Context API (`useContext`)
 - **Data Fetching**: There should be no data fetching in the design system UI components
 - **Routing**: Design system components with link functionality should also support React-Router routes
-- **Testing**: Jest, React Testing Library (RTL), `@testing-library/user-event`, Storybook
+- **Testing**: rstest (Jest-compatible API, `rs.*` instead of `jest.*`), React Testing Library (RTL), `@testing-library/user-event`, Storybook
 - **Package Manager**: pnpm
 
 ## Coding Conventions
@@ -235,9 +235,9 @@ packages/wonder-blocks-*/
 
 ---
 
-# Jest Testing Best Practices
+# Unit Testing Best Practices (rstest)
 
-> Follow guidance on unit testing with Jest: `.agents/skills/unit-tests/SKILL.md`
+> Follow guidance on unit testing with rstest: `.agents/skills/unit-tests/SKILL.md`
 
 ---
 
@@ -250,7 +250,9 @@ packages/wonder-blocks-*/
 | `pnpm build` | Build all packages |
 | `pnpm lint` | Lint check |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Run tests |
+| `pnpm test` | Run unit tests, then build, lint, typecheck |
+| `pnpm test:unit` | Run unit tests (rstest) |
+| `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm build:storybook` | Build Storybook |
 | `pnpm test:storybook` | Run Storybook tests with a11y checks |
 | `pnpm changeset` | Create a changeset |
@@ -304,7 +306,7 @@ This project maintains rules for multiple AI assistants. When updating this file
 |-------------|-------------|--------------|-------------------|
 | `CLAUDE.md` | `.cursor/rules/general.mdc` | `.github/instructions/frontend-rules.instructions.md` | *(use `CLAUDE.md`)* |
 | `CLAUDE.md` (Storybook section) | *(not used — skills file is canonical)* | `.github/instructions/storybook.instructions.md` | `.agents/skills/storybook/SKILL.md` |
-| `CLAUDE.md` (Jest section) | *(not used — skills file is canonical)* | `.github/instructions/unit-tests.instructions.md` | `.agents/skills/unit-tests/SKILL.md` |
+| `CLAUDE.md` (Unit testing section) | *(not used — skills file is canonical)* | `.github/instructions/unit-tests.instructions.md` | `.agents/skills/unit-tests/SKILL.md` |
 
 **When making rule changes:**
 
@@ -317,9 +319,9 @@ This project maintains rules for multiple AI assistants. When updating this file
 
 - The exact formatting may differ between platforms
 - The core rules and guidance should remain consistent
-- Cursor uses `general.mdc` for project-wide rules; Storybook and Jest rules are handled by agent skills instead
+- Cursor uses `general.mdc` for project-wide rules; Storybook and unit testing rules are handled by agent skills instead
 - Copilot instructions use standard Markdown in `.github/instructions/`
-- Agent skills (`.agents/skills/`) exist for Wonder Blocks, Storybook, Jest and the component spec → implementation workflow — general conventions live in `CLAUDE.md`
+- Agent skills (`.agents/skills/`) exist for Wonder Blocks, Storybook, unit tests and the component spec → implementation workflow — general conventions live in `CLAUDE.md`
 - This `CLAUDE.md` is a consolidated file with all major rules
 
 **Never update only one platform's rules** - this causes inconsistent behavior between AI assistants.
@@ -336,5 +338,5 @@ This project maintains rules for multiple AI assistants. When updating this file
 6. **Props**: Follow common patterns (`id`, `testId`, `disabled`, `onChange`, etc.)
 7. **States**: Use CSS pseudo-classes for hover/focus/active styling
 8. **Documentation**: JSDoc comments for props, Storybook stories for examples
-9. **Testing**: Jest + RTL for behavior, Storybook for visual regression
+9. **Testing**: rstest + RTL for behavior, Storybook for visual regression
 10. **Tokens**: Use `semanticColor`, `font`, and `sizing` tokens from `@khanacademy/wonder-blocks-tokens` (as `var(--wb-…)` in CSS)

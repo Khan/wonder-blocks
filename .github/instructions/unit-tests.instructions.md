@@ -1,11 +1,11 @@
 ---
-description: Jest testing best practices and patterns for unit tests
+description: rstest testing best practices and patterns for unit tests
 applyTo: "**/*.test.ts,**/*.test.tsx"
 ---
 
-# Wonder Blocks - Jest Testing Best Practices
+# Wonder Blocks - Unit Testing Best Practices (rstest)
 
-This guide covers testing patterns and best practices for Jest and React Testing Library in the Wonder Blocks codebase.
+This guide covers testing patterns and best practices for [rstest](https://rstest.rs/) and React Testing Library in the Wonder Blocks codebase.
 
 ## Core Testing Principles
 
@@ -97,7 +97,7 @@ it("should apply primary color when kind is primary", () => {
 // ✅ DO: Test meaningful behavior
 it("should call onClick when clicked", async () => {
     // Arrange
-    const handleClick = jest.fn();
+    const handleClick = rs.fn();
     render(<Button onClick={handleClick}>Click me</Button>);
 
     // Act
@@ -123,7 +123,7 @@ it("should call onClick when clicked", async () => {
 - Use specific matchers (`toBe`, `toEqual`, `toHaveBeenCalledWith`)
 - Prefer explicit assertions
 - Use RTL semantic matchers: `toBeInTheDocument()`, `toBeVisible()`, `toHaveAttribute()`
-- **Avoid Jest snapshots** (`.toMatchSnapshot()`) - use Chromatic + Storybook
+- **Avoid snapshots** (`.toMatchSnapshot()`) - use Chromatic + Storybook
 - **Avoid direct node access** - Don't use `.parentElement`, `.children`, etc.; use RTL queries
 
 ### One Expect Per Test
@@ -162,13 +162,13 @@ describe("Calculator", () => {
 ### Critical Rules - Always Follow
 
 1. **Never mock `console.error`** - Hides real implementation issues
-2. **Always use `jest.spyOn()` to create spies** - Never treat original function as spy
+2. **Always use `rs.spyOn()` to create spies** - Never treat original function as spy
 3. **Store spy return values only when asserting on them** - Avoids unused variable errors
 4. **Never mock outside of tests** - Keep mocks inside test cases
 
 ### Method Spying - Correct Pattern
 
-**✅ Use jest.spyOn and store result when asserting:**
+**✅ Use rs.spyOn and store result when asserting:**
 
 ```typescript
 import * as SomeFile from "./some-file.ts";
@@ -176,7 +176,7 @@ import * as SomeFile from "./some-file.ts";
 describe("MyComponent", () => {
     it("should call someMethod with correct args", () => {
         // Arrange
-        const spy = jest.spyOn(SomeFile, "someMethod").mockReturnValue(mockValue);
+        const spy = rs.spyOn(SomeFile, "someMethod").mockReturnValue(mockValue);
 
         // Act
         myFunction();
@@ -187,7 +187,7 @@ describe("MyComponent", () => {
 });
 ```
 
-**❌ Wrong - treating original as spy without jest.spyOn():**
+**❌ Wrong - treating original as spy without rs.spyOn():**
 
 ```typescript
 // ❌ This will fail - someMethod is not a spy
@@ -205,7 +205,7 @@ Spies serve two purposes:
 ```typescript
 it("should process user data", () => {
     // Arrange
-    jest.spyOn(API, "fetchUser").mockResolvedValue(mockUserData);
+    rs.spyOn(API, "fetchUser").mockResolvedValue(mockUserData);
 
     // Act
     const result = processUserProfile();
@@ -220,7 +220,7 @@ it("should process user data", () => {
 ```typescript
 it("should call analytics when button is clicked", () => {
     // Arrange
-    const trackEventSpy = jest
+    const trackEventSpy = rs
         .spyOn(Analytics, "trackEvent")
         .mockReturnValue(undefined);
 
@@ -238,24 +238,49 @@ it("should call analytics when button is clicked", () => {
 
 ```typescript
 // Mock only (no variable)
-jest.spyOn(module, "functionName").mockReturnValue(mockValue);
-jest.spyOn(module, "asyncFunction").mockResolvedValue(mockValue);
-jest.spyOn(module, "asyncFunction").mockRejectedValue(new Error("Test error"));
+rs.spyOn(module, "functionName").mockReturnValue(mockValue);
+rs.spyOn(module, "asyncFunction").mockResolvedValue(mockValue);
+rs.spyOn(module, "asyncFunction").mockRejectedValue(new Error("Test error"));
 
 // Mock and verify (store in variable)
-const spy = jest.spyOn(module, "functionName").mockReturnValue(mockValue);
+const spy = rs.spyOn(module, "functionName").mockReturnValue(mockValue);
 expect(spy).toHaveBeenCalledWith(expectedArgs);
 
 // Spy with mock implementation
-const spy = jest.spyOn(module, "functionName").mockImplementation((arg) => {
+const spy = rs.spyOn(module, "functionName").mockImplementation((arg) => {
     return processedValue;
 });
 ```
 
+### rstest Notes
+
+Unit tests run with [rstest](https://rstest.rs/) (see `rstest.config.mts`). Its API
+is close to Jest's, with a few differences:
+
+- Test globals (`describe`, `it`, `expect`, `beforeEach`, ...) and the `rs`
+  utilities are available without importing them. Use `rs.*` where Jest used
+  `jest.*` (`rs.fn()`, `rs.spyOn()`, `rs.mock()`, `rs.useFakeTimers()`, ...).
+  Shared test helpers that aren't `*.test.*` files import them instead
+  (`import {rs} from "@rstest/core"`).
+- `rs.mock()` calls are hoisted like `jest.mock()`. Use
+  `rs.requireActual<typeof import("module")>("module")` in mock factories.
+- Mock types come from `@rstest/core`: `import type {Mock, MockInstance} from "@rstest/core"`.
+  `Mock` takes the function type (`Mock<() => Promise<Data>>`).
+- Fake timers: pass `toNotFake` (not Jest's `doNotFake`) to
+  `rs.useFakeTimers()`. Use `rs.setSystemTime(date)` to mock the current date,
+  and `rs.useRealTimers()` to undo it.
+- Automocked classes share their mocked methods across instances, so clear
+  calls between tests (`rs.clearAllMocks()` in `beforeEach`).
+- `toThrowErrorMatchingInlineSnapshot()` snapshots the error object
+  (`` `[Error: message]` ``), not only the message.
+- There's no `jest.isolateModules()`. `rs.resetModules()` followed by a
+  dynamic `import()` loads fresh copies of every module, mocked ones included,
+  so spies on modules imported earlier won't see the new calls.
+
 ### Mocking Guidelines
 
 **DO:**
-- Use `jest.spyOn()` for mocking and tracking calls
+- Use `rs.spyOn()` for mocking and tracking calls
 - Store spy return values only when asserting on them
 - Chain `.mockReturnValue()` directly when only mocking behavior
 - Keep mocks inside test cases when possible
@@ -301,11 +326,11 @@ jsdom does not fully implement all browser behaviors. Common limitations: `getBo
 
 ```typescript
 // Mock scrollIntoView
-const scrollIntoViewMock = jest.fn();
+const scrollIntoViewMock = rs.fn();
 Element.prototype.scrollIntoView = scrollIntoViewMock;
 
 // Mock getBoundingClientRect
-jest.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+rs.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
     top: 100, left: 100, bottom: 200, right: 200,
     width: 100, height: 100, x: 100, y: 100, toJSON: () => {},
 });
@@ -385,22 +410,22 @@ Unit tests for a component should cover:
 
 ```bash
 # Run all tests
-pnpm jest
+pnpm test:unit
 
 # Run tests in watch mode
-pnpm jest --watch
+pnpm test:watch
 
 # Update snapshots
-pnpm jest -u
+pnpm test:unit -u
 
 # Run tests with coverage
-pnpm jest --coverage
+pnpm test:unit --coverage
 
 # Run specific test file
-pnpm jest path/to/test-file.test.ts
+pnpm test:unit path/to/test-file.test.ts
 
-# Debug with verbose output
-pnpm jest --verbose --runInBand
+# Run tests whose name matches a pattern
+pnpm test:unit path/to/test-file.test.ts -t "renders the label"
 ```
 
 ### Debugging Priority
@@ -416,7 +441,7 @@ pnpm jest --verbose --runInBand
 2. **Focus**: Test behavior, not implementation details
 3. **Queries**: Use semantic queries (`getByRole`, `getByLabelText`) over test IDs
 4. **Interactions**: Use `userEvent` instead of `fireEvent`
-5. **Spies**: Use `jest.spyOn()` and only store in variables when asserting
+5. **Spies**: Use `rs.spyOn()` and only store in variables when asserting
 6. **Accessibility**: Include `toHaveNoA11yViolations` tests
 7. **Organization**: Group related tests with `describe` blocks
 8. **Assertions**: One expect per test when possible

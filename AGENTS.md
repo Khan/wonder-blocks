@@ -88,7 +88,7 @@ For full setup (clone, run locally, configure `mcp.json`), see [Installing the M
 | `pnpm build`      | Build all packages               |
 | `pnpm lint`       | Lint                             |
 | `pnpm typecheck`  | Type check                       |
-| `pnpm test`       | Run Jest tests                   |
+| `pnpm test:unit`  | Run unit tests (rstest)          |
 | `pnpm test:storybook` | Run Storybook/Vitest tests  |
 
 ## Making documentation agent-friendly

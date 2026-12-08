@@ -31,7 +31,7 @@ alwaysApply: false
 
 ```yaml
 ---
-description: Jest testing best practices and patterns for unit tests
+description: rstest testing best practices and patterns for unit tests
 globs: *.test.ts,*.test.tsx
 alwaysApply: false
 ---
@@ -177,7 +177,7 @@ const badExample = false;
 
 - ✅ Use imperative mood ("Use this pattern", not "You should use this pattern")
 - ✅ Write in present tense ("Tests run in JSDOM", not "Tests will run")
-- ✅ Be specific and precise ("Use `jest.spyOn()`", not "Use mocking utilities")
+- ✅ Be specific and precise ("Use `rs.spyOn()`", not "Use mocking utilities")
 - ✅ Provide context for why rules matter
 - ❌ Avoid vague or ambiguous language
 
@@ -186,10 +186,10 @@ const badExample = false;
 ```markdown
 ### Method Spying
 
-**✅ ALWAYS use `jest.spyOn()` to create spies:**
+**✅ ALWAYS use `rs.spyOn()` to create spies:**
 
 ```typescript
-const spy = jest.spyOn(module, "functionName").mockReturnValue(value);
+const spy = rs.spyOn(module, "functionName").mockReturnValue(value);
 ```
 
 This ensures proper cleanup and type safety.
@@ -434,13 +434,13 @@ This project maintains rules for multiple AI assistants. When updating a Cursor 
 |-------------|--------------|-------------|-------------------|
 | `.cursor/rules/general.mdc` | `.github/instructions/frontend-rules.instructions.md` | `CLAUDE.md` | *(use `CLAUDE.md`)* |
 | *(not used)* | `.github/instructions/storybook.instructions.md` | `CLAUDE.md` (Storybook section) | `.agents/skills/storybook/SKILL.md` |
-| *(not used)* | `.github/instructions/unit-tests.instructions.md` | `CLAUDE.md` (Jest section) | `.agents/skills/unit-tests/SKILL.md` |
+| *(not used)* | `.github/instructions/unit-tests.instructions.md` | `CLAUDE.md` (Unit testing section) | `.agents/skills/unit-tests/SKILL.md` |
 
-Storybook and Jest rules are handled by agent skills for Claude and don't require a Cursor `.mdc` file.
+Storybook and unit testing rules are handled by agent skills for Claude and don't require a Cursor `.mdc` file.
 
 **✅ DO: Update all relevant files when making rule changes**
 
-1. Make the change in the Cursor `.mdc` file (for general rules) or `CLAUDE.md` / agent skills (for Storybook/Jest)
+1. Make the change in the Cursor `.mdc` file (for general rules) or `CLAUDE.md` / agent skills (for Storybook/unit tests)
 2. Apply the same change to the corresponding `.github/instructions/*.instructions.md` file for Copilot
 3. Update `CLAUDE.md` if the change affects general guidance or major sections
 4. Apply the same change to `.agents/skills/storybook/SKILL.md` or `.agents/skills/unit-tests/SKILL.md` if the change is in those sections

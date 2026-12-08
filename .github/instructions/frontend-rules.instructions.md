@@ -15,7 +15,7 @@ This file provides frontend development instructions for the Wonder Blocks desig
 - **State Management**: Local state (`useState`) and React Context API (`useContext`)
 - **Data Fetching**: There should be no data fetching in the design system UI components
 - **Routing**: Design system components with link functionality should also support React-Router routes
-- **Testing**: Jest, React Testing Library (RTL), `@testing-library/user-event`, Storybook
+- **Testing**: rstest (Jest-compatible API, `rs.*` instead of `jest.*`), React Testing Library (RTL), `@testing-library/user-event`, Storybook
 - **Package Manager**: pnpm
 
 ## Coding Conventions
@@ -251,7 +251,9 @@ packages/wonder-blocks-*/
 | `pnpm build` | Build all packages |
 | `pnpm lint` | Lint check |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Run tests |
+| `pnpm test` | Run unit tests, then build, lint, typecheck |
+| `pnpm test:unit` | Run unit tests (rstest) |
+| `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm build:storybook` | Build Storybook |
 | `pnpm dev` | Run custom CSS bundling |
 | `pnpm test:storybook` | Run Storybook tests with a11y checks |
@@ -297,7 +299,7 @@ This project maintains rules for multiple AI assistants. When updating these ins
 |--------------|-------------|-------------|
 | `.github/instructions/frontend-rules.instructions.md` | `.cursor/rules/general.mdc` | `CLAUDE.md` |
 | `.github/instructions/storybook.instructions.md` | `.cursor/rules/storybook.mdc` | `CLAUDE.md` (Storybook section) |
-| `.github/instructions/unit-tests.instructions.md` | `.cursor/rules/unit-tests.mdc` | `CLAUDE.md` (Jest section) |
+| `.github/instructions/unit-tests.instructions.md` | `.cursor/rules/unit-tests.mdc` | `CLAUDE.md` (Unit testing section) |
 
 **When making rule changes:**
 
@@ -324,5 +326,5 @@ This project maintains rules for multiple AI assistants. When updating these ins
 6. **Props**: Follow common patterns (`id`, `testId`, `disabled`, `onChange`, etc.)
 7. **States**: Use CSS pseudo-classes for hover/focus/active styling
 8. **Documentation**: JSDoc comments for props, Storybook stories for examples
-9. **Testing**: Jest + RTL for behavior, Storybook for visual regression
+9. **Testing**: rstest + RTL for behavior, Storybook for visual regression
 10. **Tokens**: Use `semanticColor`, `font`, and `sizing` tokens from `@khanacademy/wonder-blocks-tokens` (as `var(--wb-…)` in CSS)
