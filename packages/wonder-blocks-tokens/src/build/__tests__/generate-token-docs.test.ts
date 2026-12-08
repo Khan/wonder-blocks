@@ -373,7 +373,7 @@ describe("renderSimpleTable", () => {
 });
 
 describe("renderMdx", () => {
-    it.each(groups.map((group) => [group.id, group]))(
+    it.each(groups.map((group) => [group.id, group] as const))(
         "should render the expected content for the %s group",
         (_id, group) => {
             // Arrange

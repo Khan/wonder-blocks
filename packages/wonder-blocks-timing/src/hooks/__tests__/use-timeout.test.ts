@@ -271,7 +271,9 @@ describe("useTimeout", () => {
 
             // Assert
             expect(action).not.toHaveBeenCalled();
-            act((): void => jest.advanceTimersByTime(500));
+            act(() => {
+                jest.advanceTimersByTime(500);
+            });
             expect(action).toHaveBeenCalled();
         });
 
