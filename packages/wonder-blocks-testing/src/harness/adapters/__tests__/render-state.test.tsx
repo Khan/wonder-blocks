@@ -7,7 +7,9 @@ import {useId} from "react";
 import * as RenderState from "../render-state";
 
 jest.mock("@khanacademy/wonder-stuff-core", () => {
-    const actualCore = jest.requireActual("@khanacademy/wonder-stuff-core");
+    const actualCore = jest.requireActual<Record<string, any>>(
+        "@khanacademy/wonder-stuff-core",
+    );
     return {
         ...actualCore,
         RenderStateRoot: (props: any) => (
