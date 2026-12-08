@@ -1027,6 +1027,45 @@ export const semanticColor = {
         primary: color.purple,
     },
     /**
+     * Colors used in data visualizations.
+     */
+    dataVisualization: {
+        heatmap: {
+            /**
+             * Colors for a heatmap that shows mastery levels, where each band
+             * covers a range of mastery percentages (e.g. `band_010` for 10%).
+             */
+            mastery: {
+                background: {
+                    band_000: thunderBlocksColor.red_50,
+                    band_010: thunderBlocksColor.red_60,
+                    band_020: thunderBlocksColor.orange_60,
+                    band_030: thunderBlocksColor.orange_50,
+                    band_040: thunderBlocksColor.yellow_40,
+                    band_050: thunderBlocksColor.yellow_50,
+                    band_060: thunderBlocksColor.yellow_60,
+                    band_070: thunderBlocksColor.green_70,
+                    band_080: thunderBlocksColor.green_60,
+                    band_090: thunderBlocksColor.green_50,
+                    band_100: thunderBlocksColor.green_40,
+                },
+                foreground: {
+                    band_000: thunderBlocksColor.black_100,
+                    band_010: thunderBlocksColor.black_100,
+                    band_020: thunderBlocksColor.black_100,
+                    band_030: thunderBlocksColor.black_100,
+                    band_040: thunderBlocksColor.black_100,
+                    band_050: thunderBlocksColor.black_100,
+                    band_060: thunderBlocksColor.black_100,
+                    band_070: thunderBlocksColor.black_100,
+                    band_080: thunderBlocksColor.black_100,
+                    band_090: thunderBlocksColor.black_100,
+                    band_100: thunderBlocksColor.black_100,
+                },
+            },
+        },
+    },
+    /**
      * Colors related to feedback.
      */
     feedback: {
