@@ -63,7 +63,7 @@ describe("#fetchTrackedRequests", () => {
 
                 // Assert
                 await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(
-                    `"No CSR tracking"`,
+                    `[NotAllowedDataError: No CSR tracking]`,
                 );
             });
         });
@@ -78,7 +78,7 @@ describe("#fetchTrackedRequests", () => {
 
                 // Assert
                 await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(
-                    `"Data requests are not tracked for fulfillment when when client-side"`,
+                    `[NotAllowedDataError: Data requests are not tracked for fulfillment when when client-side]`,
                 );
             });
         });
@@ -139,7 +139,7 @@ describe("#hasTrackedRequestsToBeFetched", () => {
 
                 // Assert
                 expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                    `"No CSR tracking"`,
+                    `[NotAllowedDataError: No CSR tracking]`,
                 );
             });
         });
@@ -154,7 +154,7 @@ describe("#hasTrackedRequestsToBeFetched", () => {
 
                 // Assert
                 expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                    `"Data requests are not tracked for fulfillment when when client-side"`,
+                    `[NotAllowedDataError: Data requests are not tracked for fulfillment when when client-side]`,
                 );
             });
         });

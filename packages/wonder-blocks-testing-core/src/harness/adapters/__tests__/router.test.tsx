@@ -21,7 +21,7 @@ describe("Router.adapter", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"A location or initial history entries must be provided."`,
+            `[Error: A location or initial history entries must be provided.]`,
         );
     });
 

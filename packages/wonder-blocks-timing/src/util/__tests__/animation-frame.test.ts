@@ -38,7 +38,7 @@ describe("AnimationFrame", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Action must be a function"`,
+                `[Error: Action must be a function]`,
             );
         });
 

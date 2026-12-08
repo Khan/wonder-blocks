@@ -75,7 +75,7 @@ describe("SettleSignal", () => {
 
             // Assert
             expect(result).toThrowErrorMatchingInlineSnapshot(
-                `"SettleSignal already settled"`,
+                `[Error: SettleSignal already settled]`,
             );
         });
     });

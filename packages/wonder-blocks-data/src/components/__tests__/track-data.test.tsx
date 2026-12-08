@@ -19,7 +19,7 @@ describe("TrackData", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"This component is not for use during client-side rendering"`,
+            `[Error: This component is not for use during client-side rendering]`,
         );
     });
 

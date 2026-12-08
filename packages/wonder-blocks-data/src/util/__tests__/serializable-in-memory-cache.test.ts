@@ -38,7 +38,7 @@ describe("SerializableInMemoryCache", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"An error occurred trying to initialize from a response cache snapshot: Error: BANG!"`,
+                `[InvalidInputDataError: An error occurred trying to initialize from a response cache snapshot: Error: BANG!]`,
             );
         });
     });
@@ -356,9 +356,9 @@ describe("SerializableInMemoryCache", () => {
 
             // Assert
             expect(act).toThrowErrorMatchingInlineSnapshot(`
-                "An error occurred while trying to clone the cache
-                	caused by
-                		Error: BANG!"
+              [InternalDataError: An error occurred while trying to clone the cache
+              	caused by
+              		Error: BANG!]
             `);
         });
     });

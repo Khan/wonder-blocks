@@ -29,7 +29,7 @@ describe("Interval", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Action must be a function"`,
+                `[Error: Action must be a function]`,
             );
         });
 
@@ -41,7 +41,7 @@ describe("Interval", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Interval period must be >= 1"`,
+                `[Error: Interval period must be >= 1]`,
             );
         });
 

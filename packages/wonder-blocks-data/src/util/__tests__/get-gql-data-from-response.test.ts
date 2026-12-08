@@ -14,9 +14,9 @@ describe("#getGqlDataFromReponse", () => {
 
         // Assert
         await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
-            "Failed to parse response
-            	caused by
-            		SyntaxError: Unexpected token 'B', "BAD JSON" is not valid JSON"
+          [ParseDataError: Failed to parse response
+          	caused by
+          		SyntaxError: Unexpected token 'B', "BAD JSON" is not valid JSON]
         `);
     });
 
@@ -49,7 +49,7 @@ describe("#getGqlDataFromReponse", () => {
 
         // Assert
         await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(
-            `"Response unsuccessful"`,
+            `[NetworkDataError: Response unsuccessful]`,
         );
     });
 
@@ -84,7 +84,7 @@ describe("#getGqlDataFromReponse", () => {
 
         // Assert
         await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(
-            `"Server response missing"`,
+            `[BadResponseGqlError: Server response missing]`,
         );
     });
 
@@ -128,7 +128,7 @@ describe("#getGqlDataFromReponse", () => {
 
         // Assert
         await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(
-            `"GraphQL errors"`,
+            `[ErrorResultGqlError: GraphQL errors]`,
         );
     });
 

@@ -116,7 +116,7 @@ describe("../ssr-cache.js", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Cannot initialize data response cache more than once"`,
+                `[Error: Cannot initialize data response cache more than once]`,
             );
         });
 

@@ -17,7 +17,9 @@ describe("#useGql", () => {
         const underTest = () => renderHook(() => useGql());
 
         // Assert
-        expect(underTest).toThrowErrorMatchingInlineSnapshot(`"No GqlRouter"`);
+        expect(underTest).toThrowErrorMatchingInlineSnapshot(
+            `[InternalGqlError: No GqlRouter]`,
+        );
     });
 
     it("should return a function", () => {
@@ -156,7 +158,7 @@ describe("#useGql", () => {
 
             // Assert
             await expect(act).rejects.toThrowErrorMatchingInlineSnapshot(
-                `"FAKE_ERROR"`,
+                `[Error: FAKE_ERROR]`,
             );
         });
 

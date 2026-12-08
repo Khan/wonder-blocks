@@ -17,7 +17,7 @@ describe("TooltipTail", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Unknown placement: notaplacement"`,
+                `[Error: Unknown placement: notaplacement]`,
             );
         });
 

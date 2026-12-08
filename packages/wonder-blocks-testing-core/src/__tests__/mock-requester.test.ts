@@ -57,8 +57,8 @@ describe("#mockRequester", () => {
 
         // Assert
         await expect(underTest).rejects.toThrowErrorMatchingInlineSnapshot(`
-            "No matching mock response found for request:
-                TEST FORMATTING: ["any","arguments",{"we":{"want":42}}]"
+          [Error: No matching mock response found for request:
+              TEST FORMATTING: ["any","arguments",{"we":{"want":42}}]]
         `);
     });
 
@@ -232,8 +232,8 @@ describe("#mockRequester", () => {
 
             // Assert
             await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
-                "No matching mock response found for request:
-                    undefined"
+              [Error: No matching mock response found for request:
+                  undefined]
             `);
         });
 
@@ -249,8 +249,8 @@ describe("#mockRequester", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(`
-                "No matching mock response found for request:
-                    undefined"
+              [Error: No matching mock response found for request:
+                  undefined]
             `);
         });
 
@@ -266,8 +266,8 @@ describe("#mockRequester", () => {
 
             // Assert
             await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
-                "No matching mock response found for request:
-                    undefined"
+              [Error: No matching mock response found for request:
+                  undefined]
             `);
         });
     });

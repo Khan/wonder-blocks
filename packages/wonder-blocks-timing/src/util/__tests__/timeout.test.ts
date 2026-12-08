@@ -29,7 +29,7 @@ describe("Timeout", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Action must be a function"`,
+                `[Error: Action must be a function]`,
             );
         });
 
@@ -41,7 +41,7 @@ describe("Timeout", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Timeout period must be >= 0"`,
+                `[Error: Timeout period must be >= 0]`,
             );
         });
 

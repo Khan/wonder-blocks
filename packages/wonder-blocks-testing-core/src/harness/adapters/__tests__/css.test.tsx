@@ -13,7 +13,7 @@ describe("Css.adapter", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"Invalid config: 42"`,
+            `[Error: Invalid config: 42]`,
         );
     });
 

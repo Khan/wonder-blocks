@@ -294,7 +294,7 @@ describe("#useCachedEffect", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Cannot fetch with CacheOnly policy"`,
+                `[NotAllowedDataError: Cannot fetch with CacheOnly policy]`,
             );
         });
 

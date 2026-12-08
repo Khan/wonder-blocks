@@ -272,7 +272,7 @@ describe("RespondWith", () => {
 
             // Assert
             await expect(act).rejects.toThrowErrorMatchingInlineSnapshot(
-                `"Unexpected token 'I', "INVALID JSON" is not valid JSON"`,
+                `[SyntaxError: Unexpected token 'I', "INVALID JSON" is not valid JSON]`,
             );
         });
 
@@ -325,7 +325,7 @@ describe("RespondWith", () => {
 
             // Assert
             await expect(act).rejects.toThrowErrorMatchingInlineSnapshot(
-                `"Mock request aborted"`,
+                `[AbortError: Mock request aborted]`,
             );
         });
 
@@ -370,7 +370,7 @@ describe("RespondWith", () => {
 
             // Assert
             await expect(act).rejects.toThrowErrorMatchingInlineSnapshot(
-                `"BOOM!"`,
+                `[Error: BOOM!]`,
             );
         });
 
@@ -417,7 +417,7 @@ describe("RespondWith", () => {
 
             // Assert
             expect(result).toThrowErrorMatchingInlineSnapshot(
-                `"200 is not a valid error status code"`,
+                `[Error: 200 is not a valid error status code]`,
             );
         });
 
