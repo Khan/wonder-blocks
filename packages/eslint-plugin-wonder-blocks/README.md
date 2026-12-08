@@ -71,11 +71,13 @@ The following shows what rules are enabled in each config:
 | Rule | Enabled in `recommended`| Enabled in `strict` |
 |------|-------------------------|---------------------|
 | [`no-custom-tab-role`](docs/no-custom-tab-role.md)| |✅|
+| [`no-deprecated-wb-api`](docs/no-deprecated-wb-api.md)| |✅|
 | [`no-excessive-bodytext-children`](docs/no-excessive-bodytext-children.md)| |✅|
 | [`no-hardcoded-color`](docs/no-hardcoded-color.md)| |✅|
 | [`no-heading-in-accordion-header`](docs/no-heading-in-accordion-header.md)|✅|✅|
 | [`no-invalid-bodytext-children`](docs/no-invalid-bodytext-children.md)|✅|✅|
 | [`no-invalid-bodytext-parent`](docs/no-invalid-bodytext-parent.md)| |✅|
+| [`no-invalid-token-math`](docs/no-invalid-token-math.md)|✅|✅|
 | [`no-raw-button`](docs/no-raw-button.md)| |✅|
 | [`prefer-semantic-color-over-graphics-palette`](docs/prefer-semantic-color-over-graphics-palette.md)|✅|✅|
 | [`require-logical-properties-for-rtl`](docs/require-logical-properties-for-rtl.md)| opt-in | opt-in |

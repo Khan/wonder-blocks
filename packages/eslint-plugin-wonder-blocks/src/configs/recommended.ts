@@ -7,5 +7,6 @@ export default {
             "error",
         "@khanacademy/wonder-blocks/prefer-semantic-color-over-graphics-palette":
             "error",
+        "@khanacademy/wonder-blocks/no-invalid-token-math": "error",
     },
 };
