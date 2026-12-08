@@ -466,8 +466,12 @@ describe("ResponsiveNavigationTabs", () => {
     });
 
     describe("NavigationTabsDropdown layout", () => {
-        let clientWidthSpy: MockInstance;
-        let scrollWidthSpy: MockInstance;
+        let clientWidthSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "clientWidth">
+        >;
+        let scrollWidthSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "scrollWidth">
+        >;
 
         beforeAll(() => {
             // Dropdown is triggered when the tabs scrollWidth > clientWidth

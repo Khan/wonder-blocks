@@ -7,6 +7,12 @@ import ActionScheduler from "../../util/action-scheduler";
 rs.mock("../../util/action-scheduler");
 
 describe("ActionSchedulerProvider", () => {
+    beforeEach(() => {
+        // Mocked class methods are shared by every instance, so clear the
+        // calls made by earlier tests (including their unmount at cleanup).
+        rs.clearAllMocks();
+    });
+
     it("should render children with action scheduler instance", () => {
         // Arrange
         const childrenMock = rs.fn().mockReturnValueOnce(null);

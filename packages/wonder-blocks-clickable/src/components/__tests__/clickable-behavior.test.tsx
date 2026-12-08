@@ -859,8 +859,8 @@ describe("ClickableBehavior", () => {
 
     // The following two tests involve click behavior when dragging.
     // Here are some notable related actions that cannot be tested using
-    // existing jest/RTL events since these click types are handled
-    // by browsers but aren't registered as clicks by RTL/jest:
+    // existing jsdom/RTL events since these click types are handled
+    // by browsers but aren't registered as clicks by RTL/jsdom:
     // 1. Mousedown in the button, drag within the button, and mouseup
     //    in the button (mouse doesn't leave the button at any point).
     //    This should result in a successful click.

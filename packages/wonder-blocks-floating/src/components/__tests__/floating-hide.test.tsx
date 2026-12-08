@@ -14,7 +14,7 @@ const mockHideRan = rs.fn();
 // virtual keyboard on mobile devices).
 //
 // The hidden state is applied as the `hidden` CSS Module class (CSS Modules
-// map to their class names in jest), not as an inline style.
+// map to their class names in unit tests), not as an inline style.
 rs.mock("@floating-ui/react", () => {
     const actual = rs.requireActual("@floating-ui/react");
     return {

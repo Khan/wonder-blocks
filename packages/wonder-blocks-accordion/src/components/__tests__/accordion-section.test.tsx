@@ -7,8 +7,8 @@ import {BodyText, Heading} from "@khanacademy/wonder-blocks-typography";
 
 import AccordionSection from "../accordion-section";
 
-// The content panel's visibility comes from a CSS Modules class, and jest
-// maps `*.module.css` to identity-obj-proxy without loading any CSS, so
+// The content panel's visibility comes from a CSS Modules class, and the unit
+// tests only get the class names of `*.module.css` files, not their CSS, so
 // `toBeVisible()` can't see it. Assert on the class that drives it instead;
 // the real visibility is checked in a browser by the interaction tests in
 // `__docs__/wonder-blocks-accordion/accordion-testing-interactions.stories.tsx`.

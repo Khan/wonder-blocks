@@ -5,12 +5,12 @@ import {useActionScheduler} from "../use-action-scheduler";
 
 describe("useActionScheduler", () => {
     beforeEach(() => {
-        // Exclude rAF/cAF from jest's fake timers so our spies wrap jsdom's
+        // Exclude rAF/cAF from the fake timers so our spies wrap jsdom's
         // originals. After restoreAllMocks(), RTL auto-cleanup calls jsdom's
         // cancelAnimationFrame (which safely ignores unknown IDs) rather than
-        // jest's fake (which throws when given a setTimeout ID).
+        // the fake one (which throws when given a setTimeout ID).
         rs.useFakeTimers({
-            doNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
+            toNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
         });
 
         // Map rAF/cAF to fake setTimeout/clearTimeout so we can control frame

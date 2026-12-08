@@ -1,4 +1,5 @@
 import * as React from "react";
+import type {Mock} from "@rstest/core";
 import {render, act} from "@testing-library/react";
 
 // eslint-disable-next-line import/extensions
@@ -86,7 +87,7 @@ describe("Data", () => {
                 // Arrange
                 const fakeHandler = rs.fn(
                     () => new Promise((resolve: any, reject: any) => {}),
-                ) as Mock<Promise<any>>;
+                ) as Mock<() => Promise<any>>;
                 const fakeChildrenFn = rs.fn(() => null);
 
                 // Act

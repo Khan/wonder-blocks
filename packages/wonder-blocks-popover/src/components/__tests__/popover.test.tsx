@@ -172,8 +172,12 @@ describe("Popover", () => {
     });
 
     describe("when the content overflows", () => {
-        let scrollHeightSpy: MockInstance;
-        let clientHeightSpy: MockInstance;
+        let scrollHeightSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "scrollHeight">
+        >;
+        let clientHeightSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "clientHeight">
+        >;
 
         beforeEach(() => {
             // ResizeObserver is not available in jsdom, and it's needed to

@@ -81,7 +81,9 @@ describe("SSR.adapter", () => {
         const children = <div>CHILDREN!</div>;
 
         // Act
-        const underTest = () => render(RenderState.adapter(children, config));
+        const underTest = () =>
+            // @ts-expect-error: testing invalid configs
+            render(RenderState.adapter(children, config));
 
         // Assert
         expect(underTest).toThrowErrorMatchingSnapshot();

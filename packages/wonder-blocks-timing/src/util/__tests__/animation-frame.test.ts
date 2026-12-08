@@ -5,9 +5,8 @@ describe("AnimationFrame", () => {
     beforeEach(() => {
         rs.useFakeTimers();
 
-        // Jest doesn't fake out the animation frame API, so we're going to do
-        // it here and map it to timeouts, that way we can use the fake timer
-        // API to test our animation frame things.
+        // Map the animation frame API to timeouts, that way we can use the
+        // fake timer API to test our animation frame things.
         rs.spyOn(global, "requestAnimationFrame").mockImplementation(
             (fn: any, ...args: any) => setTimeout(fn, 0) as any,
         );

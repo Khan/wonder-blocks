@@ -1,4 +1,3 @@
-import {jest as ws} from "@khanacademy/wonder-stuff-testing";
 import * as MHH from "../make-hook-harness";
 import {DefaultAdapters, DefaultConfigs} from "../adapters/adapters";
 
@@ -20,7 +19,7 @@ describe("#hookHarness", () => {
         const makeHookHarnessSpy = rs.spyOn(MHH, "makeHookHarness");
 
         // Act
-        await ws.isolateModules(() => import("../hook-harness"));
+        await import("../hook-harness");
 
         // Assert
         expect(makeHookHarnessSpy).toHaveBeenCalledWith(
@@ -36,12 +35,10 @@ describe("#hookHarness", () => {
         } as const;
         // @ts-expect-error We know harnessFake isn't real, we add it in the
         // mocks at the top of this file.
-        const [{harnessFake}, {hookHarness}] = await ws.isolateModules(() =>
-            Promise.all([
-                import("../make-hook-harness"),
-                import("../hook-harness"),
-            ]),
-        );
+        const [{harnessFake}, {hookHarness}] = await Promise.all([
+            import("../make-hook-harness"),
+            import("../hook-harness"),
+        ]);
 
         // Act
         hookHarness(config);
@@ -57,12 +54,10 @@ describe("#hookHarness", () => {
         } as const;
         // @ts-expect-error We know harnessFake isn't real, we add it in the
         // mocks at the top of this file.
-        const [{returnValueFake}, {hookHarness}] = await ws.isolateModules(() =>
-            Promise.all([
-                import("../make-hook-harness"),
-                import("../hook-harness"),
-            ]),
-        );
+        const [{returnValueFake}, {hookHarness}] = await Promise.all([
+            import("../make-hook-harness"),
+            import("../hook-harness"),
+        ]);
 
         // Act
         const result = hookHarness(config);

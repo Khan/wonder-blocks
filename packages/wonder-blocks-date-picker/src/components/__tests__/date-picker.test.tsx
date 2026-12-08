@@ -1,8 +1,7 @@
 import * as React from "react";
-import {describe, it} from "@rstest/core";
+import {afterEach, describe, it} from "@rstest/core";
 import {render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as DateMock from "jest-date-mock";
 import {Temporal} from "temporal-polyfill";
 import {enUS, es, fr, de} from "date-fns/locale";
 
@@ -21,6 +20,11 @@ function renderPicker(props = {}) {
 }
 
 describe("DatePicker", () => {
+    afterEach(() => {
+        // Undo `rs.setSystemTime()`.
+        rs.useRealTimers();
+    });
+
     beforeEach(() => {
         // Mock getBoundingClientRect to provide realistic dimensions
         // This prevents Popper from thinking elements are out of bounds
@@ -515,7 +519,7 @@ describe("DatePicker", () => {
         );
     });
     it("closes the date picker if a date is selected", async () => {
-        DateMock.advanceTo(new Date("2023-05-10T09:30:00"));
+        rs.setSystemTime(new Date("2023-05-10T09:30:00"));
         render(
             <DatePicker
                 minDate={Temporal.PlainDate.from("2023-05-07")}
@@ -534,7 +538,7 @@ describe("DatePicker", () => {
     });
 
     it("does not close the date picker if a date is selected and closeOnSelect is set false", async () => {
-        DateMock.advanceTo(new Date("2023-05-10T09:30:00"));
+        rs.setSystemTime(new Date("2023-05-10T09:30:00"));
         render(
             <DatePicker
                 closeOnSelect={false}

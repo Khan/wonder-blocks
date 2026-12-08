@@ -1,6 +1,5 @@
 import * as React from "react";
 import {render, screen} from "@testing-library/react";
-import * as DateMock from "jest-date-mock";
 import {userEvent, PointerEventsCheckLevel} from "@testing-library/user-event";
 import {Temporal} from "temporal-polyfill";
 
@@ -29,9 +28,14 @@ rs.mock("react-popper", () => ({
 describe("BirthdayPicker", () => {
     const today = new Date("2021-07-19T09:30:00Z");
 
+    afterEach(() => {
+        // Undo `rs.setSystemTime()`.
+        rs.useRealTimers();
+    });
+
     describe("render", () => {
         beforeEach(() => {
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
         });
 
         it("renders without a default value", async () => {
@@ -95,7 +99,7 @@ describe("BirthdayPicker", () => {
 
         it("renders with a invalid default future value", async () => {
             // Arrange
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
             const defaultValue = Temporal.Now.plainDateISO()
                 .add({days: 1})
                 .toString();
@@ -488,7 +492,7 @@ describe("BirthdayPicker", () => {
 
         it("clears the error when a valid value is selected after an invalid default value", async () => {
             // Arrange - default to tomorrow (a future date), so the error is shown
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
             render(
                 <BirthdayPicker defaultValue="2021-07-20" onChange={rs.fn()} />,
             );
@@ -602,7 +606,7 @@ describe("BirthdayPicker", () => {
         };
 
         beforeEach(() => {
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
         });
 
         it.each(["Month", "Day", "Year"])(
@@ -690,7 +694,7 @@ describe("BirthdayPicker", () => {
         };
 
         beforeEach(() => {
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
         });
 
         it.each([
