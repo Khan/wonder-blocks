@@ -367,6 +367,8 @@ describe("ModalBackdrop", () => {
             const AutoFocusDialog = () => (
                 <OnePaneDialog
                     title="Step 2"
+                    // `autoFocus` is intentional: this checks that focus the
+                    // new dialog sets itself is kept when the dialog changes.
                     // eslint-disable-next-line jsx-a11y/no-autofocus
                     content={<input aria-label="Name" autoFocus />}
                 />
