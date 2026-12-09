@@ -1,5 +1,12 @@
 # @khanacademy/wonder-blocks-icon
 
+## 7.0.2
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+
 ## 7.0.1
 
 ### Patch Changes
