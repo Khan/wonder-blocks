@@ -1,5 +1,11 @@
 # @khanacademy/wonder-blocks-tabs
 
+## 2.0.3
+
+### Patch Changes
+
+- @khanacademy/wonder-blocks-dropdown@12.0.3
+
 ## 2.0.2
 
 ### Patch Changes

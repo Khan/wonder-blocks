@@ -1,5 +1,11 @@
 # @khanacademy/wonder-blocks-birthday-picker
 
+## 5.0.3
+
+### Patch Changes
+
+- @khanacademy/wonder-blocks-dropdown@12.0.3
+
 ## 5.0.2
 
 ### Patch Changes
