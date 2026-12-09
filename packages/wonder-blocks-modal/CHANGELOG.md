@@ -1,5 +1,12 @@
 # @khanacademy/wonder-blocks-modal
 
+## 9.0.3
+
+### Patch Changes
+
+- 2eaac55: ModalLauncher: Move focus into the new dialog when the dialog's component type or `key` changes while the modal is open (e.g. in a multi-step flow), unless the new dialog already focused an element itself (e.g. with `autoFocus`). Steps that use the same dialog component should each have a different `key`.
+- 72ab9fb: ModalLauncher, DrawerLauncher: Return focus when a controlled modal is closed by setting `opened` to `false`, not only through `closeModal`, Escape or the backdrop. Focus is only returned if it was lost, so focus that already moved to another element is left alone
+
 ## 9.0.2
 
 ### Patch Changes
@@ -109,18 +116,18 @@
 - b66b7b7: Extend `processStyleList` to accept CSS Module class names (WB-2325, CSS
   Modules Phase 1).
 
-          - `StyleType` is widened to also accept `string` (and nested arrays of
-            strings). Existing `CSSProperties` / falsy / nested-array values continue
-            to work unchanged.
-          - `processStyleList` now sorts each leaf into one of three buckets:
-            Aphrodite stylesheets (detected via the existing `_definition` symbol)
-            → `css(...)`; plain strings → appended to `className`; plain objects
-            without `_definition` → forwarded as inline `style`. Non-string,
-            non-object truthy leaves are silently ignored.
+            - `StyleType` is widened to also accept `string` (and nested arrays of
+              strings). Existing `CSSProperties` / falsy / nested-array values continue
+              to work unchanged.
+            - `processStyleList` now sorts each leaf into one of three buckets:
+              Aphrodite stylesheets (detected via the existing `_definition` symbol)
+              → `css(...)`; plain strings → appended to `className`; plain objects
+              without `_definition` → forwarded as inline `style`. Non-string,
+              non-object truthy leaves are silently ignored.
 
-          The Cell / DatePicker / Modal patches are call-site fixes for latent
-          spread-of-`StyleType` bugs that the widened union now flags at type-check
-          time. Behavior is preserved or improved (no more accidental `{0: 'f',
+            The Cell / DatePicker / Modal patches are call-site fixes for latent
+            spread-of-`StyleType` bugs that the widened union now flags at type-check
+            time. Behavior is preserved or improved (no more accidental `{0: 'f',
 
     1: 'o', ...}` results when a non-object slips into a spread).
 
