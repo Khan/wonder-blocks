@@ -1,5 +1,5 @@
 import * as React from "react";
-import {render, screen, waitFor} from "@testing-library/react";
+import {act, render, screen, waitFor} from "@testing-library/react";
 import {userEvent} from "@testing-library/user-event";
 import {MemoryRouter} from "react-router-dom";
 import {CompatRouter} from "react-router-dom-v5-compat";
@@ -325,6 +325,317 @@ describe("DrawerLauncher", () => {
         // Assert
         await waitFor(() => {
             expect(lastButton).toHaveFocus();
+        });
+    });
+
+    describe("when the parent closes the modal with opened=false", () => {
+        beforeEach(() => {
+            // The test setup already mocks `requestAnimationFrame` with a
+            // `setTimeout`, which these fake timers then control.
+            jest.useFakeTimers({
+                doNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
+            });
+        });
+
+        afterEach(() => {
+            jest.useRealTimers();
+            jest.restoreAllMocks();
+        });
+
+        // Sets up `userEvent` to advance the fake timers while it waits
+        // between actions.
+        const setupUser = () =>
+            userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+
+        // Runs the timers that move focus after a modal closes (e.g. a
+        // modal's initial focus and the launcher's focus return).
+        const runScheduledFocus = () =>
+            act(() => {
+                jest.advanceTimersByTime(100);
+            });
+
+        // Runs animation frames as timeouts, so a frame the launcher schedules
+        // when it closes runs before the timeout in which a newly opened
+        // modal sets its initial focus.
+        const runAnimationFramesAsTimeouts = () => {
+            jest.spyOn(window, "requestAnimationFrame").mockImplementation(
+                (callback) =>
+                    window.setTimeout(() => callback(performance.now()), 0),
+            );
+            jest.spyOn(window, "cancelAnimationFrame").mockImplementation(
+                (id) => window.clearTimeout(id),
+            );
+        };
+
+        const ChainedModals = () => {
+            const [step, setStep] = React.useState<
+                "closed" | "first" | "second"
+            >("closed");
+
+            return (
+                <View>
+                    <Button onClick={() => setStep("first")}>Open modal</Button>
+                    <DrawerLauncher
+                        alignment="inlineStart"
+                        animated={false}
+                        onClose={() => setStep("closed")}
+                        opened={step === "first"}
+                        modal={
+                            <FlexibleDialog
+                                title="First modal"
+                                content={
+                                    <Button onClick={() => setStep("second")}>
+                                        Next
+                                    </Button>
+                                }
+                            />
+                        }
+                    />
+                    <DrawerLauncher
+                        alignment="inlineStart"
+                        animated={false}
+                        onClose={() => setStep("closed")}
+                        opened={step === "second"}
+                        initialFocusId="second-modal-button"
+                        modal={
+                            <FlexibleDialog
+                                title="Second modal"
+                                content={
+                                    <Button id="second-modal-button">
+                                        Second modal button
+                                    </Button>
+                                }
+                            />
+                        }
+                    />
+                </View>
+            );
+        };
+        const ControlledDrawerLauncher = ({
+            closedFocusId,
+            animated = false,
+        }: {
+            closedFocusId?: string;
+            animated?: boolean;
+        }) => {
+            const [opened, setOpened] = React.useState(false);
+
+            return (
+                <View>
+                    <Button id="other-button">Other button</Button>
+                    <Button onClick={() => setOpened(true)}>Open modal</Button>
+                    <DrawerLauncher
+                        alignment="inlineStart"
+                        animated={animated}
+                        onClose={() => setOpened(false)}
+                        opened={opened}
+                        closedFocusId={closedFocusId}
+                        modal={
+                            <FlexibleDialog
+                                title="Controlled modal"
+                                content={
+                                    // Closes without calling `closeModal`.
+                                    <Button onClick={() => setOpened(false)}>
+                                        Cancel
+                                    </Button>
+                                }
+                            />
+                        }
+                    />
+                </View>
+            );
+        };
+
+        test("it returns focus to the element that opened the modal", async () => {
+            // Arrange
+            const user = setupUser();
+            render(<ControlledDrawerLauncher />);
+            const openButton = screen.getByRole("button", {name: "Open modal"});
+            await user.click(openButton);
+
+            // Act
+            await user.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+
+            // Assert
+            await waitFor(() => expect(openButton).toHaveFocus());
+        });
+
+        test("it returns focus to the closedFocusId element", async () => {
+            // Arrange
+            const user = setupUser();
+            render(<ControlledDrawerLauncher closedFocusId="other-button" />);
+            await user.click(screen.getByRole("button", {name: "Open modal"}));
+
+            // Act
+            await user.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+
+            // Assert
+            await waitFor(() =>
+                expect(
+                    screen.getByRole("button", {name: "Other button"}),
+                ).toHaveFocus(),
+            );
+        });
+
+        test("it returns focus when an animated drawer is closed", async () => {
+            // Arrange
+            const user = setupUser();
+            render(<ControlledDrawerLauncher animated={true} />);
+            const openButton = screen.getByRole("button", {name: "Open modal"});
+            await user.click(openButton);
+
+            // Act
+            await user.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+
+            // Assert
+            await waitFor(() => expect(openButton).toHaveFocus());
+        });
+
+        test("it focuses the opener only once when closed with closeModal", async () => {
+            // Arrange
+            const user = setupUser();
+            const CloseModalLauncher = () => {
+                const [opened, setOpened] = React.useState(false);
+
+                return (
+                    <View>
+                        <Button onClick={() => setOpened(true)}>
+                            Open modal
+                        </Button>
+                        <DrawerLauncher
+                            alignment="inlineStart"
+                            animated={false}
+                            onClose={() => setOpened(false)}
+                            opened={opened}
+                            modal={({closeModal}) => (
+                                <FlexibleDialog
+                                    title="Controlled modal"
+                                    content={
+                                        <Button onClick={closeModal}>
+                                            Cancel
+                                        </Button>
+                                    }
+                                />
+                            )}
+                        />
+                    </View>
+                );
+            };
+            render(<CloseModalLauncher />);
+            const openButton = screen.getByRole("button", {name: "Open modal"});
+            await user.click(openButton);
+            const cancelButton = await screen.findByRole("button", {
+                name: "Cancel",
+            });
+            const focusSpy = jest.spyOn(openButton, "focus");
+
+            // Act
+            await user.click(cancelButton);
+            runScheduledFocus();
+
+            // Assert
+            expect(focusSpy).toHaveBeenCalledTimes(1);
+        });
+
+        test("it keeps focus in another modal that opens as this one closes", async () => {
+            // Arrange
+            const user = setupUser();
+            render(<ChainedModals />);
+            await user.click(screen.getByRole("button", {name: "Open modal"}));
+
+            // Act
+            await user.click(await screen.findByRole("button", {name: "Next"}));
+            const secondModalButton = await screen.findByRole("button", {
+                name: "Second modal button",
+            });
+            runScheduledFocus();
+
+            // Assert
+            expect(secondModalButton).toHaveFocus();
+        });
+
+        test("it keeps focus in another modal when the frame that returns focus runs before the new modal sets its focus", async () => {
+            // Arrange
+            const user = setupUser();
+            runAnimationFramesAsTimeouts();
+            render(<ChainedModals />);
+            await user.click(screen.getByRole("button", {name: "Open modal"}));
+
+            // Act
+            await user.click(await screen.findByRole("button", {name: "Next"}));
+            const secondModalButton = await screen.findByRole("button", {
+                name: "Second modal button",
+            });
+            runScheduledFocus();
+
+            // Assert
+            expect(secondModalButton).toHaveFocus();
+        });
+
+        test("it keeps focus on an element the parent focuses after closing", async () => {
+            // Arrange
+            const user = setupUser();
+            const FocusesAfterClose = () => {
+                const [opened, setOpened] = React.useState(false);
+                const [closedByCancel, setClosedByCancel] =
+                    React.useState(false);
+                const otherButtonRef = React.useRef<HTMLButtonElement>(null);
+
+                React.useEffect(() => {
+                    if (closedByCancel) {
+                        otherButtonRef.current?.focus();
+                    }
+                }, [closedByCancel]);
+
+                return (
+                    <View>
+                        <Button ref={otherButtonRef}>Other button</Button>
+                        <Button onClick={() => setOpened(true)}>
+                            Open modal
+                        </Button>
+                        <DrawerLauncher
+                            alignment="inlineStart"
+                            animated={false}
+                            onClose={() => setOpened(false)}
+                            opened={opened}
+                            modal={
+                                <FlexibleDialog
+                                    title="Controlled modal"
+                                    content={
+                                        <Button
+                                            onClick={() => {
+                                                setOpened(false);
+                                                setClosedByCancel(true);
+                                            }}
+                                        >
+                                            Cancel
+                                        </Button>
+                                    }
+                                />
+                            }
+                        />
+                    </View>
+                );
+            };
+            render(<FocusesAfterClose />);
+            await user.click(screen.getByRole("button", {name: "Open modal"}));
+
+            // Act
+            await user.click(
+                await screen.findByRole("button", {name: "Cancel"}),
+            );
+            runScheduledFocus();
+
+            // Assert
+            expect(
+                screen.getByRole("button", {name: "Other button"}),
+            ).toHaveFocus();
         });
     });
 

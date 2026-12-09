@@ -194,21 +194,21 @@ const Step2Dialog = ({
 );
 
 /**
- * Repro: closing the modal with `opened={false}` doesn't return focus.
+ * Closing the modal with `opened={false}` returns focus.
  *
  * `ModalLauncher` returns focus to the element that opened the modal (or
- * `closedFocusId`) only when the modal closes through `closeModal`, Escape or
- * the backdrop. When the parent closes it by setting `opened` to `false`,
- * focus isn't returned.
+ * `closedFocusId`) when the modal closes through `closeModal`, Escape or the
+ * backdrop, and also when the parent closes it by setting `opened` to
+ * `false`. The `opened={false}` case only moves focus if it was lost (on
+ * `<body>` or on a removed element).
  *
  * To test:
  * 1. Click "Open modal" (or press Enter on it).
- * 2. Press Escape. Focus returns to "Open modal" (works as expected).
+ * 2. Press Escape. Focus returns to "Open modal".
  * 3. Open the modal again, Tab to "Cancel (opened=false)" and press Enter.
- * 4. Expected: focus returns to "Open modal".
- *    Actual: focus is on `<body>`.
- * 5. For comparison, "Cancel (closeModal)" closes through `closeModal` and
- *    returns focus to "Open modal".
+ *    Focus returns to "Open modal".
+ * 4. Open the modal again and press "Cancel (closeModal)". Focus returns to
+ *    "Open modal".
  */
 export const ClosingWithOpenedFalse: Story = {
     render: function Render() {
@@ -225,9 +225,8 @@ export const ClosingWithOpenedFalse: Story = {
                             title="Close this modal"
                             content={
                                 <BodyText>
-                                    Both buttons close the modal. Only the one
-                                    that uses `closeModal` returns focus to
-                                    &quot;Open modal&quot;.
+                                    Both buttons close the modal and return
+                                    focus to &quot;Open modal&quot;.
                                 </BodyText>
                             }
                             footer={
@@ -245,6 +244,72 @@ export const ClosingWithOpenedFalse: Story = {
                             }
                         />
                     )}
+                />
+            </View>
+        );
+    },
+};
+
+/**
+ * Closing the modal with `opened={false}` doesn't move focus that the parent
+ * already moved.
+ *
+ * When `opened` changes from `true` to `false`, `ModalLauncher` only returns
+ * focus if no element has focus. Here, the parent focuses "Saved item" right
+ * after closing the modal, so focus stays there instead of returning to
+ * "Open modal".
+ *
+ * To test:
+ * 1. Click "Open modal" (or press Enter on it).
+ * 2. Tab to "Save" and press Enter.
+ * 3. Focus moves to "Saved item", not "Open modal".
+ */
+export const ParentMovesFocusAfterClosing: Story = {
+    render: function Render() {
+        const [opened, setOpened] = React.useState(false);
+        const [saved, setSaved] = React.useState(false);
+        const savedItemRef = React.useRef<HTMLButtonElement>(null);
+
+        React.useEffect(() => {
+            if (saved) {
+                savedItemRef.current?.focus();
+            }
+        }, [saved]);
+
+        const handleSave = () => {
+            setOpened(false);
+            setSaved(true);
+        };
+
+        return (
+            <View style={styles.page}>
+                <Button
+                    onClick={() => {
+                        setSaved(false);
+                        setOpened(true);
+                    }}
+                >
+                    Open modal
+                </Button>
+                <Button ref={savedItemRef} kind="secondary">
+                    Saved item
+                </Button>
+                <ModalLauncher
+                    opened={opened}
+                    onClose={() => setOpened(false)}
+                    modal={
+                        <OnePaneDialog
+                            title="Save this item"
+                            content={
+                                <BodyText>
+                                    Saving closes the modal with `opened=false`,
+                                    then the parent focuses &quot;Saved
+                                    item&quot;.
+                                </BodyText>
+                            }
+                            footer={<Button onClick={handleSave}>Save</Button>}
+                        />
+                    }
                 />
             </View>
         );
