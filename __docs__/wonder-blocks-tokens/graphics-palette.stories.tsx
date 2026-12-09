@@ -45,12 +45,6 @@ import {allThemeModes} from "../../.storybook/modes";
 export default {
     title: "Packages / Tokens / Graphics Palette",
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         docs: {
             // Use a custom page so the SB <Primary> component is not rendered
             // <Primary> renders the first story as part of the description,
@@ -75,6 +69,12 @@ export default {
                 </>
             ),
             toc: false,
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
         chromatic: {
             // Snapshot every theme to catch the palette changing with it.

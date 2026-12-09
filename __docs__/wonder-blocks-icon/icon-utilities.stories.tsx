@@ -10,15 +10,17 @@ export default {
     tags: ["!manifest"],
     title: "Packages / Icon / Icon Utilities",
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Snapshots are not needed for utility examples
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta;

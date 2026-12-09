@@ -46,12 +46,14 @@ export default {
     component: Tabs,
     subcomponents: {Tab},
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     args: {
         tabs,

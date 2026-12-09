@@ -88,7 +88,6 @@ export default {
         description: `Whether to put the caret at the start (the left side in
             left-to-right languages) or end (the right side in right-to-left
             languages) of the header block in this section. Defaults to "end".`,
-        defaultValue: "end",
         table: {
             category: "Visual style",
             defaultValue: {summary: "end"},
@@ -107,7 +106,6 @@ export default {
             \`rounded\` - the overall container's corners are rounded.
             \`rounded-per-section\` - each section's corners are rounded, and
             there is white space between each section.`,
-        defaultValue: "rounded",
         table: {
             category: "Visual style",
             defaultValue: {summary: "rounded"},
@@ -124,7 +122,6 @@ export default {
         description: `Whether to include animation on the header. This should
             be false if the user has \`prefers-reduced-motion\` opted in.
             Defaults to false.`,
-        defaultValue: false,
         table: {
             category: "Visual style",
             defaultValue: {summary: "false"},

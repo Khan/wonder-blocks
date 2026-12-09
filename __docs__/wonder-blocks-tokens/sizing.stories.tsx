@@ -49,13 +49,13 @@ export default {
                 </>
             ),
             toc: false,
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
     },
     tags: [
         "!dev",

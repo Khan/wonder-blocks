@@ -19,7 +19,6 @@ export default {
             },
         },
         options: ["base-subtle", "base-default", "Image"],
-        defaultValue: "base-default",
         description:
             "The background style of the card. Can be either a semantic color token or an imported image URL.",
         table: {
@@ -42,7 +41,6 @@ export default {
     borderRadius: {
         control: {type: "select"},
         options: ["small", "medium"],
-        defaultValue: "small",
         table: {
             type: {summary: '"small" | "medium"'},
             defaultValue: {summary: '"small"'},
@@ -53,7 +51,6 @@ export default {
     elevation: {
         control: {type: "select"},
         options: ["none", "low"],
-        defaultValue: "none",
         table: {
             type: {summary: '"none" | "low"'},
             defaultValue: {summary: '"none"'},
@@ -64,7 +61,6 @@ export default {
     paddingSize: {
         control: {type: "select"},
         options: ["none", "small", "medium"],
-        defaultValue: "small",
         table: {
             type: {summary: '"none" | "small" | "medium"'},
             defaultValue: {summary: '"small"'},
@@ -79,7 +75,6 @@ export default {
     tag: {
         control: {type: "select"},
         options: ["div", "section", "figure", "article"],
-        defaultValue: "div",
         description:
             "HTML tag for the card. Any valid HTML tag except button and anchor tags. When using section or figure, cardAriaLabel is required.",
         table: {
@@ -131,7 +126,6 @@ export default {
     },
     inert: {
         control: {type: "boolean"},
-        defaultValue: false,
         table: {
             type: {summary: "boolean"},
             defaultValue: {summary: "false"},

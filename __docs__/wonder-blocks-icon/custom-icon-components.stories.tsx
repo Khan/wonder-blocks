@@ -17,15 +17,17 @@ import AriaArgTypes from "../wonder-blocks-core/aria.argtypes";
 export default {
     title: "Packages / Icon / Custom Icon Components",
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disable snapshots since they're covered by the testing snapshots
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     component: GemIcon,

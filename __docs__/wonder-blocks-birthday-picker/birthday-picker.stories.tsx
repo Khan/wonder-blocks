@@ -20,12 +20,6 @@ const meta: Meta<typeof BirthdayPicker> = {
         locale: "en-US",
     },
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabled because this component is covered by the testing snapshots
             disableSnapshot: true,
@@ -38,6 +32,12 @@ const meta: Meta<typeof BirthdayPicker> = {
                 // See https://github.com/storybookjs/storybook/issues/12596
                 excludeDecorators: true,
             },
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     globals: {

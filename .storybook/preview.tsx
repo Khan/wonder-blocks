@@ -145,25 +145,6 @@ const parameters: Preview["parameters"] = {
     },
     // https://storybook.js.org/docs/react/configure/story-layout
     layout: "padded",
-    options: {
-        // Allowing stories to be sorted alphabetically. This means that we will
-        // display the stories (or examples first), then we will display all the
-        // mdx pages under __docs__.
-        storySort: {
-            order: [
-                "Get Started",
-                ["Overview", "CSS setup"],
-                "Foundations",
-                "Best Practices",
-                "Packages",
-                "Tools",
-                "Catalog",
-                "Components",
-                "**/__docs__/**",
-                "Overview",
-            ],
-        },
-    },
     docs: {
         codePanel: true,
         // Customize the DocsContainer to use the WB theme in MDX pages.
@@ -442,6 +423,15 @@ const preview: Preview = {
     initialGlobals: {
         // 👇 Set the initial background color
         backgrounds: {value: "baseDefault"},
+        // Drive the theme from an env var so the a11y suite
+        // (`pnpm test:storybook`) can be run once per theme. Each run
+        // re-renders every story under the given theme so axe's
+        // color-contrast and any theme-specific markup are audited correctly.
+        // When unset (local runs and the Storybook UI), no initial theme is
+        // set, which is equivalent to the "default" theme.
+        ...(import.meta.env.VITE_WB_THEME
+            ? {theme: import.meta.env.VITE_WB_THEME}
+            : {}),
     },
 };
 

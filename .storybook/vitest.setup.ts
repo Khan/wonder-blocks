@@ -1,27 +1,16 @@
-import {afterEach, beforeAll} from "vitest";
-import {setProjectAnnotations} from "@storybook/react-vite";
-import * as a11yAddonAnnotations from "@storybook/addon-a11y/preview";
+import {afterEach} from "vitest";
 
-import * as previewAnnotations from "./preview";
+// NOTE: `@storybook/addon-vitest` applies the project annotations itself (our
+// `.storybook/preview` file and the previews of the addons registered in
+// `.storybook/main`, like `@storybook/addon-a11y`), so this file must not apply
+// them again (Storybook 11 throws if a setup file does). The theme under test
+// (`VITE_WB_THEME`) is set via `initialGlobals` in `.storybook/preview.tsx`
+// instead.
 
 // The theme this run is exercising. The CI matrix runs the suite once per theme
 // (see `.github/workflows/chromatic-pr.yml`); local runs leave it unset, which
 // is equivalent to the "default" theme.
 const theme = import.meta.env.VITE_WB_THEME;
-
-// This is an important step to apply the right configuration when testing your stories.
-// More info at: https://storybook.js.org/docs/api/portable-stories/portable-stories-vitest#setprojectannotations
-const annotations = setProjectAnnotations([
-    a11yAddonAnnotations,
-    previewAnnotations,
-    // Drive the theme from an env var so the a11y suite can be run once per
-    // theme. Each run re-renders every story under the given theme so
-    // axe's color-contrast and any theme-specific markup are audited correctly.
-    // Defaults to "default" when unset, preserving the single-theme local run.
-    {initialGlobals: {theme: theme ?? undefined}},
-]);
-
-beforeAll(annotations.beforeAll);
 
 /**
  * Matches the story link that `@storybook/addon-vitest` injects into a failing

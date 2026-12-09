@@ -35,16 +35,18 @@ export default {
     title: "Packages / Switch",
     component: Switch,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // These stories are being tested in
             // switch-testing-snapshots.stories.tsx
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: SwitchArgtypes,

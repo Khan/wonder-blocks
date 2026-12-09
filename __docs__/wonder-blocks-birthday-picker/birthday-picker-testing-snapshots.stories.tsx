@@ -13,14 +13,16 @@ export default {
     title: "Packages / BirthdayPicker / Testing / Snapshots / BirthdayPicker",
     tags: ["!autodocs", "!manifest"],
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             modes: allThemeModes,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta<typeof BirthdayPicker>;

@@ -11,16 +11,18 @@ export default {
     title: "Packages / Typography / BodyMonospace",
     component: BodyMonospace,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling because all typography components are covered together
             // in the Typography stories
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: TypographyArgTypes,

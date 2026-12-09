@@ -62,12 +62,14 @@ export default {
     title: "Packages / Typography / BodyText (New)",
     component: BodyText,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     argTypes: TypographyArgTypes,
 } as Meta<typeof BodyText>;

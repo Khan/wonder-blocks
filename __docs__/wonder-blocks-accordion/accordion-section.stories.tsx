@@ -70,12 +70,14 @@ export default {
     title: "Packages / Accordion / AccordionSection",
     component: AccordionSection,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     argTypes: AccordionSectionArgtypes,
 } as Meta<typeof AccordionSection>;

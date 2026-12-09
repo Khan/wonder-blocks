@@ -85,7 +85,6 @@ export default {
     horizontalRule: {
         description:
             "Adds a horizontal rule at the bottom of the cell that can be used to separate cells within groups such as lists. Defaults to `inset`.",
-        defaultValue: "inset",
         options: ["inset", "full-width", "none"],
         control: {type: "select"},
         table: {
@@ -139,7 +138,6 @@ export default {
         control: {
             type: "boolean",
         },
-        defaultValue: false,
         table: {
             type: {
                 summary: "boolean",
@@ -151,7 +149,6 @@ export default {
         control: {
             type: "boolean",
         },
-        defaultValue: false,
         table: {
             type: {
                 summary: "boolean",
