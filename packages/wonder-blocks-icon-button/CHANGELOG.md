@@ -1,5 +1,16 @@
 # @khanacademy/wonder-blocks-icon-button
 
+## 13.0.2
+
+### Patch Changes
+
+- 8b6afd4: Restore the `react-router` peer dependency to `5.3.4`. The previous release declared `7.18.5` by mistake, which doesn't match the `react-router-dom` `5.3.4` peer and gives consumers an unmet peer warning on install.
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-clickable@9.0.2
+    - @khanacademy/wonder-blocks-core@13.1.1
+    - @khanacademy/wonder-blocks-icon@7.0.2
+    - @khanacademy/wonder-blocks-typography@6.0.2
+
 ## 13.0.1
 
 ### Patch Changes
