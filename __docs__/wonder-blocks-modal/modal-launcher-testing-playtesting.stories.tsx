@@ -1,0 +1,252 @@
+import * as React from "react";
+import {StyleSheet} from "aphrodite";
+import type {Meta, StoryObj} from "@storybook/react-vite";
+
+import Button from "@khanacademy/wonder-blocks-button";
+import {View} from "@khanacademy/wonder-blocks-core";
+import {ModalLauncher, OnePaneDialog} from "@khanacademy/wonder-blocks-modal";
+import {sizing} from "@khanacademy/wonder-blocks-tokens";
+import {BodyText} from "@khanacademy/wonder-blocks-typography";
+
+export default {
+    title: "Packages / Modal / Testing / ModalLauncher - Playtesting",
+    component: ModalLauncher,
+    tags: ["!autodocs", "!manifest"],
+    parameters: {
+        /** These stories are used for testing purposes only so we disable snapshots */
+        chromatic: {disableSnapshot: true},
+    },
+} as Meta<typeof ModalLauncher>;
+
+type Story = StoryObj<typeof ModalLauncher>;
+
+const styles = StyleSheet.create({
+    page: {
+        gap: sizing.size_160,
+        alignItems: "flex-start",
+    },
+    footer: {
+        flexDirection: "row",
+        gap: sizing.size_080,
+    },
+});
+
+/**
+ * Repro: swapping the modal's content doesn't move focus into the new dialog.
+ *
+ * `ModalLauncher` only moves focus into the modal when the modal mounts. When
+ * one dialog replaces another in the same launcher, the focused button is
+ * removed with the first dialog and focus drops to `<body>`.
+ *
+ * To test:
+ * 1. Click "Open modal" (or press Enter on it).
+ * 2. Focus moves to the close button of "Step 1".
+ * 3. Tab to "Continue" and press Enter.
+ * 4. Expected: focus moves into the "Step 2" dialog.
+ *    Actual: focus is on `<body>`. Pressing Tab moves focus to the start of
+ *    the modal again, but screen reader users aren't told about the new
+ *    dialog.
+ */
+export const SwappingOnePaneDialogComponents: Story = {
+    render: function Render() {
+        const [step, setStep] = React.useState<"closed" | "first" | "second">(
+            "closed",
+        );
+
+        const modal =
+            step === "second" ? (
+                <OnePaneDialog
+                    title="Step 2"
+                    content={
+                        <BodyText>
+                            This dialog replaced &quot;Step 1&quot; in the same
+                            launcher.
+                        </BodyText>
+                    }
+                    footer={
+                        <View style={styles.footer}>
+                            <Button
+                                kind="secondary"
+                                onClick={() => setStep("first")}
+                            >
+                                Back
+                            </Button>
+                            <Button onClick={() => setStep("closed")}>
+                                Done
+                            </Button>
+                        </View>
+                    }
+                />
+            ) : (
+                <OnePaneDialog
+                    title="Step 1"
+                    content={
+                        <BodyText>
+                            Press &quot;Continue&quot; to replace this dialog
+                            with &quot;Step 2&quot;.
+                        </BodyText>
+                    }
+                    footer={
+                        <Button onClick={() => setStep("second")}>
+                            Continue
+                        </Button>
+                    }
+                />
+            );
+
+        return (
+            <View style={styles.page}>
+                <Button onClick={() => setStep("first")}>Open modal</Button>
+                <ModalLauncher
+                    opened={step !== "closed"}
+                    onClose={() => setStep("closed")}
+                    modal={modal}
+                />
+            </View>
+        );
+    },
+};
+
+/**
+ * Repro: swapping between two dialog components doesn't move focus into the
+ * new dialog.
+ *
+ * `Step1Dialog` and `Step2Dialog` both render a `OnePaneDialog`, but they're
+ * different components, so React replaces the dialog when the step changes.
+ * `ModalLauncher` only moves focus into the modal when the modal mounts, so
+ * the focused button is removed with the first dialog and focus drops to
+ * `<body>`.
+ *
+ * To test:
+ * 1. Click "Open modal" (or press Enter on it).
+ * 2. Tab to "Continue" and press Enter.
+ * 3. Expected: focus moves into the "Step 2" dialog.
+ *    Actual: focus is on `<body>`.
+ * 4. Tab to "Done" and press Enter. Focus returns to "Open modal".
+ */
+export const SwappingDialogWrapperComponents: Story = {
+    render: function Render() {
+        const [step, setStep] = React.useState<"closed" | "first" | "second">(
+            "closed",
+        );
+
+        return (
+            <View style={styles.page}>
+                <Button onClick={() => setStep("first")}>Open modal</Button>
+                <ModalLauncher
+                    opened={step !== "closed"}
+                    onClose={() => setStep("closed")}
+                    modal={({closeModal}) =>
+                        step === "second" ? (
+                            <Step2Dialog
+                                onBack={() => setStep("first")}
+                                onDone={closeModal}
+                            />
+                        ) : (
+                            <Step1Dialog onContinue={() => setStep("second")} />
+                        )
+                    }
+                />
+            </View>
+        );
+    },
+};
+
+/** The first step of `SwappingDialogWrapperComponents`. */
+const Step1Dialog = ({onContinue}: {onContinue: () => void}) => (
+    <OnePaneDialog
+        title="Step 1 (Step1Dialog)"
+        content={
+            <BodyText>
+                Press &quot;Continue&quot; to replace this dialog with
+                &quot;Step 2&quot;.
+            </BodyText>
+        }
+        footer={<Button onClick={onContinue}>Continue</Button>}
+    />
+);
+
+/** The second step of `SwappingDialogWrapperComponents`. */
+const Step2Dialog = ({
+    onBack,
+    onDone,
+}: {
+    onBack: () => void;
+    onDone: () => void;
+}) => (
+    <OnePaneDialog
+        title="Step 2 (Step2Dialog)"
+        content={
+            <BodyText>
+                This is a different component from &quot;Step 1&quot;, so no{" "}
+                <code>key</code> is needed.
+            </BodyText>
+        }
+        footer={
+            <View style={styles.footer}>
+                <Button kind="secondary" onClick={onBack}>
+                    Back
+                </Button>
+                <Button onClick={onDone}>Done</Button>
+            </View>
+        }
+    />
+);
+
+/**
+ * Repro: closing the modal with `opened={false}` doesn't return focus.
+ *
+ * `ModalLauncher` returns focus to the element that opened the modal (or
+ * `closedFocusId`) only when the modal closes through `closeModal`, Escape or
+ * the backdrop. When the parent closes it by setting `opened` to `false`,
+ * focus isn't returned.
+ *
+ * To test:
+ * 1. Click "Open modal" (or press Enter on it).
+ * 2. Press Escape. Focus returns to "Open modal" (works as expected).
+ * 3. Open the modal again, Tab to "Cancel (opened=false)" and press Enter.
+ * 4. Expected: focus returns to "Open modal".
+ *    Actual: focus is on `<body>`.
+ * 5. For comparison, "Cancel (closeModal)" closes through `closeModal` and
+ *    returns focus to "Open modal".
+ */
+export const ClosingWithOpenedFalse: Story = {
+    render: function Render() {
+        const [opened, setOpened] = React.useState(false);
+
+        return (
+            <View style={styles.page}>
+                <Button onClick={() => setOpened(true)}>Open modal</Button>
+                <ModalLauncher
+                    opened={opened}
+                    onClose={() => setOpened(false)}
+                    modal={({closeModal}) => (
+                        <OnePaneDialog
+                            title="Close this modal"
+                            content={
+                                <BodyText>
+                                    Both buttons close the modal. Only the one
+                                    that uses `closeModal` returns focus to
+                                    &quot;Open modal&quot;.
+                                </BodyText>
+                            }
+                            footer={
+                                <View style={styles.footer}>
+                                    <Button
+                                        kind="secondary"
+                                        onClick={() => setOpened(false)}
+                                    >
+                                        Cancel (opened=false)
+                                    </Button>
+                                    <Button onClick={closeModal}>
+                                        Cancel (closeModal)
+                                    </Button>
+                                </View>
+                            }
+                        />
+                    )}
+                />
+            </View>
+        );
+    },
+};
