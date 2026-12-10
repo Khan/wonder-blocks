@@ -15,6 +15,7 @@ export const validStyles = StyleSheet.create({
         padding: `${sizing.size_040} ${sizing.size_080}`,
         width: `calc(${sizing.size_080} * 2)`,
         border: `1px solid ${semanticColor.core.border.neutral.default}`,
+        borderColor: `color-mix(in srgb, ${semanticColor.core.border.neutral.default} 50%, transparent)`,
     },
 });
 
@@ -31,8 +32,20 @@ export const unitStyles = StyleSheet.create({
 // ❌ Invalid: math operators on tokens
 export const mathStyles = StyleSheet.create({
     container: {
-        // @ts-expect-error - TypeScript reports `*`, `/` and `%` on strings too
+        // @ts-expect-error - TypeScript reports `-`, `*`, `/` and `%` on strings too
         width: sizing.size_080 * 2,
         height: sizing.size_160 + sizing.size_080,
+    },
+});
+
+// ❌ Invalid: converting a token to a number
+export const numberStyles = StyleSheet.create({
+    container: {width: Number(sizing.size_080) * 2},
+});
+
+// ❌ Invalid: a hex alpha after a color token
+export const colorStyles = StyleSheet.create({
+    container: {
+        borderColor: `${semanticColor.core.border.neutral.default}80`,
     },
 });

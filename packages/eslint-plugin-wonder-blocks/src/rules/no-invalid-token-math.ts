@@ -1,4 +1,4 @@
-import {ESLintUtils} from "@typescript-eslint/utils";
+import {ASTUtils, ESLintUtils} from "@typescript-eslint/utils";
 
 import type {TSESLint, TSESTree} from "@typescript-eslint/utils";
 
@@ -11,7 +11,12 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
 );
 
 type Options = [];
-type MessageIds = "negation" | "unitSuffix" | "arithmetic";
+type MessageIds =
+    | "negation"
+    | "unitSuffix"
+    | "colorSuffix"
+    | "arithmetic"
+    | "numberConversion";
 
 const TOKENS_PACKAGE = "@khanacademy/wonder-blocks-tokens";
 
@@ -31,6 +36,21 @@ const CSS_VAR_TOKEN_EXPORTS = [
 // already includes its unit, e.g. `${sizing.size_080}px`.
 const UNIT_SUFFIX_RE =
     /^(?:px|rem|em|%|vh|vw|vmin|vmax|ch|ex|pt)(?![a-zA-Z0-9_-])/;
+
+// The token exports whose values are colors.
+const COLOR_TOKEN_EXPORTS = new Set(["graphicsPalette", "semanticColor"]);
+
+// A hex alpha channel appended to a color token by mistake, assuming the
+// token is a hex color, e.g. `${semanticColor.core.border.neutral.default}FF`.
+const HEX_SUFFIX_RE = /^[0-9a-fA-F]{1,2}(?![a-zA-Z0-9_-])/;
+
+// Global functions that convert a string to a number. They return `NaN` for
+// a token.
+const NUMBER_CONVERSION_FUNCTIONS = new Set([
+    "Number",
+    "parseFloat",
+    "parseInt",
+]);
 
 const ARITHMETIC_OPERATORS = new Set(["+", "-", "*", "/", "%", "**"]);
 
@@ -92,6 +112,8 @@ export default createRule<Options, MessageIds>({
         messages: {
             negation: `Don't negate a Wonder Blocks token. ${TOKEN_IS_A_STRING} Use \`calc(-1 * \${token})\` instead.`,
             unitSuffix: `Don't add a unit after a Wonder Blocks token. ${TOKEN_IS_A_STRING} The token already includes its unit, so remove \`{{unit}}\`.`,
+            colorSuffix: `Don't add \`{{suffix}}\` after a Wonder Blocks color token. ${TOKEN_IS_A_STRING} To change a color's opacity, use \`color-mix()\`, e.g. \`color-mix(in srgb, \${semanticColor.core.border.neutral.default} 50%, transparent)\`.`,
+            numberConversion: `Don't convert a Wonder Blocks token to a number. ${TOKEN_IS_A_STRING} \`{{name}}()\` returns \`NaN\`. Use \`calc()\` for math, e.g. \`calc(\${sizing.size_080} * 2)\`.`,
             arithmetic: `Don't use math operators on Wonder Blocks tokens. ${TOKEN_IS_A_STRING} Use \`calc()\` instead, e.g. \`calc(\${sizing.size_080} * 2)\`.`,
         },
         fixable: "code",
@@ -102,14 +124,15 @@ export default createRule<Options, MessageIds>({
         const sourceCode = context.sourceCode;
 
         // The outermost member expression of each token value in the file,
-        // e.g. `sizing.size_080` or `tokens.border.radius.radius_080`.
-        const tokenValues = new Set<TSESTree.Node>();
+        // e.g. `sizing.size_080` or `tokens.border.radius.radius_080`, mapped
+        // to the name of the token export it comes from.
+        const tokenValues = new Map<TSESTree.Node, string>();
 
         /**
          * Record the token value that starts at `node`, an expression that
          * evaluates to a token object (`sizing` or `tokens.sizing`).
          */
-        function addTokenValue(node: TSESTree.Node) {
+        function addTokenValue(node: TSESTree.Node, exportName: string) {
             let current: TSESTree.Node = node;
             while (
                 current.parent?.type === "MemberExpression" &&
@@ -120,12 +143,60 @@ export default createRule<Options, MessageIds>({
             // The token object itself (e.g. `Object.keys(sizing)`) isn't a
             // value.
             if (current !== node) {
-                tokenValues.add(current);
+                tokenValues.set(current, exportName);
             }
         }
 
         function isTokenValue(node: TSESTree.Node): boolean {
             return tokenValues.has(unwrap(node));
+        }
+
+        function isColorToken(node: TSESTree.Node): boolean {
+            const exportName = tokenValues.get(unwrap(node));
+            return exportName != null && COLOR_TOKEN_EXPORTS.has(exportName);
+        }
+
+        /**
+         * The name of the global number conversion function that `node`
+         * calls, e.g. `Number` or `parseInt` (also as `Number.parseInt`), or
+         * null.
+         */
+        function getNumberConversionName(
+            node: TSESTree.CallExpression,
+        ): string | null {
+            const callee = node.callee;
+            let name: string | null = null;
+            let globalName: string;
+            if (callee.type === "Identifier") {
+                name = callee.name;
+                globalName = callee.name;
+            } else if (
+                callee.type === "MemberExpression" &&
+                callee.object.type === "Identifier" &&
+                callee.object.name === "Number"
+            ) {
+                const property = getStaticPropertyName(callee);
+                name = property && `Number.${property}`;
+                globalName = "Number";
+                if (property !== "parseFloat" && property !== "parseInt") {
+                    return null;
+                }
+            } else {
+                return null;
+            }
+            if (!name || !NUMBER_CONVERSION_FUNCTIONS.has(globalName)) {
+                return null;
+            }
+            // A local function or variable with the same name isn't the
+            // global.
+            const variable = ASTUtils.findVariable(
+                sourceCode.getScope(node),
+                globalName,
+            );
+            if (variable && variable.defs.length > 0) {
+                return null;
+            }
+            return name;
         }
 
         /**
@@ -345,7 +416,7 @@ export default createRule<Options, MessageIds>({
                     );
                     for (const variable of binding.named) {
                         for (const reference of variable.references) {
-                            addTokenValue(reference.identifier);
+                            addTokenValue(reference.identifier, exportName);
                         }
                     }
                     for (const variable of binding.namespace) {
@@ -356,7 +427,7 @@ export default createRule<Options, MessageIds>({
                                 parent.object === reference.identifier &&
                                 getStaticPropertyName(parent) === exportName
                             ) {
-                                addTokenValue(parent);
+                                addTokenValue(parent, exportName);
                             }
                         }
                     }
@@ -364,6 +435,24 @@ export default createRule<Options, MessageIds>({
             },
 
             UnaryExpression: checkMath,
+
+            // `Number(sizing.size_080)`
+            CallExpression(node) {
+                const [argument] = node.arguments;
+                // Math inside the call, e.g. `Number(-sizing.size_080)`, is
+                // reported on its own.
+                if (!argument || !isTokenValue(argument)) {
+                    return;
+                }
+                const name = getNumberConversionName(node);
+                if (name) {
+                    context.report({
+                        node,
+                        messageId: "numberConversion",
+                        data: {name},
+                    });
+                }
+            },
 
             BinaryExpression(node) {
                 // `sizing.size_080 + "px"`
@@ -373,6 +462,18 @@ export default createRule<Options, MessageIds>({
                     node.right.type === "Literal" &&
                     typeof node.right.value === "string"
                 ) {
+                    // `semanticColor.core.border.neutral.default + "80"`
+                    const hex = isColorToken(node.left)
+                        ? node.right.value.match(HEX_SUFFIX_RE)?.[0]
+                        : undefined;
+                    if (hex) {
+                        context.report({
+                            node: node.right,
+                            messageId: "colorSuffix",
+                            data: {suffix: hex},
+                        });
+                        return;
+                    }
                     const unit = node.right.value.match(UNIT_SUFFIX_RE)?.[0];
                     if (unit) {
                         const left = node.left;
@@ -404,13 +505,29 @@ export default createRule<Options, MessageIds>({
                         return;
                     }
                     const quasi = node.quasis[index + 1];
+                    // The quasi's range starts at the `}` that closes the
+                    // expression.
+                    const start = quasi.range[0] + 1;
+                    const hex = isColorToken(expression)
+                        ? quasi.value.cooked?.match(HEX_SUFFIX_RE)?.[0]
+                        : undefined;
+                    if (hex) {
+                        context.report({
+                            loc: {
+                                start: sourceCode.getLocFromIndex(start),
+                                end: sourceCode.getLocFromIndex(
+                                    start + hex.length,
+                                ),
+                            },
+                            messageId: "colorSuffix",
+                            data: {suffix: hex},
+                        });
+                        return;
+                    }
                     const unit = quasi.value.cooked?.match(UNIT_SUFFIX_RE)?.[0];
                     if (!unit) {
                         return;
                     }
-                    // The quasi's range starts at the `}` that closes the
-                    // expression.
-                    const start = quasi.range[0] + 1;
                     const end = start + unit.length;
                     context.report({
                         loc: {

@@ -17,7 +17,13 @@ const ruleTester = new RuleTester({
 const ruleName = "no-invalid-token-math";
 const rule = rules[ruleName];
 
-const importTokens = `import {border, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";\n`;
+const importTokens = `import {
+    border,
+    font,
+    graphicsPalette,
+    semanticColor,
+    sizing,
+} from "@khanacademy/wonder-blocks-tokens";\n`;
 const importNamespace = `import * as tokens from "@khanacademy/wonder-blocks-tokens";\n`;
 
 ruleTester.run(ruleName, rule, {
@@ -72,6 +78,27 @@ const m = -sizing.size_080 * 2;`,
         },
         // Math that doesn't involve tokens
         {code: `${importTokens}const m = -8 * 2;`},
+        // color-mix() to change a color token's opacity
+        {
+            code: `${importTokens}const c = \`color-mix(in srgb, \${semanticColor.core.border.neutral.default} 50%, transparent)\`;`,
+        },
+        // Text after a color token that isn't a hex alpha
+        {
+            code: `${importTokens}const b = \`\${semanticColor.core.border.neutral.default} solid\`;`,
+        },
+        {
+            code: `${importTokens}const b = semanticColor.core.border.neutral.default + " !important";`,
+        },
+        // Hex digits after a token that isn't a color
+        {code: `${importTokens}const w = \`\${sizing.size_080}80\`;`},
+        // Number conversion of something that isn't a token
+        {code: `${importTokens}const n = Number("8");`},
+        {code: `${importTokens}const n = parseInt(sizing);`},
+        // A local function named like a global
+        {
+            code: `${importTokens}function Number(x) { return x; }
+const n = Number(sizing.size_080);`,
+        },
     ],
     invalid: [
         // Negation
@@ -217,6 +244,82 @@ const m = \`calc(-1 * \${s.size_080})\`;`,
             code: `${importTokens}const w = sizing.size_080 - offset;`,
             output: null,
             errors: [{messageId: "arithmetic"}],
+        },
+        // Border radius tokens
+        {
+            code: `${importTokens}const s = {borderRadius: \`\${border.radius.radius_080}px\`};`,
+            output: `${importTokens}const s = {borderRadius: \`\${border.radius.radius_080}\`};`,
+            errors: [{messageId: "unitSuffix", data: {unit: "px"}}],
+        },
+        {
+            code: `${importTokens}const s = {borderRadius: border.radius.radius_080 * 2};`,
+            output: `${importTokens}const s = {borderRadius: \`calc(\${border.radius.radius_080} * 2)\`};`,
+            errors: [{messageId: "arithmetic"}],
+        },
+        // Font size tokens
+        {
+            code: `${importTokens}const s = {fontSize: \`\${font.body.size.medium}px\`};`,
+            output: `${importTokens}const s = {fontSize: \`\${font.body.size.medium}\`};`,
+            errors: [{messageId: "unitSuffix", data: {unit: "px"}}],
+        },
+        {
+            code: `${importTokens}const s = {fontSize: font.heading.size.large + font.body.size.small};`,
+            output: `${importTokens}const s = {fontSize: \`calc(\${font.heading.size.large} + \${font.body.size.small})\`};`,
+            errors: [{messageId: "arithmetic"}],
+        },
+        {
+            code: `${importTokens}const s = {fontSize: font.body.size.medium / 2};`,
+            output: `${importTokens}const s = {fontSize: \`calc(\${font.body.size.medium} / 2)\`};`,
+            errors: [{messageId: "arithmetic"}],
+        },
+        // A hex alpha after a color token
+        {
+            code: `${importTokens}const c = \`\${semanticColor.core.border.neutral.default}FF\`;`,
+            output: null,
+            errors: [{messageId: "colorSuffix", data: {suffix: "FF"}}],
+        },
+        {
+            code: `${importTokens}const c = \`\${graphicsPalette.blue_30}80\`;`,
+            output: null,
+            errors: [{messageId: "colorSuffix", data: {suffix: "80"}}],
+        },
+        {
+            code: `${importNamespace}const c = \`0 0 4px \${tokens.semanticColor.core.border.neutral.default}4d\`;`,
+            output: null,
+            errors: [{messageId: "colorSuffix", data: {suffix: "4d"}}],
+        },
+        {
+            code: `${importTokens}const c = semanticColor.core.border.neutral.default + "80";`,
+            output: null,
+            errors: [{messageId: "colorSuffix", data: {suffix: "80"}}],
+        },
+        // Converting a token to a number
+        {
+            code: `${importTokens}const w = Number(sizing.size_080) * 2;`,
+            output: null,
+            errors: [{messageId: "numberConversion", data: {name: "Number"}}],
+        },
+        {
+            code: `${importTokens}const w = parseInt(sizing.size_080, 10);`,
+            output: null,
+            errors: [{messageId: "numberConversion", data: {name: "parseInt"}}],
+        },
+        {
+            code: `${importTokens}const w = parseFloat(font.body.size.medium);`,
+            output: null,
+            errors: [
+                {messageId: "numberConversion", data: {name: "parseFloat"}},
+            ],
+        },
+        {
+            code: `${importNamespace}const w = Number.parseFloat(tokens.border.radius.radius_080);`,
+            output: null,
+            errors: [
+                {
+                    messageId: "numberConversion",
+                    data: {name: "Number.parseFloat"},
+                },
+            ],
         },
     ],
 });
