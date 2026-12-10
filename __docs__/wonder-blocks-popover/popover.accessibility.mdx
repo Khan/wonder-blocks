@@ -19,13 +19,15 @@ The Popover component should follow these guidelines:
 **Trigger Element:**
 
 -   It should have a role of button (e.g. `<button>`).
--   When the content is visible, it's recommended to set
-    [aria-expanded](https://www.w3.org/TR/wai-aria-1.1/#aria-expanded) to true.
-    When content is hidden,
-    [aria-expanded](https://www.w3.org/TR/wai-aria-1.1/#aria-expanded) is set to
-    false.
--   It should reference the content using the
-    [aria-controls](https://www.w3.org/TR/wai-aria-1.1/#aria-controls) attribute.
+-   The popover sets these attributes on the trigger automatically, as long as
+    the trigger passes the props it is given along to its element:
+    -   [aria-haspopup](https://www.w3.org/TR/wai-aria-1.2/#aria-haspopup) is
+        set to `dialog`.
+    -   [aria-expanded](https://www.w3.org/TR/wai-aria-1.1/#aria-expanded) is
+        set to true while the content is visible, and to false while it is
+        hidden.
+    -   [aria-controls](https://www.w3.org/TR/wai-aria-1.1/#aria-controls)
+        references the content while it is visible.
 
 **Popover Dialog:**
 

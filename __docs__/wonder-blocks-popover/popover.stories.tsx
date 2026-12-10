@@ -211,16 +211,16 @@ const ForwardRefTrigger = React.forwardRef(function ForwardRefTrigger(
  *    to triggers that can receive one (host elements and `React.forwardRef`
  *    components).
  * 2. **Spread the props it is given** onto its element. `Popover` injects the
- *    `id`, `aria-controls`, `aria-expanded` and `onClick` props, plus an
- *    attribute it uses to find the element in the DOM.
+ *    `id`, `aria-controls`, `aria-expanded`, `aria-haspopup` and `onClick`
+ *    props, plus an attribute it uses to find the element in the DOM.
  *
  * Wonder Blocks components such as `Button` and `IconButton` do both, so they
  * can be used as triggers directly.
  *
  * For custom triggers, we recommend spreading the props even if the ref is
- * forwarded: the `aria-controls` and `aria-expanded` props are needed for
- * screen readers, and the `onClick` prop is what opens the popover when
- * `children` is an element. A trigger's own `ref` keeps working, since
+ * forwarded: the `aria-controls`, `aria-expanded` and `aria-haspopup` props
+ * are needed for screen readers, and the `onClick` prop is what opens the
+ * popover when `children` is an element. A trigger's own `ref` keeps working, since
  * `Popover` merges it with its own instead of replacing it.
  *
  * If the trigger does neither (e.g. a function component that ignores its
