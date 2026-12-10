@@ -391,6 +391,20 @@ function opensVirtualKeyboard(element: Element): boolean {
  * A component that uses the Floating UI library to position a floating element
  * relative to a reference element.
  *
+ * **NOTE:** `Floating` is a low-level building block. Before using it
+ * directly, check whether a higher-level Wonder Blocks component already
+ * covers the use case, since those handle positioning, focus, keyboard
+ * interactions and ARIA wiring for you:
+ *
+ * - Tooltips: `Tooltip` (`@khanacademy/wonder-blocks-tooltip`).
+ * - Popovers and non-modal dialogs: `Popover`
+ *   (`@khanacademy/wonder-blocks-popover`).
+ * - Menus and selects: `ActionMenu`, `SingleSelect`, `MultiSelect` or
+ *   `Combobox` (`@khanacademy/wonder-blocks-dropdown`).
+ *
+ * Only use `Floating` directly when none of them fit, and reach out to the
+ * Wonder Blocks team first.
+ *
  * Please take a look at the
  * [Accessibility](?path=/docs/packages-floating-accessibility--docs)
  * section for more information.
