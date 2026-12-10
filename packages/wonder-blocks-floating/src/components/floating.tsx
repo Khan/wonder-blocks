@@ -11,9 +11,11 @@ import {
     Placement,
     useDismiss,
     useInteractions,
+    useRole,
     useMergeRefs,
     FloatingFocusManager,
 } from "@floating-ui/react";
+import type {UseRoleProps} from "@floating-ui/react";
 import {addStyle, StyleType} from "@khanacademy/wonder-blocks-core";
 import {FloatingReferenceAttributeName} from "../util/constants";
 import {Arrow, type ArrowStyles} from "./floating-arrow";
@@ -92,6 +94,57 @@ type FloatingProps = {
      * The test ID to use for the floating element.
      */
     testId?: string;
+
+    /**
+     * The id of the floating element (the root element that renders the
+     * background, border and arrow).
+     *
+     * When `role` is set, the reference element's ARIA attributes (e.g.
+     * `aria-describedby` or `aria-controls`) point at this id. If it isn't
+     * provided, a unique id is generated.
+     */
+    id?: string;
+
+    /**
+     * The role of the floating element (the root element that renders the
+     * background, border and arrow), e.g. `"tooltip"` or `"dialog"`.
+     *
+     * Set it here, rather than on an element inside `content`, so that the
+     * element with the role covers the whole floating element.
+     *
+     * Setting it also wires up the reference element's ARIA attributes, and
+     * keeps them in sync with the floating element's id and open state:
+     *
+     * - `"tooltip"`: the reference element gets `aria-describedby` while the
+     *   floating element is open.
+     * - `"dialog"` (and other popup roles): the reference element gets
+     *   `aria-expanded` and `aria-haspopup`, plus `aria-controls` while the
+     *   floating element is open.
+     *
+     * The trigger has to pass these props along to its element (see
+     * `children`). Don't set the same attributes on the trigger yourself.
+     *
+     * @see https://floating-ui.com/docs/useRole
+     */
+    role?: UseRoleProps["role"];
+
+    /**
+     * The accessible name of the floating element. Only use it when there is
+     * no visible label to point at with `aria-labelledby`.
+     */
+    "aria-label"?: string;
+
+    /**
+     * The id of the element (usually inside `content`) that labels the
+     * floating element, e.g. a dialog's title.
+     */
+    "aria-labelledby"?: string;
+
+    /**
+     * The id of the element (usually inside `content`) that describes the
+     * floating element.
+     */
+    "aria-describedby"?: string;
 
     // ----- Middleware specific props -----
     /**
@@ -357,6 +410,11 @@ export default function Floating({
     portal = true,
     strategy = "absolute",
     testId,
+    id,
+    role,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
     // focus management
     focusManagerEnabled = true,
     initialFocusRef,
@@ -442,7 +500,16 @@ export default function Floating({
         enabled: dismissEnabled,
     });
 
-    const {getReferenceProps, getFloatingProps} = useInteractions([dismiss]);
+    // Adds the ARIA attributes for `role` to the reference and floating
+    // elements (e.g. `aria-describedby` for tooltips, `aria-expanded` and
+    // `aria-controls` for dialogs), and keeps them in sync with the floating
+    // element's id and open state.
+    const ariaRole = useRole(context, {enabled: !!role, role});
+
+    const {getReferenceProps, getFloatingProps} = useInteractions([
+        dismiss,
+        ariaRole,
+    ]);
 
     // call onOpenChange when the floating element is opened or closed
     React.useEffect(() => {
@@ -677,6 +744,19 @@ export default function Floating({
                                 isHidden && styles.hidden,
                             ]}
                             {...getFloatingProps({
+                                // Passed here (rather than as an attribute)
+                                // so that a custom `id` takes precedence over
+                                // the one `useRole` generates, and `useRole`
+                                // points the reference element at it.
+                                // NOTE: Only passed when set, since an
+                                // `undefined` value would also take
+                                // precedence and remove the generated id.
+                                ...(id ? {id} : undefined),
+                                // The role is set by `useRole` when `role` is
+                                // provided.
+                                "aria-label": ariaLabel,
+                                "aria-labelledby": ariaLabelledBy,
+                                "aria-describedby": ariaDescribedBy,
                                 onFocus: handleFocus,
                                 onBlur: handleBlur,
                                 onPointerDown: handlePointerDown,
