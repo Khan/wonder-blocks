@@ -67,8 +67,17 @@ ruleTester.run(ruleName, rule, {
             ],
         },
         {
+            // The message names the export, not the local alias
             code: `import {Id as WBId} from "@khanacademy/wonder-blocks-core";`,
-            errors: [{messageId: "deprecatedExport"}],
+            errors: [
+                {
+                    messageId: "deprecatedExport",
+                    data: {
+                        name: "Id",
+                        replacement: "Use React's `useId` hook instead.",
+                    },
+                },
+            ],
         },
         {
             code: `import * as core from "@khanacademy/wonder-blocks-core";\nconst x = <core.Id>{(id) => id}</core.Id>;\nconst y = core.Id;`,
