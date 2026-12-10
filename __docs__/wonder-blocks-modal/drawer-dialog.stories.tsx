@@ -38,7 +38,6 @@ export default {
     title: "Packages / Modal / DrawerLauncher / DrawerDialog",
     component: DrawerDialog,
     parameters: {
-        componentSubtitle: "Modal dialog designed for DrawerLauncher",
         chromatic: {
             // Drawer stories are behavior-based, disable visual regression testing
             disableSnapshot: true,
@@ -91,6 +90,7 @@ You can optionally pass in the \`styles\` prop to override various parts of a Dr
 - \`styles.content\` - The internal \`ModalContent\` component, which sets padding
 - \`styles.closeButton\` - The close button, including absolute positioning`,
             },
+            subtitle: "Modal dialog designed for DrawerLauncher",
         },
     },
     argTypes: DrawerDialogArgTypes,

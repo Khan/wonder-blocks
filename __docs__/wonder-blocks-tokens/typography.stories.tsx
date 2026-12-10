@@ -53,16 +53,16 @@ export default {
                     <Stories title="Tokens" />
                 </>
             ),
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
         chromatic: {
             modes: allThemeModes,
         },
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
     },
     tags: [
         "!dev",

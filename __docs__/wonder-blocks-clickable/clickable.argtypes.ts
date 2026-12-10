@@ -46,7 +46,6 @@ export default {
     disabled: {
         description:
             "Disables or enables the child; defaults to false. Internally, the `aria-disabled` attribute will be set so that the element remains focusable and will be included in the tab order.",
-        defaultValue: false,
         type: {
             name: "boolean",
             required: true,
@@ -169,7 +168,6 @@ export default {
     skipClientNav: {
         description:
             "Avoids client-side routing in the presence of the `href` prop",
-        defaultValue: false,
         control: {
             type: "boolean",
         },

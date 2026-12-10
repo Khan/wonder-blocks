@@ -60,12 +60,14 @@ export default {
     title: "Packages / Filters / ExclusiveCategoryFilter",
     component: ExclusiveCategoryFilter,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     args: {
         label: "Filter by subject",

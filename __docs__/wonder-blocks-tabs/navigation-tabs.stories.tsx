@@ -24,15 +24,17 @@ export default {
     component: NavigationTabs,
     subcomponents: {NavigationTabItem},
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling because it's covered by the Scenarios stories
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes,

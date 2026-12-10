@@ -34,12 +34,14 @@ export default {
     component: ComponentName,
     subcomponents: {SubComponent1, SubComponent2}, // If applicable
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
         chromatic: {
             disableSnapshot: false, // or true with reason
         },

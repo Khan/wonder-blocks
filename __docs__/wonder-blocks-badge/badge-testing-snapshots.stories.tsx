@@ -38,14 +38,16 @@ import {allThemeModes} from "../../.storybook/modes";
 export default {
     title: "Packages / Badge / Testing / Snapshots",
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             modes: allThemeModes,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     tags: ["!manifest"],

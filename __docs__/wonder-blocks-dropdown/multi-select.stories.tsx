@@ -84,14 +84,16 @@ export default {
         },
     },
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ) as any,
         backgrounds: {
             value: "baseSubtle",
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ) as any,
         },
     },
 } as Meta<typeof MultiSelect>;

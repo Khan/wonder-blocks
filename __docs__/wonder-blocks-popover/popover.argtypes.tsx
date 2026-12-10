@@ -52,7 +52,6 @@ export default {
     },
     content: {
         control: {type: "select"},
-        defaultValue: ContentMappings.withTextOnly,
         options: Object.keys(ContentMappings) as Array<React.ReactNode>,
         mapping: ContentMappings,
         table: {

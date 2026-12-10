@@ -18,12 +18,6 @@ export default {
         ...AriaArgTypes,
     },
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ) as any,
         docs: {
             description: {
                 component: null,
@@ -32,6 +26,12 @@ export default {
                 // See https://github.com/storybookjs/storybook/issues/12596
                 excludeDecorators: true,
             },
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ) as any,
         },
         chromatic: {
             // Disable snapshots for this component because it is covered by StateSheet snapshots

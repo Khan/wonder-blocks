@@ -73,17 +73,19 @@ export default {
         placement: "top",
     },
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Added to ensure that the tooltip is rendered using PopperJS.
             delay: 500,
             // Visual coverage is provided by the Tooltip StateSheet snapshot.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     decorators: [

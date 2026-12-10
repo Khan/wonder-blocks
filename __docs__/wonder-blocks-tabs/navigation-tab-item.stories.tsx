@@ -17,12 +17,14 @@ export default {
     title: "Packages / Tabs / ResponsiveNavigationTabs / Subcomponents / NavigationTabs / NavigationTabItem",
     component: NavigationTabItem,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     decorators: [
         (Story) => (

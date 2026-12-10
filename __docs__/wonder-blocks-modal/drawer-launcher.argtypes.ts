@@ -55,7 +55,6 @@ export default {
 
     animated: {
         control: {type: "boolean"},
-        defaultValue: true,
         table: {
             defaultValue: {summary: "true"},
             type: {summary: "boolean"},
@@ -65,7 +64,6 @@ export default {
 
     backdropDismissEnabled: {
         control: {type: "boolean"},
-        defaultValue: true,
         table: {
             defaultValue: {summary: "true"},
             type: {summary: "boolean"},

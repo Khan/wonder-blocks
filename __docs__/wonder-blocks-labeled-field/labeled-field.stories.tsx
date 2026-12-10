@@ -44,16 +44,18 @@ export default {
     title: "Packages / LabeledField",
     component: LabeledField,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling snapshots for all stories by default because the testing
             // snapshots cover the different scenarios
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: LabeledFieldArgTypes,
