@@ -6,7 +6,7 @@ import noHardcodedColor from "./no-hardcoded-color";
 import noHeadingInAccordionHeader from "./no-heading-in-accordion-header";
 import noInvalidBodyTextChildren from "./no-invalid-bodytext-children";
 import noInvalidBodyTextParent from "./no-invalid-bodytext-parent";
-import noInvalidTokenMath from "./no-invalid-token-math";
+import noInvalidTokenModifications from "./no-invalid-token-modifications";
 import noRawButton from "./no-raw-button";
 import preferSemanticColorOverGraphicsPalette from "./prefer-semantic-color-over-graphics-palette";
 import requireLogicalPropertiesForRtl from "./require-logical-properties-for-rtl";
@@ -18,7 +18,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-heading-in-accordion-header": noHeadingInAccordionHeader,
     "no-invalid-bodytext-children": noInvalidBodyTextChildren,
     "no-invalid-bodytext-parent": noInvalidBodyTextParent,
-    "no-invalid-token-math": noInvalidTokenMath,
+    "no-invalid-token-modifications": noInvalidTokenModifications,
     "no-raw-button": noRawButton,
     "prefer-semantic-color-over-graphics-palette":
         preferSemanticColorOverGraphicsPalette,

@@ -1,6 +1,6 @@
-# no-invalid-token-math
+# no-invalid-token-modifications
 
-Disallow math on Wonder Blocks tokens, which are CSS variable strings.
+Disallow math, unit or hex suffixes and number conversion on Wonder Blocks tokens, which are CSS variable strings.
 
 ## Rule Details
 

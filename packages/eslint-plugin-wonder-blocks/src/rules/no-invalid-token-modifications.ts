@@ -102,11 +102,11 @@ function isNumber(node: TSESTree.Node): boolean {
 }
 
 export default createRule<Options, MessageIds>({
-    name: "no-invalid-token-math",
+    name: "no-invalid-token-modifications",
     meta: {
         docs: {
             description:
-                "Disallow math on Wonder Blocks tokens, which are CSS variable strings.",
+                "Disallow math, unit or hex suffixes and number conversion on Wonder Blocks tokens, which are CSS variable strings.",
             recommended: true,
         },
         messages: {

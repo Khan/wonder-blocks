@@ -14,7 +14,7 @@ const ruleTester = new RuleTester({
     },
 });
 
-const ruleName = "no-invalid-token-math";
+const ruleName = "no-invalid-token-modifications";
 const rule = rules[ruleName];
 
 const importTokens = `import {

@@ -1,6 +1,6 @@
 /**
  * This file demonstrates the wonder-blocks ESLint rule:
- * `@khanacademy/wonder-blocks/no-invalid-token-math`
+ * `@khanacademy/wonder-blocks/no-invalid-token-modifications`
  * Run `pnpm lint` in this directory to see the errors.
  */
 
