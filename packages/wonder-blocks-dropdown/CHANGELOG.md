@@ -1,5 +1,13 @@
 # @khanacademy/wonder-blocks-dropdown
 
+## 12.0.3
+
+### Patch Changes
+
+- Updated dependencies [2eaac55]
+- Updated dependencies [72ab9fb]
+    - @khanacademy/wonder-blocks-modal@9.0.3
+
 ## 12.0.2
 
 ### Patch Changes
