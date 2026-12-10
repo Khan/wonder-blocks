@@ -80,7 +80,10 @@ const PopoverAnchor = React.forwardRef(function PopoverAnchor(
         // that the anchor opens a dialog and whether it is open.
         "aria-controls": ariaControls,
         "aria-expanded": ariaExpanded,
-        "aria-haspopup": ariaHasPopup,
+        // A trigger's own `aria-haspopup` takes precedence, since it may know
+        // better what the popover contains (e.g. a `grid`).
+        "aria-haspopup":
+            renderedChildren.props["aria-haspopup"] ?? ariaHasPopup,
         // Passed along so that the `Floating` component this anchor is rendered
         // in can find the trigger's element in the DOM and position the popover
         // against it. This is why a trigger that doesn't attach the ref below

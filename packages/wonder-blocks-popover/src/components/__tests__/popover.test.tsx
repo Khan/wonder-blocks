@@ -992,6 +992,26 @@ describe("Popover", () => {
             expect(anchor).toHaveAttribute("aria-haspopup", "dialog");
         });
 
+        it("should keep the anchor's own aria-haspopup", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={jest.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button aria-haspopup="grid">Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-haspopup", "grid");
+        });
+
         it("should mark the anchor as collapsed while the popover is closed", async () => {
             // Arrange
             render(
