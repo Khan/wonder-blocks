@@ -10,6 +10,11 @@ export {FloatingReferenceAttributeName} from "./util/constants";
 // trigger the same way `Floating` itself does.
 export {canAcceptRef, getElementRef} from "./util/trigger-refs";
 
+// Merges the ARIA props `Floating` injects with a trigger's own props. Used by
+// components that render a trigger on behalf of a consumer (e.g.
+// PopoverAnchor), so the consumer's own ARIA attributes are kept.
+export {mergeAriaProps} from "./util/merge-aria-props";
+
 // Re-exported (rather than used directly) so that those components don't need a
 // dependency on `@floating-ui/react` of their own; this package is the only one
 // that depends on floating-ui.

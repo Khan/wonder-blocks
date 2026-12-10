@@ -23,6 +23,7 @@ import {Portal} from "./floating-portal";
 import {rtlMirror} from "../util/rtl-mirror-middleware";
 import {tallerThanViewport} from "../util/taller-than-viewport-middleware";
 import {canAcceptRef, getElementRef} from "../util/trigger-refs";
+import {mergeAriaProps} from "../util/merge-aria-props";
 import styles from "./floating.module.css";
 
 const StyledDiv = addStyle("div");
@@ -122,7 +123,9 @@ type FloatingProps = {
      *   floating element is open.
      *
      * The trigger has to pass these props along to its element (see
-     * `children`). Don't set the same attributes on the trigger yourself.
+     * `children`). The trigger's own attributes are kept: its own ids are
+     * added to the injected `aria-describedby` and `aria-controls`, and its
+     * own `aria-haspopup` takes precedence.
      *
      * @see https://floating-ui.com/docs/useRole
      */
@@ -678,7 +681,10 @@ export default function Floating({
         return React.cloneElement(children, {
             [FloatingReferenceAttributeName]: referenceId,
             ...(canAcceptRef(children) ? {ref: triggerRef} : undefined),
-            ...getReferenceProps(),
+            // Keep the trigger's own ARIA attributes (e.g. its own
+            // `aria-describedby`) instead of replacing them with the ones
+            // `useRole` injects.
+            ...mergeAriaProps(children.props, getReferenceProps()),
         });
     }, [children, getReferenceProps, referenceId, triggerRef]);
 
@@ -754,9 +760,19 @@ export default function Floating({
                                 ...(id ? {id} : undefined),
                                 // The role is set by `useRole` when `role` is
                                 // provided.
-                                "aria-label": ariaLabel,
-                                "aria-labelledby": ariaLabelledBy,
-                                "aria-describedby": ariaDescribedBy,
+                                // NOTE: Like `id`, the labels are only passed
+                                // when set, so they don't remove the ones
+                                // `useRole` generates (e.g. a menu is
+                                // labelled by its trigger).
+                                ...(ariaLabel
+                                    ? {"aria-label": ariaLabel}
+                                    : undefined),
+                                ...(ariaLabelledBy
+                                    ? {"aria-labelledby": ariaLabelledBy}
+                                    : undefined),
+                                ...(ariaDescribedBy
+                                    ? {"aria-describedby": ariaDescribedBy}
+                                    : undefined),
                                 onFocus: handleFocus,
                                 onBlur: handleBlur,
                                 onPointerDown: handlePointerDown,
@@ -772,6 +788,9 @@ export default function Floating({
                                     ref={arrowRef}
                                     context={context}
                                     style={stylesProp?.arrow}
+                                    testId={
+                                        testId ? `${testId}-arrow` : undefined
+                                    }
                                 />
                             )}
                         </StyledDiv>
