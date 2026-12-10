@@ -1,5 +1,5 @@
 import * as React from "react";
-import {render, screen, waitFor} from "@testing-library/react";
+import {render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Floating from "../floating";
@@ -726,6 +726,7 @@ describe("Floating", () => {
                         content="Floating content"
                         open={true}
                         role="tooltip"
+                        testId="floating"
                     >
                         <button>Trigger</button>
                     </Floating>,
@@ -735,8 +736,9 @@ describe("Floating", () => {
                 const floating = screen.getByRole("tooltip");
 
                 // Assert
-                // eslint-disable-next-line testing-library/no-node-access
-                expect(floating.querySelector("svg")).toBeInTheDocument();
+                expect(
+                    within(floating).getByTestId("floating-arrow"),
+                ).toBeInTheDocument();
             });
         });
 
@@ -907,6 +909,67 @@ describe("Floating", () => {
 
                 // Assert
                 expect(dialog).toHaveAccessibleName("Floating title");
+            });
+
+            it("should keep the trigger's own aria-describedby while the tooltip is closed", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="tooltip"
+                    >
+                        <button aria-describedby="help-id">Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute("aria-describedby", "help-id");
+            });
+
+            it("should add the tooltip to the trigger's own aria-describedby while it is open", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                        id="floating-id"
+                    >
+                        <button aria-describedby="help-id">Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute(
+                    "aria-describedby",
+                    "help-id floating-id",
+                );
+            });
+
+            it("should label a menu by its trigger when no label is provided", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="menu"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const menu = screen.getByRole("menu");
+
+                // Assert
+                expect(menu).toHaveAccessibleName("Trigger");
             });
 
             it("should not add ARIA attributes to the trigger without a role", () => {

@@ -1060,6 +1060,7 @@ describe("Popover", () => {
                 <Popover
                     onClose={jest.fn()}
                     opened={true}
+                    testId="popover"
                     content={<PopoverContent title="Title" content="Content" />}
                 >
                     <Button>Open default popover</Button>
@@ -1068,15 +1069,11 @@ describe("Popover", () => {
 
             // Act
             const dialog = await screen.findByRole("dialog");
-            // The tail is rendered by `Floating` as a direct child of its root.
-            const childTags = Array.from(
-                // eslint-disable-next-line testing-library/no-node-access
-                dialog.children,
-                (child) => child.tagName.toLowerCase(),
-            );
 
             // Assert
-            expect(childTags).toContain("svg");
+            expect(
+                within(dialog).getByTestId("popover-arrow"),
+            ).toBeInTheDocument();
         });
 
         it("should correctly describe the popover content core's aria label", async () => {
