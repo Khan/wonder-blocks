@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
         display: "inline-flex",
         alignItems: "center",
         gap: sizing.size_080,
-        padding: `${sizing.size_080}px ${sizing.size_120}px`,
+        padding: `${sizing.size_080} ${sizing.size_120}`,
         border: `${border.width.thin} solid ${semanticColor.core.border.neutral.default}`,
         borderRadius: sizing.size_040,
         color: semanticColor.core.foreground.neutral.default,
