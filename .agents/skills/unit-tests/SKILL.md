@@ -10,10 +10,10 @@ This guide covers testing patterns and best practices for Jest and React Testing
 
 ## Core Testing Principles
 
-### ⚠️ Critical Setup Rules
+### Setup Rules
 
 **Test Workflow Priority:**
-- ✅ **ALWAYS fix failing tests BEFORE fixing linting errors**
+- ✅ Fix failing tests before fixing linting errors
 - ✅ **Focus on underlying errors, not `Unhandled console.error call` messages**
 - ⚠️ When tests fail with `Unhandled console.error call`, look for the **root cause error** (e.g., `ReferenceError: window is not defined`)
 - ⚠️ The console.error messages are symptoms, not the actual problem - fix the underlying issue
@@ -30,7 +30,7 @@ This guide covers testing patterns and best practices for Jest and React Testing
 
 ### Arrange-Act-Assert Pattern
 
-**⚠️ ALWAYS use this three-section structure:**
+**Use this three-section structure:**
 
 ```typescript
 describe("Calculator", () => {
@@ -49,11 +49,11 @@ describe("Calculator", () => {
 ```
 
 **Rules:**
-- ✅ **ALWAYS divide tests** into Arrange, Act, Assert sections with comments
+- ✅ Divide tests into Arrange, Act, Assert sections with comments
 - ✅ **Each section gets exactly one comment label** (`// Arrange`, `// Act`, `// Assert`) — no additional comments within a section
-- ❌ **NEVER combine sections** (e.g., don't write `// Act & Assert`)
-- ❌ **NEVER use multiple Act or Assert sections** in a single test (split into separate tests instead)
-- ❌ **NEVER remove Arrange, Act, Assert comments**
+- ❌ Don't combine sections (e.g., don't write `// Act & Assert`)
+- ❌ Don't use multiple Act or Assert sections in a single test (split into separate tests instead)
+- ❌ Don't remove Arrange, Act, Assert comments
 
 **Exception - Testing Thrown Errors:**
 
@@ -181,11 +181,11 @@ describe("Calculator", () => {
 
 ## Mocking and Spying
 
-### ⚠️ Critical Rules - ALWAYS Follow These
+### Rules
 
-1. **NEVER mock `console.error`** - This hides real implementation issues and errors
-2. **ALWAYS use `jest.spyOn()` to create spies** - Never treat the original function as though it were a spy
-3. **Store spy return values in variables ONLY when asserting on them** - Avoids unused variable linter errors
+1. **Don't mock `console.error`**: it hides real implementation issues and errors
+2. **Use `jest.spyOn()` to create spies**: the original function is not a spy
+3. **Store spy return values in variables only when asserting on them**: this avoids unused variable linter errors
 4. **NEVER mock outside of tests** - Even if it means code duplication, keep mocks inside test cases
 
 ### Method Spying - Correct Pattern
@@ -311,7 +311,7 @@ const spy = jest.spyOn(module, "functionName").mockImplementation((arg) => {
 - ✅ Chain `.mockReturnValue()` or similar directly on `jest.spyOn()` when only mocking behavior
 - ✅ Keep mocks and spies inside test cases when possible
 - ✅ Use mocking and spies to isolate the code under test at boundaries with other code
-- ✅ Clean up spies after tests (Jest does this automatically with `clearAllMocks`)
+- ✅ Restore spies after tests (e.g. `jest.restoreAllMocks()` in `afterEach`): this repo's Jest config doesn't clear or restore mocks between tests
 
 **DON'T:**
 - ❌ Never mock `console.error` - this hides real implementation issues
