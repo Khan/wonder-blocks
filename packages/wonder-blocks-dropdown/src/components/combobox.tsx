@@ -25,7 +25,7 @@ import {
 } from "../util/types";
 import {ComboboxLiveRegion} from "./combobox-live-region";
 import {MultipleSelection} from "./combobox-multiple-selection";
-import DropdownPopper from "./dropdown-popper";
+import DropdownFloating from "./dropdown-floating";
 import Listbox from "./listbox";
 import {getLabel} from "../util/helpers";
 
@@ -691,13 +691,11 @@ export default function Combobox({
             </View>
 
             {openState && (
-                <DropdownPopper
+                <DropdownFloating
                     alignment="left"
-                    // NOTE: We need to cast comboboxRef to HTMLElement because
-                    // the DropdownPopper component expects an HTMLElement.
-                    referenceElement={rootNodeRef?.current as HTMLElement}
+                    referenceElement={rootNodeRef?.current}
                 >
-                    {(isReferenceHidden) => (
+                    {
                         <View
                             onMouseDown={(e) => {
                                 // Prevents the combobox from losing focus when clicking
@@ -732,7 +730,6 @@ export default function Combobox({
                                     style={[
                                         styles.menu,
                                         styles.listbox,
-                                        isReferenceHidden && styles.hidden,
                                         // The listbox width is at least the
                                         // width of the combobox.
                                         {
@@ -751,8 +748,8 @@ export default function Combobox({
                                 </Listbox>
                             )}
                         </View>
-                    )}
-                </DropdownPopper>
+                    }
+                </DropdownFloating>
             )}
         </>
     );

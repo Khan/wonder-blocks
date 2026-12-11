@@ -411,11 +411,11 @@ export const WithCustomOpener: StoryComponentType = {
 
 /**
  * Sometimes you may want to align the dropdown somewhere besides below the
- * opener. In these cases, you can specify any valid popper placement as the
- * alignment.
+ * opener. In these cases, you can specify any valid placement (e.g.
+ * `"right-start"`) as the alignment.
  */
 export const WithPopperPlacement: StoryComponentType = {
-    name: "With popper placement",
+    name: "With custom placement",
     render: function Render(args) {
         const [opened, setOpened] = React.useState(false);
 

@@ -130,3 +130,27 @@ export type ComboboxLabels = {
      */
     unselected: (labels: string) => string;
 };
+
+/**
+ * The placements that the dropdown menu supports relative to its opener.
+ *
+ * The `auto` placements are kept so that consumers that used them with
+ * PopperJS keep working: they are placed below the opener (and flipped above
+ * it when there's no room).
+ */
+export type Placement =
+    | "auto"
+    | "auto-start"
+    | "auto-end"
+    | "top"
+    | "top-start"
+    | "top-end"
+    | "bottom"
+    | "bottom-start"
+    | "bottom-end"
+    | "right"
+    | "right-start"
+    | "right-end"
+    | "left"
+    | "left-start"
+    | "left-end";

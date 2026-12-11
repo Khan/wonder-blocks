@@ -25,7 +25,7 @@ import styles from "./floating.module.css";
 
 const StyledDiv = addStyle("div");
 
-type FloatingProps = {
+type TriggerProps = {
     /**
      * The reference (or anchored) element that is used to calculate the
      * position of the floating element.
@@ -46,8 +46,26 @@ type FloatingProps = {
      *
      * A trigger that renders several elements chooses the one to anchor to by
      * attaching the ref (or spreading the props) onto it.
+     *
+     * Required, unless `reference` is used instead (when the element to anchor
+     * to is rendered somewhere else).
      */
-    children: React.ReactElement;
+    children?: React.ReactElement;
+    /**
+     * An element that is already rendered elsewhere, used (instead of
+     * `children`) to calculate the position of the floating element.
+     *
+     * Use it when the component that owns the floating element doesn't
+     * render the element it is anchored to as a single child (e.g.
+     * Dropdown, whose opener is rendered by the select components).
+     *
+     * It is ignored when `children` is set. The floating element is only
+     * rendered once this element is set.
+     */
+    reference?: Element | null;
+};
+
+type FloatingProps = {
     /**
      * The content to display in the floating element.
      */
@@ -282,7 +300,7 @@ type FocusManagerProps =
           initialFocusRef?: never;
       };
 
-type Props = FloatingProps & FocusManagerProps;
+type Props = TriggerProps & FloatingProps & FocusManagerProps;
 
 /**
  * The padding to use for the shift middleware. This is useful to avoid the
@@ -351,6 +369,7 @@ function opensVirtualKeyboard(element: Element): boolean {
 export default function Floating({
     content,
     children,
+    reference: referenceProp,
     placement = "top",
     open = false,
     onOpenChange,
@@ -575,11 +594,14 @@ export default function Floating({
      * attribute to it.
      */
     const resolveReference = React.useCallback(
-        () =>
-            document.querySelector(
-                `[${FloatingReferenceAttributeName}="${referenceId}"]`,
-            ) ?? referenceFromRef.current,
-        [referenceId],
+        (): Element | null =>
+            // An element rendered elsewhere is used as is (see `reference`).
+            !children
+                ? (referenceProp ?? null)
+                : (document.querySelector(
+                      `[${FloatingReferenceAttributeName}="${referenceId}"]`,
+                  ) ?? referenceFromRef.current),
+        [children, referenceProp, referenceId],
     );
 
     /**
@@ -600,7 +622,7 @@ export default function Floating({
     // injecting ours doesn't take it away.
     const triggerRef = useMergeRefs([
         setReferenceFromTrigger,
-        getElementRef(children),
+        children ? getElementRef(children) : undefined,
     ]);
 
     // Clone the trigger to inject the interaction props, the attribute that
@@ -608,6 +630,12 @@ export default function Floating({
     // receive one: giving a ref to a plain function component would log a React
     // error and never resolve an element).
     const trigger = React.useMemo(() => {
+        // There's no trigger to render when the floating element is anchored
+        // to an element rendered elsewhere (see `reference`).
+        if (!children) {
+            return null;
+        }
+
         return React.cloneElement(children, {
             [FloatingReferenceAttributeName]: referenceId,
             ...(canAcceptRef(children) ? {ref: triggerRef} : undefined),
@@ -632,7 +660,12 @@ export default function Floating({
             setReference(node);
         }
 
-        if (process.env.NODE_ENV !== "production" && open && !node) {
+        if (
+            process.env.NODE_ENV !== "production" &&
+            open &&
+            !node &&
+            children
+        ) {
             // eslint-disable-next-line no-console
             console.warn(
                 "Floating: could not find the trigger's element in the DOM, " +

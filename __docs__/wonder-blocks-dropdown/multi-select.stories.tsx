@@ -363,7 +363,7 @@ export const ControlledOpened: StoryComponentType = {
         opened: true,
     } as MultiSelectArgs,
     parameters: {
-        // Added to ensure that the dropdown menu is rendered using PopperJS.
+        // Added to ensure that the dropdown menu is positioned by Floating.
         chromatic: {delay: 500},
     },
 };

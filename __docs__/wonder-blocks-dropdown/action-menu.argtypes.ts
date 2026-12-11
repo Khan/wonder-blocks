@@ -8,7 +8,9 @@ export default {
         description:
             `The alignment of the menu component in relation to the ` +
             `opener component. Defaults to "left", which is below the opener and ` +
-            `left aligned. Any valid Popper placement is also supported.`,
+            `left aligned. Any valid placement is also supported. The "auto" ` +
+            `placements are placed below the opener (or above it when there ` +
+            `is no room).`,
         options: [
             "left",
             "right",

@@ -162,6 +162,46 @@ export const CustomTriggerComponent: StoryComponentType = {
     },
 };
 
+/**
+ * When the element to anchor to is rendered somewhere else (and not as the
+ * trigger passed in `children`), pass it in the `reference` prop instead.
+ *
+ * `Floating` doesn't render anything in place of a trigger in this case, and
+ * the floating element is only rendered once the reference element is set.
+ * This is what `Dropdown` uses to anchor its menu to its opener.
+ */
+export const ExternalReference: StoryComponentType = {
+    render: function Render(args) {
+        const [open, setOpen] = React.useState(args.open ?? true);
+        const [reference, setReference] = React.useState<Element | null>(null);
+
+        return (
+            <View style={styles.row}>
+                <Button
+                    ref={(node) => setReference(node as Element | null)}
+                    onClick={() => setOpen(!open)}
+                >
+                    {open ? "Close" : "Open"}
+                </Button>
+                <Floating
+                    {...args}
+                    reference={reference}
+                    open={open}
+                    onOpenChange={setOpen}
+                    content={
+                        <View style={styles.contentContainer}>
+                            <BodyText>
+                                This floating element is anchored to a button
+                                rendered outside of Floating.
+                            </BodyText>
+                        </View>
+                    }
+                />
+            </View>
+        );
+    },
+};
+
 function SwitchWithLabel({
     checked,
     onChange,

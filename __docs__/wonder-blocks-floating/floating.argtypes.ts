@@ -56,6 +56,14 @@ export default {
             },
         },
     },
+    reference: {
+        control: false,
+        table: {
+            type: {
+                summary: "Element | null",
+            },
+        },
+    },
     focusManagerEnabled: {
         description:
             `Whether to enable the focus manager to manage the focus of the floating element.\n\n` +

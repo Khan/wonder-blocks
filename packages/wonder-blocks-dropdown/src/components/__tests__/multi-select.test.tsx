@@ -35,19 +35,6 @@ const doRender = (element: React.ReactElement) => {
     };
 };
 
-jest.mock("react-popper", () => ({
-    ...jest.requireActual("react-popper"),
-    Popper: jest.fn().mockImplementation(({children}) => {
-        // Mock `isReferenceHidden` to always return false (or true for testing visibility)
-        return children({
-            ref: jest.fn(),
-            style: {},
-            placement: "bottom",
-            isReferenceHidden: false, // Mocking isReferenceHidden
-        });
-    }),
-}));
-
 // The English labels built from the default strings.
 const builtinLabels: LabelsValues = {
     clearSearch: defaultStringsEn.iconAltClearSearch,

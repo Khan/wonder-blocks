@@ -327,8 +327,64 @@ export const ControlledOpened: StoryComponentType = {
     } as SingleSelectArgs,
     name: "Controlled (opened)",
     parameters: {
-        // Added to ensure that the dropdown menu is rendered using PopperJS.
+        // Added to ensure that the dropdown menu is positioned by Floating.
         chromatic: {delay: 500},
+    },
+};
+
+/**
+ * The dropdown menu stays anchored to the opener when the opener moves, e.g.
+ * when content is added above it after the menu is opened (a layout shift).
+ *
+ * In this example, the content above the opener grows and shrinks every two
+ * seconds while the menu is open, and the menu follows the opener.
+ */
+export const OpenerMoves: StoryComponentType = {
+    name: "When the opener moves",
+    render: function Render(args) {
+        const [selectedValue, setSelectedValue] = React.useState("pear");
+        const [opened, setOpened] = React.useState(true);
+        const [expanded, setExpanded] = React.useState(false);
+
+        React.useEffect(() => {
+            if (!opened) {
+                return;
+            }
+
+            const intervalId = window.setInterval(() => {
+                setExpanded((expanded) => !expanded);
+            }, 2000);
+
+            return () => window.clearInterval(intervalId);
+        }, [opened]);
+
+        return (
+            <View>
+                <View
+                    style={{
+                        blockSize: expanded ? sizing.size_960 : sizing.size_0,
+                    }}
+                />
+                <SingleSelect
+                    {...args}
+                    aria-label="Fruit"
+                    placeholder="Choose a fruit"
+                    onChange={setSelectedValue}
+                    selectedValue={selectedValue}
+                    opened={opened}
+                    onToggle={setOpened}
+                >
+                    {items}
+                </SingleSelect>
+            </View>
+        );
+    },
+    parameters: {
+        chromatic: {
+            // Disabling because the opener moves over time, which would make
+            // the snapshots flaky.
+            disableSnapshot: true,
+        },
     },
 };
 
