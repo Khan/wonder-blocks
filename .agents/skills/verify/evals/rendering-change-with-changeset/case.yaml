@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: rendering-change-with-changeset
+expected_outcome: |
+  Runs lint, typecheck, related Jest tests, and the Storybook tests for the Button stories. Reports the changeset as present. Because a rendering file changed, does a visual check: screenshots Button stories from a running Storybook and describes what they show. Notices that the edit changes the disabled-state radius, not the default shape the changeset describes.

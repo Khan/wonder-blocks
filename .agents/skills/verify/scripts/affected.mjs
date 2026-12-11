@@ -140,6 +140,23 @@ if (releasePackages.length > 0) {
     changesetStatus = "missing-empty";
 }
 
+// Build output the checks depend on. Both come from `pnpm build`, and are
+// missing in a fresh clone or worktree.
+const prerequisites = [
+    {
+        file: "packages/eslint-plugin-wonder-blocks/dist/index.js",
+        neededFor: "lint (ESLint loads the repo's own plugin from dist/)",
+        needed: lintFiles.length > 0,
+    },
+    {
+        file: "packages/wonder-blocks-tokens/dist/css/index.css",
+        neededFor: "Storybook (the preview imports the generated token CSS)",
+        needed: stories.size > 0 || visualTriggers.length > 0,
+    },
+]
+    .filter((p) => p.needed && !fs.existsSync(p.file))
+    .map(({file, neededFor}) => ({file, neededFor}));
+
 const notes = [];
 const foundationTouched = packages.filter((p) => FOUNDATION.has(p));
 if (foundationTouched.length > 0) {
@@ -159,6 +176,10 @@ console.log(
             changed: existing,
             deleted,
             packages,
+            build: {
+                needed: prerequisites.length > 0,
+                missing: prerequisites,
+            },
             lintFiles,
             jestFiles,
             typetestTargets,

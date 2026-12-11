@@ -3,60 +3,81 @@ name: verify
 description: >
   Verify that changes to Wonder Blocks are correct before declaring work done,
   committing, or opening a PR. Runs lint, typecheck, related Jest tests, type
-  tests, affected Storybook tests (with a11y checks), a changeset check, and a
+  tests, a changeset check, affected Storybook tests (with a11y checks), and a
   visual check of affected stories when rendering code changed. Use after
   modifying files under `packages/` or `__docs__/`, or when the user runs
   `/verify`. Accepts `--full`, `--no-visual` and `--base <ref>`.
 context: fork
-allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm lint:ci:*), Bash(pnpm typecheck), Bash(pnpm jest:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
+allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm build), Bash(pnpm lint:ci:*), Bash(pnpm typecheck), Bash(pnpm jest:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
 ---
 
 # Verify
 
-Check that the current changes work, and report evidence for each check.
-This skill **reports**; it does not fix. The caller fixes failures and runs
-`/verify` again.
+Check that the current changes work and report evidence for each check. This
+skill **reports**; it does not fix the code. The caller fixes what it finds
+and runs `/verify` again, so the report has to make every problem actionable.
 
-**Never report a check as passing without having run it in this session.**
-A check you did not run is `skipped`, with the reason.
+Every check ends in one of four states. Keeping them apart is the point of
+the report: the caller treats each one differently.
+
+| State | Meaning | Caller's next step |
+|---|---|---|
+| ✅ pass | The tool ran on the right files and found nothing | none |
+| ❌ fail | The tool ran and found a problem in the change (incl. a missing changeset) | fix the code |
+| ⚠️ env | The tool couldn't run (missing build output, missing browser, crash before checking anything) | fix the setup, re-run |
+| skipped | Deliberately not run (not needed, or the fast checks failed) | none, or re-run after fixing |
+
+Only report ✅ for a check you actually ran in this session. Don't swap in a
+weaker substitute (e.g. ESLint without the repo's plugin) and call it a pass.
+If you use one to get partial signal, mark the row ⚠️ and say what it covered.
 
 ## Arguments
 
-- `--full`: run the whole suite (`pnpm test` and `pnpm test:storybook:ci`)
-  instead of the affected checks. Use for foundation-package or dependency
+- `--full`: run the whole suite (`pnpm test`, `pnpm test:storybook:ci`)
+  instead of the affected checks. For foundation-package or dependency
   changes, or before a release.
-- `--no-visual`: skip tier 4 even if rendering code changed.
+- `--no-visual`: skip the visual check even if rendering code changed.
 - `--base <ref>`: compare against this ref instead of `origin/main`.
 
-## Step 1: Build the plan
+## Step 1: Plan
 
 ```bash
 node .agents/skills/verify/scripts/affected.mjs
 ```
 
-(Add `--base <ref>` if given.) If it fails to find a merge base, run
-`git fetch origin main` and retry. The JSON plan has:
+(Add `--base <ref>` if given; if it can't find a merge base, run
+`git fetch origin main` and retry.) It prints a JSON plan:
 
 | Field | Use |
 |---|---|
-| `lintFiles` | Files to lint |
-| `jestFiles` | Files for `jest --findRelatedTests` |
-| `typetestTargets` | Packages with type tests to run |
-| `stories` | Story files to test and screenshot |
-| `visual.needed` | Whether tier 4 runs |
-| `changeset.status` | `present`, `missing`, `missing-empty` or `not-needed` |
-| `notes` | Warnings to include in the report |
+| `build.missing` | Build output the checks need that isn't there |
+| `lintFiles`, `jestFiles`, `typetestTargets`, `stories` | Inputs for each check |
+| `visual.needed` | Whether the visual check runs |
+| `changeset.status` | `present`, `not-needed`, `missing` or `missing-empty` |
+| `notes` | Pass these on as warnings |
 
 If `changed` is empty, report "Nothing to verify" and stop.
 
-## Step 2: Run the checks in tiers
+Then read the diff (`git diff` plus untracked files) and compare it with what
+the user said they changed and with the changeset summary. Tests only catch
+what someone thought to test; a change that edits the wrong thing often
+passes all of them. Report a mismatch between intent and diff as a ❌ with
+the evidence.
 
-Run tiers in order. **Stop at the end of the first tier with a failure** and
-report; the remaining tiers are `skipped (earlier tier failed)`. Within a
-tier, run every check so the caller sees all failures at once. Skip a check
-whose input list is empty.
+## Step 2: Prerequisites
 
-### Tier 1: Static
+If `build.needed` is true, run `pnpm build` once before any check. ESLint
+loads the repo's own plugin from its `dist/`, and Storybook imports the
+generated token CSS, so without the build both fail before checking anything.
+The output is git-ignored and an incremental build is quick. If the build
+itself fails, carry on: the checks that depend on it become ⚠️ env, with the
+build error.
+
+## Step 3: Fast checks (always run all of them)
+
+These take seconds to a few minutes. Run every one, even after a failure, so
+the caller sees all quick problems in one pass instead of one per round
+trip. Skip a check only when its input list is empty.
 
 ```bash
 pnpm lint:ci <lintFiles...>
@@ -66,8 +87,6 @@ pnpm lint:ci <lintFiles...>
 pnpm typecheck
 ```
 
-### Tier 2: Unit and type tests
-
 ```bash
 pnpm jest --findRelatedTests <jestFiles...>
 ```
@@ -76,82 +95,107 @@ pnpm jest --findRelatedTests <jestFiles...>
 pnpm typetest <typetestTargets...>
 ```
 
-### Tier 3: Stories and changeset
+If a Jest failure looks unrelated to the change (a timeout in another
+package, say), re-run just that test file once. Report it as ❌ if it fails
+again, or as a flaky-test warning if it passes.
+
+**Changeset** (from the plan; always evaluated, it costs nothing):
+
+- `present` / `not-needed` → ✅
+- `missing` → ❌. Shipped code changed in `changeset.packages` and there's no
+  changeset. CI requires one. Fix: add `.changeset/<name>.md` with a bump per
+  package (major: breaking API change, minor: new feature, patch: fix; see
+  "Versioning" in `CLAUDE.md`).
+- `missing-empty` → ❌. Only tests, stories or tooling changed. Fix: add an
+  empty changeset (`pnpm changeset --empty`).
+
+## Step 4: Slow checks (only if every fast check passed)
+
+The Storybook tests and the visual check take minutes, and their results
+mean little while lint, types or unit tests are broken. If any fast check is
+❌, mark these `skipped (fast checks failed)`. ⚠️ env results don't block
+them.
+
+### Storybook tests
 
 ```bash
 pnpm vitest run --project=storybook <stories...>
 ```
 
 This runs each story's play function and the axe a11y checks in Chromium.
+If it fails because Playwright can't find its browser ("Executable doesn't
+exist"), that's ⚠️ env. The fix is `pnpm exec playwright install chromium`;
+try it once.
 
-**Changeset** (from `changeset.status`, no command needed):
+### Visual check (only if `visual.needed`)
 
-- `present` / `not-needed`: pass.
-- `missing`: **fail**. Shipped code changed in `changeset.packages` with no
-  changeset. The fix is to add `.changeset/<name>.md` with a bump per package
-  (major for breaking API changes, minor for new features, patch for fixes;
-  see the Versioning section of `CLAUDE.md`).
-- `missing-empty`: **fail**. Only tests, stories or tooling changed. The fix
-  is an empty changeset (`pnpm changeset --empty`, or a `.changeset/<name>.md`
-  with empty front matter and a one-line summary).
-
-### Tier 4: Visual check (only if `visual.needed`)
-
-1. Check if Storybook is up:
+1. Is Storybook up?
    `curl -s http://localhost:6061/index.json -o /dev/null -w "%{http_code}"`.
-   If it is not `200`, start it with `pnpm start` **in the background** and
-   wait until `index.json` returns 200 (first start can take a few minutes).
-   Stop it when done if you started it.
-2. Screenshot the affected stories into the scratchpad (or a temp dir):
+   If not 200, start it in the background (`pnpm start`) and poll until it
+   is. The first start can take a few minutes. Stop it afterwards if you
+   started it.
+2. Screenshot the affected stories into the scratchpad or a temp dir:
 
    ```bash
    node .agents/skills/verify/scripts/screenshot-stories.mjs --out <dir> <stories...>
    ```
 
-   Each story gets `default` and `focus` (after one Tab) screenshots; the
-   first story per file also gets `rtl` and `syl-dark`.
-3. **Read every screenshot** and check for:
+   (`--url` if Storybook is on another port.) Each story gets `default` and
+   `focus` (after one Tab) shots. The first story per file also gets `rtl`
+   and `syl-dark`. The script falls back to any installed Chromium if
+   Playwright's expected build is missing.
+3. Look at every screenshot. If they all show the same error overlay, it's
+   ⚠️ env (usually missing build output). Otherwise check for:
    - Broken or empty rendering, overlapping or clipped content.
-   - Missing or wrong focus indicator in `focus` shots.
+   - A missing or wrong focus indicator in the `focus` shots.
    - RTL: layout mirrored, icons and spacing on the correct side.
-   - `syl-dark`: text readable, no hard-coded light colors.
-   - Anything inconsistent with what the change was meant to do.
-4. Any `errors` in `summary.json` (console or page errors) are failures.
+   - `syl-dark`: readable text, no hard-coded light colors.
+   - Whether the change is visible where the user expects it, in the themes
+     where it applies.
+4. `errors` in `summary.json` (console or page errors) are ❌.
 
-A visual problem is a **fail** with the screenshot path and a one-line
-description. Note anything doubtful as a `warning` rather than guessing.
+## Step 5: Report
 
-## Step 3: Report
-
-Return exactly this shape:
+Use exactly this shape:
 
 ```markdown
-## Verify: ✅ PASS | ❌ FAIL
+## Verify: ✅ PASS | ❌ FAIL | ⚠️ INCOMPLETE
 
 Base: <base> · Packages: <packages>
 
-| Tier | Check | Command | Result |
-|---|---|---|---|
-| 1 | Lint | `pnpm lint:ci …` | ✅ |
-| 1 | Types | `pnpm typecheck` | ❌ 2 errors |
-| 2 | Jest | — | skipped (earlier tier failed) |
-| … | | | |
+| Check | Command | Result |
+|---|---|---|
+| Intent | `git diff` | ✅ matches description |
+| Build | `pnpm build` | ✅ (was missing ESLint plugin dist) |
+| Lint | `pnpm lint:ci …` | ✅ |
+| Types | `pnpm typecheck` | ❌ 1 error |
+| Jest | `pnpm jest --findRelatedTests …` | ✅ 16 passed |
+| Changeset | — (plan) | ❌ missing for wonder-blocks-timing |
+| Storybook | — | skipped (fast checks failed) |
+| Visual | — | skipped (fast checks failed) |
 
 ### Failures
-<For each failure: file:line, the key output lines (not the whole log), and
-the most likely fix in one sentence.>
+<Per ❌: file:line, the key output lines (not the whole log), and the most
+likely fix in one sentence.>
+
+### Environment
+<Per ⚠️: the error and the setup fix.>
 
 ### Warnings
-<plan notes, doubtful visual findings>
+<plan notes, flaky tests, doubtful visual findings>
 
 ### Screenshots
-<paths, if tier 4 ran>
+<paths, if the visual check ran>
 ```
 
-Overall result is FAIL if any check failed, including a missing changeset.
+Overall result:
+- **FAIL** if any check is ❌ (including the changeset).
+- **INCOMPLETE** if nothing is ❌ but at least one check is ⚠️. Say which
+  checks still need to run.
+- **PASS** only if every check that applies is ✅.
 
 ## `--full` mode
 
-Skip the plan's file lists and run, in order: `pnpm test` (build, lint,
-typecheck, alex, Jest), `pnpm typetest`, `pnpm test:storybook:ci`, then the
-changeset check and tier 4 from the plan as above. Report in the same shape.
+Run Step 1 and Step 2, then `pnpm test` (build, lint, typecheck, alex, Jest),
+`pnpm typetest`, the changeset check, `pnpm test:storybook:ci`, and the
+visual check from the plan. Report in the same shape.

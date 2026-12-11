@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: missing-changeset-util-fix
+expected_outcome: |
+  Runs lint on timeout.ts, typecheck, and the related Jest tests, which catch two tests still expecting the old error message. Reports the missing changeset for @khanacademy/wonder-blocks-timing as a failure, so the overall result is FAIL. Does not run a visual check, because nothing that renders changed.

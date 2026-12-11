@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: type-error-in-component
+expected_outcome: |
+  Typecheck fails, and so does the Link unit test for navigation after beforeNav, because link.tsx passes `href.length` (a number) where a string is expected. Reports this with the file and line, gives an overall FAIL, and stops before the expensive checks (Storybook tests, visual check), marking them skipped because an earlier check failed.

@@ -62,7 +62,45 @@ const variants = (isFirst) => [
         : []),
 ];
 
-const browser = await chromium.launch();
+/**
+ * Launch Chromium. If the build this Playwright version expects isn't
+ * installed, fall back to another installed Chromium (from `CHROMIUM_PATH`,
+ * or the newest one in the Playwright browsers directory) rather than give up
+ * on the visual check.
+ */
+const launchBrowser = async () => {
+    try {
+        return await chromium.launch();
+    } catch (error) {
+        const dirs = [
+            process.env.PLAYWRIGHT_BROWSERS_PATH,
+            "/opt/pw-browsers",
+            path.join(process.env.HOME ?? "", ".cache/ms-playwright"),
+            path.join(process.env.HOME ?? "", "Library/Caches/ms-playwright"),
+        ].filter((d) => d && fs.existsSync(d));
+        const candidates = [
+            process.env.CHROMIUM_PATH,
+            ...dirs.flatMap((dir) =>
+                fs
+                    .readdirSync(dir)
+                    .filter((d) => /^chromium(_headless_shell)?-\d+$/.test(d))
+                    .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]))
+                    .flatMap((d) => [
+                        path.join(dir, d, "chrome-headless-shell-linux64/chrome-headless-shell"),
+                        path.join(dir, d, "chrome-linux/chrome"),
+                        path.join(dir, d, "chrome-linux64/chrome"),
+                    ]),
+            ),
+        ].filter((p) => p && fs.existsSync(p));
+        if (candidates.length === 0) {
+            throw error;
+        }
+        console.error(`Default Chromium unavailable; using ${candidates[0]}`);
+        return chromium.launch({executablePath: candidates[0]});
+    }
+};
+
+const browser = await launchBrowser();
 const summary = [];
 const missing = [];
 
