@@ -6,7 +6,7 @@ import InterceptRequests from "../intercept-requests";
 
 describe("InterceptRequests", () => {
     afterEach(() => {
-        jest.resetAllMocks();
+        rs.resetAllMocks();
     });
 
     it("should update context with fulfillRequest method", () => {
@@ -16,7 +16,7 @@ describe("InterceptRequests", () => {
         const props = {
             interceptor: fakeHandler,
         } as const;
-        const captureContextFn = jest.fn();
+        const captureContextFn = rs.fn();
 
         // Act
         render(
@@ -33,9 +33,9 @@ describe("InterceptRequests", () => {
 
     it("should override parent InterceptRequests", () => {
         // Arrange
-        const fakeHandler1 = jest.fn();
-        const fakeHandler2 = jest.fn();
-        const captureContextFn = jest.fn();
+        const fakeHandler1 = rs.fn();
+        const fakeHandler2 = rs.fn();
+        const captureContextFn = rs.fn();
 
         // Act
         render(

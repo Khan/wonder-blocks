@@ -6,7 +6,7 @@ describe("#mockRequester", () => {
         // Arrange
 
         // Act
-        const result = mockRequester(jest.fn(), jest.fn());
+        const result = mockRequester(rs.fn(), rs.fn());
 
         // Assert
         expect(result).toBeInstanceOf(Function);
@@ -16,7 +16,7 @@ describe("#mockRequester", () => {
         // Arrange
 
         // Act
-        const result = mockRequester(jest.fn(), jest.fn());
+        const result = mockRequester(rs.fn(), rs.fn());
 
         // Assert
         expect(result).toHaveProperty("mockOperation", expect.any(Function));
@@ -26,7 +26,7 @@ describe("#mockRequester", () => {
         // Arrange
 
         // Act
-        const result = mockRequester(jest.fn(), jest.fn());
+        const result = mockRequester(rs.fn(), rs.fn());
 
         // Assert
         expect(result).toHaveProperty(
@@ -39,7 +39,7 @@ describe("#mockRequester", () => {
         // Arrange
 
         // Act
-        const result = mockRequester(jest.fn(), jest.fn());
+        const result = mockRequester(rs.fn(), rs.fn());
 
         // Assert
         expect(result).toHaveProperty("configure", expect.any(Function));
@@ -48,7 +48,7 @@ describe("#mockRequester", () => {
     it("should reject with helpful details formatted by operationToString if no matching mock is found", async () => {
         // Arrange
         const mockFn = mockRequester(
-            jest.fn(),
+            rs.fn(),
             (...args: any) => `TEST FORMATTING: ${JSON.stringify(args)}`,
         );
 
@@ -57,16 +57,16 @@ describe("#mockRequester", () => {
 
         // Assert
         await expect(underTest).rejects.toThrowErrorMatchingInlineSnapshot(`
-            "No matching mock response found for request:
-                TEST FORMATTING: ["any","arguments",{"we":{"want":42}}]"
+          [Error: No matching mock response found for request:
+              TEST FORMATTING: ["any","arguments",{"we":{"want":42}}]]
         `);
     });
 
     describe("mockOperation", () => {
         it("should invoke matcher with mock for a request", async () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(true);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(true);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -89,8 +89,8 @@ describe("#mockRequester", () => {
 
         it("should return mocked operation response if matcher returns true", async () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(true);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(true);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -107,11 +107,11 @@ describe("#mockRequester", () => {
 
         it("should skip mock if matcher returns false and try more mocks", async () => {
             // Arrange
-            const matcher = jest
+            const matcher = rs
                 .fn()
                 .mockReturnValueOnce(false)
                 .mockReturnValueOnce(true);
-            const operationToString = jest.fn();
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -134,8 +134,8 @@ describe("#mockRequester", () => {
     describe("mockOperationOnce", () => {
         it("should invoke matcher with mock for a request", async () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(true);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(true);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -158,8 +158,8 @@ describe("#mockRequester", () => {
 
         it("should match once", async () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(true);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(true);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -176,8 +176,8 @@ describe("#mockRequester", () => {
 
         it("should only match once", async () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(true);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(true);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -196,11 +196,11 @@ describe("#mockRequester", () => {
 
         it("should skip mock if matcher returns false and try more mocks", async () => {
             // Arrange
-            const matcher = jest
+            const matcher = rs
                 .fn()
                 .mockReturnValueOnce(false)
                 .mockReturnValueOnce(true);
-            const operationToString = jest.fn();
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -223,8 +223,8 @@ describe("#mockRequester", () => {
     describe("configure", () => {
         it("should reject promise on unmocked requests by default", async () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(false);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(false);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -232,15 +232,15 @@ describe("#mockRequester", () => {
 
             // Assert
             await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
-                "No matching mock response found for request:
-                    undefined"
+              [Error: No matching mock response found for request:
+                  undefined]
             `);
         });
 
         it("should cause hard fail on unmocked requests when hardFailOnUnmockedRequests is set to true", () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(false);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(false);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -249,15 +249,15 @@ describe("#mockRequester", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(`
-                "No matching mock response found for request:
-                    undefined"
+              [Error: No matching mock response found for request:
+                  undefined]
             `);
         });
 
         it("should reject promise on unmocked requests when hardFailOnUnmockedRequests is set to false ", async () => {
             // Arrange
-            const matcher = jest.fn().mockReturnValue(false);
-            const operationToString = jest.fn();
+            const matcher = rs.fn().mockReturnValue(false);
+            const operationToString = rs.fn();
             const mockFn = mockRequester(matcher, operationToString);
 
             // Act
@@ -266,8 +266,8 @@ describe("#mockRequester", () => {
 
             // Assert
             await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(`
-                "No matching mock response found for request:
-                    undefined"
+              [Error: No matching mock response found for request:
+                  undefined]
             `);
         });
     });

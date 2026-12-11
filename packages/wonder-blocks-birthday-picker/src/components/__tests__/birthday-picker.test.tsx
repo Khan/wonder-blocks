@@ -1,6 +1,5 @@
 import * as React from "react";
 import {render, screen} from "@testing-library/react";
-import * as DateMock from "jest-date-mock";
 import {userEvent, PointerEventsCheckLevel} from "@testing-library/user-event";
 import {Temporal} from "temporal-polyfill";
 
@@ -13,12 +12,12 @@ import BirthdayPicker from "../birthday-picker";
 
 import type {Labels} from "../birthday-picker";
 
-jest.mock("react-popper", () => ({
-    ...jest.requireActual("react-popper"),
-    Popper: jest.fn().mockImplementation(({children}) => {
+rs.mock("react-popper", () => ({
+    ...rs.requireActual("react-popper"),
+    Popper: rs.fn().mockImplementation(({children}) => {
         // Mock `isReferenceHidden` to always return false (or true for testing visibility)
         return children({
-            ref: jest.fn(),
+            ref: rs.fn(),
             style: {},
             placement: "bottom",
             isReferenceHidden: false, // Mocking isReferenceHidden
@@ -29,9 +28,14 @@ jest.mock("react-popper", () => ({
 describe("BirthdayPicker", () => {
     const today = new Date("2021-07-19T09:30:00Z");
 
+    afterEach(() => {
+        // Undo `rs.setSystemTime()`.
+        rs.useRealTimers();
+    });
+
     describe("render", () => {
         beforeEach(() => {
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
         });
 
         it("renders without a default value", async () => {
@@ -95,7 +99,7 @@ describe("BirthdayPicker", () => {
 
         it("renders with a invalid default future value", async () => {
             // Arrange
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
             const defaultValue = Temporal.Now.plainDateISO()
                 .add({days: 1})
                 .toString();
@@ -269,18 +273,12 @@ describe("BirthdayPicker", () => {
         it("ignores changes to defaultValue after the initial render", async () => {
             // Arrange
             const {rerender} = render(
-                <BirthdayPicker
-                    defaultValue="2017-07-17"
-                    onChange={jest.fn()}
-                />,
+                <BirthdayPicker defaultValue="2017-07-17" onChange={rs.fn()} />,
             );
 
             // Act
             rerender(
-                <BirthdayPicker
-                    defaultValue="2018-08-09"
-                    onChange={jest.fn()}
-                />,
+                <BirthdayPicker defaultValue="2018-08-09" onChange={rs.fn()} />,
             );
 
             // Assert
@@ -300,7 +298,7 @@ describe("BirthdayPicker", () => {
             const {rerender} = render(
                 <BirthdayPicker
                     labels={{...labels, month: "Initial month"}}
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -308,7 +306,7 @@ describe("BirthdayPicker", () => {
             rerender(
                 <BirthdayPicker
                     labels={{...labels, month: "Updated month"}}
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -322,7 +320,7 @@ describe("BirthdayPicker", () => {
     describe("onChange", () => {
         it("onChange triggers when a new value is selected", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             render(<BirthdayPicker onChange={onChange} />);
 
@@ -365,7 +363,7 @@ describe("BirthdayPicker", () => {
 
         it("onChange triggers multiple times when a new value is selected", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(<BirthdayPicker onChange={onChange} />);
             // Pick one date
             await userEvent.click(
@@ -425,7 +423,7 @@ describe("BirthdayPicker", () => {
 
         it("onChange triggers when a new value is selected after a default value is set", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             render(
                 <BirthdayPicker
@@ -466,7 +464,7 @@ describe("BirthdayPicker", () => {
 
         it("onChange triggers with null when an invalid value is selected after a default value is set", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <BirthdayPicker
                     defaultValue="2017-07-17"
@@ -494,12 +492,9 @@ describe("BirthdayPicker", () => {
 
         it("clears the error when a valid value is selected after an invalid default value", async () => {
             // Arrange - default to tomorrow (a future date), so the error is shown
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
             render(
-                <BirthdayPicker
-                    defaultValue="2021-07-20"
-                    onChange={jest.fn()}
-                />,
+                <BirthdayPicker defaultValue="2021-07-20" onChange={rs.fn()} />,
             );
             await screen.findByRole("alert");
 
@@ -517,7 +512,7 @@ describe("BirthdayPicker", () => {
 
         it("onChange triggers only one null when multiple invalid values are selected after a default value is set", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             render(
                 <BirthdayPicker
@@ -541,7 +536,7 @@ describe("BirthdayPicker", () => {
 
         it("onChange triggers the last day of the month when monthYearOnly is set", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             render(<BirthdayPicker monthYearOnly={true} onChange={onChange} />);
 
@@ -569,7 +564,7 @@ describe("BirthdayPicker", () => {
 
         it("onChange triggers the last day of month when defaultValue and monthYearOnly are set", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             render(
                 <BirthdayPicker
@@ -611,7 +606,7 @@ describe("BirthdayPicker", () => {
         };
 
         beforeEach(() => {
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
         });
 
         it.each(["Month", "Day", "Year"])(
@@ -699,7 +694,7 @@ describe("BirthdayPicker", () => {
         };
 
         beforeEach(() => {
-            DateMock.advanceTo(today);
+            rs.setSystemTime(today);
         });
 
         it.each([
@@ -886,12 +881,12 @@ describe("BirthdayPicker", () => {
          */
         it.skip("should find and select an item using the keyboard", async () => {
             // Arrange
-            jest.useFakeTimers();
+            rs.useFakeTimers();
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
                 pointerEventsCheck: PointerEventsCheckLevel.Never,
             });
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             const lastYear = String(new Date().getFullYear() - 1);
 
             render(<BirthdayPicker onChange={onChange} />);
@@ -900,17 +895,17 @@ describe("BirthdayPicker", () => {
             // Focus on the month selector
             await ue.tab();
             await ue.keyboard("Jul");
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Focus on the day selector
             await ue.tab();
             await ue.keyboard("5");
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Focus on the year selector
             await ue.tab();
             await ue.keyboard(lastYear);
-            jest.advanceTimersByTime(501);
+            rs.advanceTimersByTime(501);
 
             // Assert
             expect(onChange).toHaveBeenCalledWith(`${lastYear}-07-05`);

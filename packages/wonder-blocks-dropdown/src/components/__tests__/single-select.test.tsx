@@ -27,18 +27,18 @@ const doRender = (element: React.ReactElement) => {
     return {
         ...render(element),
         userEvent: ue.setup({
-            advanceTimers: jest.advanceTimersByTime,
+            advanceTimers: rs.advanceTimersByTime,
             pointerEventsCheck: PointerEventsCheckLevel.Never,
         }),
     };
 };
 
-jest.mock("react-popper", () => ({
-    ...jest.requireActual("react-popper"),
-    Popper: jest.fn().mockImplementation(({children}) => {
+rs.mock("react-popper", () => ({
+    ...rs.requireActual("react-popper"),
+    Popper: rs.fn().mockImplementation(({children}) => {
         // Mock `isReferenceHidden` to always return false (or true for testing visibility)
         return children({
-            ref: jest.fn(),
+            ref: rs.fn(),
             style: {},
             placement: "bottom",
             isReferenceHidden: false, // Mocking isReferenceHidden
@@ -47,23 +47,23 @@ jest.mock("react-popper", () => ({
 }));
 
 describe("SingleSelect", () => {
-    const onChange = jest.fn();
+    const onChange = rs.fn();
 
     beforeEach(() => {
-        window.scrollTo = jest.fn();
+        window.scrollTo = rs.fn();
 
         // We mock console.error() because React logs a bunch of errors pertaining
         // to the use href="javascript:void(0);".
-        jest.spyOn(console, "error").mockImplementation(() => {});
+        rs.spyOn(console, "error").mockImplementation(() => {});
 
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
 
     afterEach(() => {
         // @ts-expect-error [FEI-5019] - TS2339 - Property 'mockClear' does not exist on type '{ (options?: ScrollToOptions | undefined): void; (x: number, y: number): void; } & { (options?: ScrollToOptions | undefined): void; (x: number, y: number): void; }'.
         window.scrollTo.mockClear();
         onChange.mockReset();
-        jest.spyOn(console, "error").mockReset();
+        rs.spyOn(console, "error").mockReset();
     });
 
     describe("uncontrolled", () => {
@@ -81,7 +81,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                     >
                         <OptionItem label="Toggle A" value="toggle_a" />
                         <OptionItem label="Toggle B" value="toggle_b" />
@@ -100,7 +100,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         aria-label="Select a thing"
                     >
                         <OptionItem label="" value="" />
@@ -121,7 +121,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         aria-label="Select a thing"
                         selectedValue="toggle_a"
                     >
@@ -143,7 +143,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         selectedValue=""
                     >
                         <OptionItem label="" value="" />
@@ -164,7 +164,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         selectedValue="toggle_a"
                     >
                         <OptionItem label="Toggle A" value="toggle_a" />
@@ -184,7 +184,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         selectedValue="toggle_a"
                     >
                         <OptionItem
@@ -212,7 +212,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         selectedValue="toggle_a"
                         showOpenerLabelAsText={false}
                     >
@@ -255,7 +255,7 @@ describe("SingleSelect", () => {
 
             it("should not submit a surrounding form when clicked", async () => {
                 // Arrange
-                const submit = jest.fn();
+                const submit = rs.fn();
                 const {userEvent} = doRender(
                     <form
                         onSubmit={() => {
@@ -265,7 +265,7 @@ describe("SingleSelect", () => {
                         <SingleSelect
                             aria-label="Choose"
                             placeholder="Default placeholder"
-                            onChange={jest.fn()}
+                            onChange={rs.fn()}
                             selectedValue="toggle_a"
                             showOpenerLabelAsText={false}
                         >
@@ -370,7 +370,7 @@ describe("SingleSelect", () => {
 
         describe("keyboard", () => {
             beforeEach(() => {
-                jest.useFakeTimers();
+                rs.useFakeTimers();
             });
 
             describe.each([{key: "{Enter}"}, {key: " "}])(
@@ -501,7 +501,7 @@ describe("SingleSelect", () => {
                 // Act
                 // find first occurrence
                 await userEvent.keyboard("or");
-                jest.advanceTimersByTime(501);
+                rs.advanceTimersByTime(501);
 
                 // Assert
                 expect(onChange).toHaveBeenCalledWith("orange");
@@ -528,7 +528,7 @@ describe("SingleSelect", () => {
                 // Try to find first occurrence but it should not be found
                 // as we have disabled type ahead.
                 await userEvent.keyboard("or");
-                jest.advanceTimersByTime(501);
+                rs.advanceTimersByTime(501);
 
                 // Assert
                 expect(onChange).not.toHaveBeenCalled();
@@ -590,7 +590,7 @@ describe("SingleSelect", () => {
 
         it("opens the menu when the parent updates its state", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -606,7 +606,7 @@ describe("SingleSelect", () => {
 
         it("closes the menu when the parent updates its state", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -625,7 +625,7 @@ describe("SingleSelect", () => {
 
         it("should still allow the opener to open the menu", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -678,8 +678,8 @@ describe("SingleSelect", () => {
                 <SingleSelect
                     aria-label="Custom opener"
                     placeholder="e.g. item 1"
-                    onChange={jest.fn()}
-                    opener={(eventState: any) => <button onClick={jest.fn()} />}
+                    onChange={rs.fn()}
+                    opener={(eventState: any) => <button onClick={rs.fn()} />}
                 >
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
@@ -700,11 +700,11 @@ describe("SingleSelect", () => {
                 <SingleSelect
                     aria-label="Not winning the label race"
                     placeholder="Choose an item"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={(eventState: any) => (
                         <button
                             aria-label="Custom opener button"
-                            onClick={jest.fn()}
+                            onClick={rs.fn()}
                         />
                     )}
                 >
@@ -725,11 +725,11 @@ describe("SingleSelect", () => {
             // Arrange
             const {userEvent} = doRender(
                 <SingleSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     placeholder="custom opener"
                     testId="openTest"
                     opener={(eventState: any) => (
-                        <button aria-label="Search" onClick={jest.fn()}>
+                        <button aria-label="Search" onClick={rs.fn()}>
                             Search
                         </button>
                     )}
@@ -752,7 +752,7 @@ describe("SingleSelect", () => {
 
         it("should not submit a surrounding form when a custom opener is clicked", async () => {
             // Arrange
-            const submit = jest.fn();
+            const submit = rs.fn();
             const {userEvent} = doRender(
                 <form
                     onSubmit={() => {
@@ -762,7 +762,7 @@ describe("SingleSelect", () => {
                     <SingleSelect
                         aria-label="Choose"
                         placeholder="Select an option"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         selectedValue="toggle_a"
                         showOpenerLabelAsText={false}
                         opener={(eventState: any) => (
@@ -793,11 +793,11 @@ describe("SingleSelect", () => {
 
         it("calls the custom onClick handler", async () => {
             // Arrange
-            const onClickMock = jest.fn();
+            const onClickMock = rs.fn();
 
             const {userEvent} = doRender(
                 <SingleSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     placeholder="custom opener"
                     opener={() => (
                         <button
@@ -847,9 +847,9 @@ describe("SingleSelect", () => {
                 <SingleSelect
                     placeholder="Custom placeholder"
                     testId="openTest"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={({text}: any) => (
-                        <button onClick={jest.fn()}>{text}</button>
+                        <button onClick={rs.fn()}>{text}</button>
                     )}
                 >
                     <OptionItem label="Toggle A" value="toggle_a" />
@@ -889,7 +889,7 @@ describe("SingleSelect", () => {
                                 selectedValue={this.state.selectedValue}
                                 placeholder="Custom placeholder"
                                 opener={({text}: any) => (
-                                    <button onClick={jest.fn()}>{text}</button>
+                                    <button onClick={rs.fn()}>{text}</button>
                                 )}
                             >
                                 <OptionItem label="Toggle A" value="toggle_a" />
@@ -1148,7 +1148,7 @@ describe("SingleSelect", () => {
     describe("a11y > Live region", () => {
         let announceMessageSpy: any;
         beforeAll(() => {
-            announceMessageSpy = jest.spyOn(
+            announceMessageSpy = rs.spyOn(
                 require("@khanacademy/wonder-blocks-announcer"),
                 "announceMessage",
             );
@@ -1537,7 +1537,7 @@ describe("SingleSelect", () => {
                 "announces $expected when given $case",
                 async ({labels, expected}) => {
                     // Arrange
-                    const announceMessageSpy = jest.spyOn(
+                    const announceMessageSpy = rs.spyOn(
                         require("@khanacademy/wonder-blocks-announcer"),
                         "announceMessage",
                     );
@@ -1565,7 +1565,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                 >
                     <OptionItem label="item 1" value="1" />
@@ -1587,7 +1587,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -1614,7 +1614,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -1636,7 +1636,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -1658,7 +1658,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     disabled={true}
                     opened={true}
                 >
@@ -1677,7 +1677,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -1705,7 +1705,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 >
                     <OptionItem label="item 1" value="1" disabled={true} />
                     <OptionItem label="item 2" value="2" disabled={true} />
@@ -1738,7 +1738,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                 >
                     <OptionItem label="item 1" value="1" />
@@ -1760,7 +1760,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -1787,7 +1787,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -1809,7 +1809,7 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Default placeholder"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -1829,7 +1829,7 @@ describe("SingleSelect", () => {
         it("Should auto-generate an id for the opener if `id` prop is not provided", async () => {
             // Arrange
             doRender(
-                <SingleSelect placeholder="Choose" onChange={jest.fn()}>
+                <SingleSelect placeholder="Choose" onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </SingleSelect>,
@@ -1846,7 +1846,7 @@ describe("SingleSelect", () => {
             // Arrange
             const id = "test-id";
             doRender(
-                <SingleSelect placeholder="Choose" onChange={jest.fn()} id={id}>
+                <SingleSelect placeholder="Choose" onChange={rs.fn()} id={id}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </SingleSelect>,
@@ -1862,7 +1862,7 @@ describe("SingleSelect", () => {
         it("Should auto-generate an id for the dropdown if `dropdownId` prop is not provided", async () => {
             // Arrange
             const {userEvent} = doRender(
-                <SingleSelect placeholder="Choose" onChange={jest.fn()}>
+                <SingleSelect placeholder="Choose" onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </SingleSelect>,
@@ -1885,7 +1885,7 @@ describe("SingleSelect", () => {
             const {userEvent} = doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     dropdownId={dropdownId}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -1912,7 +1912,7 @@ describe("SingleSelect", () => {
             const {userEvent} = doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     dropdownId={dropdownId}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -1933,7 +1933,7 @@ describe("SingleSelect", () => {
         it("Should set the `aria-controls` attribute on the default opener to the auto-generated dropdownId", async () => {
             // Arrange
             const {userEvent} = doRender(
-                <SingleSelect placeholder="Choose" onChange={jest.fn()}>
+                <SingleSelect placeholder="Choose" onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </SingleSelect>,
@@ -1955,10 +1955,10 @@ describe("SingleSelect", () => {
             const {userEvent} = doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     dropdownId={dropdownId}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -1981,9 +1981,9 @@ describe("SingleSelect", () => {
             const {userEvent} = doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -2009,7 +2009,7 @@ describe("SingleSelect", () => {
                 <LabeledField
                     label="Students"
                     field={
-                        <SingleSelect placeholder="Choose" onChange={jest.fn()}>
+                        <SingleSelect placeholder="Choose" onChange={rs.fn()}>
                             <OptionItem label="item 1" value="1" />
                             <OptionItem label="item 2" value="2" />
                         </SingleSelect>
@@ -2036,7 +2036,7 @@ describe("SingleSelect", () => {
                     <SingleSelect
                         id="select"
                         placeholder="Choose"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                     >
                         <OptionItem label="item 1" value="1" />
                         <OptionItem label="item 2" value="2" />
@@ -2058,7 +2058,7 @@ describe("SingleSelect", () => {
             const {userEvent} = doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     aria-label="Students"
                 >
                     <OptionItem label="item 1" value="1" />
@@ -2082,7 +2082,7 @@ describe("SingleSelect", () => {
                     <span id="external-label">Students</span>
                     <SingleSelect
                         placeholder="Choose"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         aria-labelledby="external-label"
                     >
                         <OptionItem label="item 1" value="1" />
@@ -2105,7 +2105,7 @@ describe("SingleSelect", () => {
         it("should have aria-haspopup set on the opener", async () => {
             // Arrange
             doRender(
-                <SingleSelect placeholder="Choose" onChange={jest.fn()}>
+                <SingleSelect placeholder="Choose" onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </SingleSelect>,
@@ -2123,9 +2123,9 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -2145,7 +2145,7 @@ describe("SingleSelect", () => {
         it("should have aria-expanded=false when closed", async () => {
             // Arrange
             doRender(
-                <SingleSelect placeholder="Choose" onChange={jest.fn()}>
+                <SingleSelect placeholder="Choose" onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </SingleSelect>,
@@ -2161,7 +2161,7 @@ describe("SingleSelect", () => {
         it("updates the aria-expanded value when opening", async () => {
             // Arrange
             const {userEvent} = doRender(
-                <SingleSelect placeholder="Choose" onChange={jest.fn()}>
+                <SingleSelect placeholder="Choose" onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </SingleSelect>,
@@ -2180,9 +2180,9 @@ describe("SingleSelect", () => {
             doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -2202,9 +2202,9 @@ describe("SingleSelect", () => {
             const {userEvent} = doRender(
                 <SingleSelect
                     placeholder="Choose"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -2233,7 +2233,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Choose"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         error={error}
                     />,
                 );
@@ -2257,10 +2257,10 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         placeholder="Choose"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         error={error}
                         opener={() => (
-                            <button aria-label="Search" onClick={jest.fn()} />
+                            <button aria-label="Search" onClick={rs.fn()} />
                         )}
                     />,
                 );
@@ -2276,14 +2276,14 @@ describe("SingleSelect", () => {
 
     describe("a11y > violations", () => {
         afterEach(() => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
         });
 
         it("should not have any violations", async () => {
             // Arrange
             const {container} = doRender(
                 <SingleSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opened={true}
                     placeholder="Choose"
                     aria-label="Choose"
@@ -2296,10 +2296,10 @@ describe("SingleSelect", () => {
             // Act
             // Flush any pending timers before switching to real timers
             // https://testing-library.com/docs/using-fake-timers/
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             // Use real timers for the jest-axe check otherwise the test will timeout
             // https://github.com/dequelabs/axe-core/issues/3055
-            jest.useRealTimers();
+            rs.useRealTimers();
 
             // Assert
             await expect(container).toHaveNoA11yViolations();
@@ -2309,7 +2309,7 @@ describe("SingleSelect", () => {
             // Arrange
             const {container} = doRender(
                 <SingleSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opened={true}
                     placeholder="Choose"
                     aria-label="Choose"
@@ -2322,10 +2322,10 @@ describe("SingleSelect", () => {
             // Act
             // Flush any pending timers before switching to real timers
             // https://testing-library.com/docs/using-fake-timers/
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             // Use real timers for the jest-axe check otherwise the test will timeout
             // https://github.com/dequelabs/axe-core/issues/3055
-            jest.useRealTimers();
+            rs.useRealTimers();
 
             // Assert
             await expect(container).toHaveNoA11yViolations();
@@ -2355,7 +2355,7 @@ describe("SingleSelect", () => {
         describe("when a value is selected", () => {
             it("should call validate prop", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledSingleSelect validate={validate} />,
                 );
@@ -2371,7 +2371,7 @@ describe("SingleSelect", () => {
             it("should call onValidate prop", async () => {
                 // Arrange
                 const errorMessage = "error";
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledSingleSelect
                         validate={() => errorMessage}
@@ -2411,7 +2411,7 @@ describe("SingleSelect", () => {
                     <ControlledSingleSelect
                         validate={() => "Error"}
                         opener={() => (
-                            <button aria-label="Search" onClick={jest.fn()} />
+                            <button aria-label="Search" onClick={rs.fn()} />
                         )}
                     />,
                 );
@@ -2429,7 +2429,7 @@ describe("SingleSelect", () => {
         describe("validation on mount", () => {
             it("should validate twice when first rendered if there is a selected value (once on initalization, once after mount)", () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 // Act
                 doRender(
                     <ControlledSingleSelect
@@ -2484,7 +2484,7 @@ describe("SingleSelect", () => {
             it("should not validate on mount if there is no selected value", () => {
                 // Arrange
                 // Act
-                const validate = jest.fn();
+                const validate = rs.fn();
                 doRender(
                     <ControlledSingleSelect
                         validate={validate}
@@ -2565,7 +2565,7 @@ describe("SingleSelect", () => {
                 it("should call onValidate prop", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledSingleSelect
                             onValidate={onValidate}
@@ -2618,16 +2618,13 @@ describe("SingleSelect", () => {
                 it("should call onValidate prop with a custom opener", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledSingleSelect
                             onValidate={onValidate}
                             required={requiredMessage}
                             opener={() => (
-                                <button
-                                    aria-label="Search"
-                                    onClick={jest.fn()}
-                                />
+                                <button aria-label="Search" onClick={rs.fn()} />
                             )}
                         />,
                     );
@@ -2648,10 +2645,7 @@ describe("SingleSelect", () => {
                     const {userEvent} = doRender(
                         <ControlledSingleSelect
                             opener={() => (
-                                <button
-                                    aria-label="Search"
-                                    onClick={jest.fn()}
-                                />
+                                <button aria-label="Search" onClick={rs.fn()} />
                             )}
                             required={requiredMessage}
                         />,
@@ -2674,10 +2668,7 @@ describe("SingleSelect", () => {
                     doRender(
                         <ControlledSingleSelect
                             opener={() => (
-                                <button
-                                    aria-label="Search"
-                                    onClick={jest.fn()}
-                                />
+                                <button aria-label="Search" onClick={rs.fn()} />
                             )}
                             required={requiredMessage}
                         />,
@@ -2694,7 +2685,7 @@ describe("SingleSelect", () => {
                 it("should not call onValidate prop if it is disabled", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledSingleSelect
                             onValidate={onValidate}
@@ -2735,7 +2726,7 @@ describe("SingleSelect", () => {
             describe("opening and closing the dropdown without picking a value", () => {
                 it("should call the onValidate prop when it is closed", async () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const requiredMessage = "Required field";
                     const {userEvent} = doRender(
                         <ControlledSingleSelect
@@ -2775,7 +2766,7 @@ describe("SingleSelect", () => {
                 it("should not call the onValidate prop when it is only opened", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledSingleSelect
                             required={requiredMessage}
@@ -2812,7 +2803,7 @@ describe("SingleSelect", () => {
                 it("should call the onValidate prop", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledSingleSelect
                             onValidate={onValidate}
@@ -2855,7 +2846,7 @@ describe("SingleSelect", () => {
                 it("should not call onValidate if there is no selected value on the initial render", () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     // Act
                     doRender(
                         <ControlledSingleSelect
@@ -2870,7 +2861,7 @@ describe("SingleSelect", () => {
                 it("should call onValidate with null if there is a selected value on the initial render", () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
 
                     // Act
                     doRender(
@@ -2931,7 +2922,7 @@ describe("SingleSelect", () => {
 
             it("should use the default required error message if required is set to true", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledSingleSelect
                         onValidate={onValidate}
@@ -2962,7 +2953,7 @@ describe("SingleSelect", () => {
                 doRender(
                     <SingleSelect
                         readOnly={true}
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         placeholder="Choose"
                         opener={opener}
                     >
@@ -2985,7 +2976,7 @@ describe("SingleSelect", () => {
                     <SingleSelect
                         readOnly={true}
                         opened={true}
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         placeholder="Choose"
                         opener={opener}
                     >
@@ -3003,7 +2994,7 @@ describe("SingleSelect", () => {
                 const {userEvent} = doRender(
                     <SingleSelect
                         readOnly={true}
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         placeholder="Choose"
                         opener={opener}
                     >
@@ -3032,7 +3023,7 @@ describe("SingleSelect", () => {
                     const {userEvent} = doRender(
                         <SingleSelect
                             readOnly={true}
-                            onChange={jest.fn()}
+                            onChange={rs.fn()}
                             placeholder="Choose"
                             opener={opener}
                         >
@@ -3057,7 +3048,7 @@ describe("SingleSelect", () => {
                 const {userEvent} = doRender(
                     <SingleSelect
                         placeholder="Default placeholder"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         testId="select-focus-test"
                         readOnly={true}
                         opener={opener}

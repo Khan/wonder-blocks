@@ -32,17 +32,17 @@ describe("getStringForKey", () => {
 
 describe("debounce", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
 
     it("should call the debounced function", () => {
         // Arrange
-        const callbackFnMock = jest.fn();
+        const callbackFnMock = rs.fn();
         const debounced = debounce(callbackFnMock, 500);
 
         // Act
         debounced();
-        jest.advanceTimersByTime(501);
+        rs.advanceTimersByTime(501);
 
         // Assert
         expect(callbackFnMock).toHaveBeenCalled();
@@ -50,14 +50,14 @@ describe("debounce", () => {
 
     it("should call the debounced function only once", () => {
         // Arrange
-        const callbackFnMock = jest.fn();
+        const callbackFnMock = rs.fn();
         const debounced = debounce(callbackFnMock, 500);
 
         // Act
         debounced();
         debounced();
         debounced();
-        jest.advanceTimersByTime(501);
+        rs.advanceTimersByTime(501);
 
         // Assert
         expect(callbackFnMock).toHaveBeenCalledTimes(1);
@@ -65,14 +65,14 @@ describe("debounce", () => {
 
     it("should execute the last call with the exact args", () => {
         // Arrange
-        const callbackFnMock = jest.fn();
+        const callbackFnMock = rs.fn();
         const debounced = debounce(callbackFnMock, 500);
 
         // Act
         debounced("a");
         debounced("ab");
         debounced("abc");
-        jest.advanceTimersByTime(501);
+        rs.advanceTimersByTime(501);
 
         // Assert
         expect(callbackFnMock).toHaveBeenCalledWith("abc");

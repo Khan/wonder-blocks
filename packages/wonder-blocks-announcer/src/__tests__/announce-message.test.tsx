@@ -4,13 +4,13 @@ import Announcer, {REMOVAL_TIMEOUT_DELAY} from "../announcer";
 import {AnnounceMessageButton} from "./components/announce-message-button";
 import {announceMessage} from "../announce-message";
 
-jest.useFakeTimers();
-jest.spyOn(global, "setTimeout");
+rs.useFakeTimers();
+rs.spyOn(global, "setTimeout");
 
 describe("Announcer.announceMessage", () => {
     afterEach(() => {
         const announcer = Announcer.getInstance();
-        jest.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
+        rs.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
         announcer.reset();
     });
 
@@ -24,7 +24,7 @@ describe("Announcer.announceMessage", () => {
             initialTimeout: 0,
             debounceThreshold: 0,
         });
-        jest.advanceTimersByTime(500);
+        rs.advanceTimersByTime(500);
 
         // ASSERT
         await expect(announcement1Id).resolves.toBe("wbARegion-polite1");
@@ -86,7 +86,7 @@ describe("Announcer.announceMessage", () => {
         const button = screen.getAllByRole("button");
         button[0].click();
 
-        jest.advanceTimersByTime(250);
+        rs.advanceTimersByTime(250);
 
         // ASSERT: check messages were appended to elements
         // The second region will be targeted first
@@ -124,7 +124,7 @@ describe("Announcer.announceMessage", () => {
         const button = screen.getAllByRole("button");
         button[0].click();
 
-        jest.advanceTimersByTime(250);
+        rs.advanceTimersByTime(250);
 
         // ASSERT: check messages were appended to elements
         // The second region will be targeted first
@@ -133,7 +133,7 @@ describe("Announcer.announceMessage", () => {
             expect(message1Region).toHaveTextContent(rainierMsg);
         });
         button[1].click();
-        jest.advanceTimersByTime(250);
+        rs.advanceTimersByTime(250);
 
         const message2Region = screen.queryByTestId("wbARegion-assertive0");
         await waitFor(() => {
@@ -155,7 +155,7 @@ describe("Announcer.announceMessage", () => {
         const message1Region = screen.queryByTestId("wbARegion-polite1");
 
         // Assert
-        jest.advanceTimersByTime(500);
+        rs.advanceTimersByTime(500);
         expect(message1Region).toHaveTextContent(message1);
 
         // This functional setTimeout (2) for the debounce comes after an initialTimeout
@@ -166,7 +166,7 @@ describe("Announcer.announceMessage", () => {
             5250,
         );
 
-        jest.advanceTimersByTime(5250);
+        rs.advanceTimersByTime(5250);
         await waitFor(() => {
             expect(screen.queryByText(message1)).not.toBeInTheDocument();
         });
@@ -187,7 +187,7 @@ describe("Announcer.announceMessage", () => {
 
         afterEach(() => {
             const announcer = Announcer.getInstance();
-            jest.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
+            rs.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
             announcer.detachAnnouncerFromModal(modalElement);
             announcer.reset();
             modalElement.remove();
@@ -204,7 +204,7 @@ describe("Announcer.announceMessage", () => {
                 debounceThreshold: 0,
             });
 
-            jest.advanceTimersByTime(250);
+            rs.advanceTimersByTime(250);
 
             // ASSERT
             const modalAnnouncer = screen.queryByTestId(/^wbAnnounce-modal/);
@@ -237,7 +237,7 @@ describe("Announcer.announceMessage", () => {
                 debounceThreshold: 0,
             });
 
-            jest.advanceTimersByTime(250);
+            rs.advanceTimersByTime(250);
 
             // ASSERT
             const modalAssertiveRegion = screen.queryByTestId(
@@ -271,7 +271,7 @@ describe("Announcer.announceMessage", () => {
                 debounceThreshold: 0,
             });
 
-            jest.advanceTimersByTime(250);
+            rs.advanceTimersByTime(250);
 
             // ASSERT — should fall back to regular live regions
             // First announcement after reset goes to index 1 (alternation starts at 0 → writes to 1)

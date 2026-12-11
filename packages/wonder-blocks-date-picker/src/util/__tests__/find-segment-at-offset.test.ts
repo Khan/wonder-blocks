@@ -1,4 +1,4 @@
-import {describe, it, expect} from "@jest/globals";
+import {describe, it, expect} from "@rstest/core";
 
 import {findSegmentAtOffset} from "../find-segment-at-offset";
 import {getDateSegments} from "../get-date-segments";

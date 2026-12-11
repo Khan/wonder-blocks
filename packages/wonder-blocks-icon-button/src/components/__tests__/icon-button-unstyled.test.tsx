@@ -16,7 +16,7 @@ describe("IconButtonUnstyled", () => {
         // @ts-expect-error [FEI-5019] - TS2790 - The operand of a 'delete' operator must be optional.
         delete window.location;
         // @ts-expect-error [FEI-5019] - TS2740 - Type '{ assign: Mock<any, any, any>; }' is missing the following properties from type 'Location': ancestorOrigins, hash, host, hostname, and 8 more.
-        window.location = {assign: jest.fn()};
+        window.location = {assign: rs.fn()};
     });
 
     afterAll(() => {
@@ -173,7 +173,7 @@ describe("IconButtonUnstyled", () => {
 
     test("disallow press/click when disabled is set", async () => {
         // Arrange
-        const onClickMock = jest.fn();
+        const onClickMock = rs.fn();
         render(
             <IconButtonUnstyled
                 aria-label="search"
@@ -248,7 +248,7 @@ describe("IconButtonUnstyled", () => {
 
     it("should trigger onClick using the mouse", async () => {
         // Arrange
-        const onClickMock = jest.fn();
+        const onClickMock = rs.fn();
 
         render(
             <IconButtonUnstyled
@@ -275,7 +275,7 @@ describe("IconButtonUnstyled", () => {
         ])("$label key", ({key}) => {
             it("should trigger onClick", () => {
                 // Arrange
-                const onClickMock = jest.fn();
+                const onClickMock = rs.fn();
 
                 render(
                     <IconButtonUnstyled
@@ -308,7 +308,7 @@ describe("IconButtonUnstyled", () => {
 
             it("should call onPress=true when the button is pressed", () => {
                 // Arrange
-                const onPressMock = jest.fn();
+                const onPressMock = rs.fn();
 
                 render(
                     <IconButtonUnstyled
@@ -337,7 +337,7 @@ describe("IconButtonUnstyled", () => {
 
             it("should call onPress=false when the button is released", () => {
                 // Arrange
-                const onPressMock = jest.fn();
+                const onPressMock = rs.fn();
 
                 render(
                     <IconButtonUnstyled
@@ -371,7 +371,7 @@ describe("IconButtonUnstyled", () => {
 
         it("calls a consumer-provided onKeyDown for keys other than Enter/Space", () => {
             // Arrange
-            const onKeyDownMock = jest.fn();
+            const onKeyDownMock = rs.fn();
 
             render(
                 <IconButtonUnstyled
@@ -397,7 +397,7 @@ describe("IconButtonUnstyled", () => {
 
         it("calls a consumer-provided onKeyUp for keys other than Enter/Space", () => {
             // Arrange
-            const onKeyUpMock = jest.fn();
+            const onKeyUpMock = rs.fn();
 
             render(
                 <IconButtonUnstyled
@@ -423,7 +423,7 @@ describe("IconButtonUnstyled", () => {
 
         it("calls a consumer-provided onKeyUp on Enter", () => {
             // Arrange
-            const onKeyUpMock = jest.fn();
+            const onKeyUpMock = rs.fn();
 
             render(
                 <IconButtonUnstyled
@@ -449,7 +449,7 @@ describe("IconButtonUnstyled", () => {
 
         it("still triggers onPress(true) on Enter when a consumer onKeyDown is also provided", () => {
             // Arrange
-            const onPressMock = jest.fn();
+            const onPressMock = rs.fn();
 
             render(
                 <IconButtonUnstyled
@@ -474,7 +474,7 @@ describe("IconButtonUnstyled", () => {
 
         it("still triggers onClick via keyup on Enter when a consumer onKeyUp is also provided", () => {
             // Arrange
-            const onClickMock = jest.fn();
+            const onClickMock = rs.fn();
 
             render(
                 <IconButtonUnstyled
@@ -505,7 +505,7 @@ describe("IconButtonUnstyled", () => {
             ])("$label key", ({key}) => {
                 it("should not trigger onClick", () => {
                     // Arrange
-                    const onClickMock = jest.fn();
+                    const onClickMock = rs.fn();
 
                     render(
                         <IconButtonUnstyled
@@ -538,7 +538,7 @@ describe("IconButtonUnstyled", () => {
 
                 it("should not enter the pressed state", () => {
                     // Arrange
-                    const onPressMock = jest.fn();
+                    const onPressMock = rs.fn();
 
                     render(
                         <IconButtonUnstyled
@@ -593,7 +593,7 @@ describe("IconButtonUnstyled", () => {
 
         it("should submit button within form via click", async () => {
             // Arrange
-            const submitFnMock = jest.fn();
+            const submitFnMock = rs.fn();
             render(
                 <form onSubmit={submitFnMock}>
                     <IconButtonUnstyled type="submit">
@@ -612,7 +612,7 @@ describe("IconButtonUnstyled", () => {
 
         it("should submit button within form via keyboard", async () => {
             // Arrange
-            const submitFnMock = jest.fn();
+            const submitFnMock = rs.fn();
             render(
                 <form onSubmit={submitFnMock}>
                     <IconButtonUnstyled type="submit">

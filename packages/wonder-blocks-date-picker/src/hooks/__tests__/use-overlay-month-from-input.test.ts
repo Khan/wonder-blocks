@@ -1,4 +1,4 @@
-import {describe, it, expect} from "@jest/globals";
+import {describe, it, expect} from "@rstest/core";
 import {act, renderHook} from "@testing-library/react";
 import {Temporal} from "temporal-polyfill";
 import * as React from "react";
@@ -12,10 +12,10 @@ function createParams(
         inputDrivenMonthRef: {
             current: null,
         } as React.MutableRefObject<Date | null>,
-        setDisplayMonth: jest.fn(),
-        setDisplayMonthAndRefs: jest.fn(),
-        setCurrentDate: jest.fn(),
-        updateDate: jest.fn(),
+        setDisplayMonth: rs.fn(),
+        setDisplayMonthAndRefs: rs.fn(),
+        setCurrentDate: rs.fn(),
+        updateDate: rs.fn(),
         dateFormat: "yyyy-MM-dd",
         localeCode: "en-US",
         ...overrides,
@@ -44,8 +44,8 @@ describe("useOverlayMonthFromInput", () => {
     describe("handleInputChange", () => {
         it("calls setCurrentDate and updateDate with null when dateFromInput is null", () => {
             // Arrange
-            const setCurrentDate = jest.fn();
-            const updateDate = jest.fn();
+            const setCurrentDate = rs.fn();
+            const updateDate = rs.fn();
             const {result} = renderHook(() =>
                 useOverlayMonthFromInput(
                     createParams({setCurrentDate, updateDate}),
@@ -63,7 +63,7 @@ describe("useOverlayMonthFromInput", () => {
 
         it("calls updateDate with null when dateFromInput is null", () => {
             // Arrange
-            const updateDate = jest.fn();
+            const updateDate = rs.fn();
             const {result} = renderHook(() =>
                 useOverlayMonthFromInput(createParams({updateDate})),
             );
@@ -79,7 +79,7 @@ describe("useOverlayMonthFromInput", () => {
 
         it("calls setDisplayMonth with month date when dateFromInput is set and not disabled", () => {
             // Arrange
-            const setDisplayMonth = jest.fn();
+            const setDisplayMonth = rs.fn();
             const date = new Date(2026, 1, 15);
             const {result} = renderHook(() =>
                 useOverlayMonthFromInput(createParams({setDisplayMonth})),
@@ -96,8 +96,8 @@ describe("useOverlayMonthFromInput", () => {
 
         it("calls setDisplayMonthAndRefs and updateDate when dateFromInput is set and format is non-text", () => {
             // Arrange
-            const setDisplayMonthAndRefs = jest.fn();
-            const updateDate = jest.fn();
+            const setDisplayMonthAndRefs = rs.fn();
+            const updateDate = rs.fn();
             const date = new Date(2026, 1, 15);
             const {result} = renderHook(() =>
                 useOverlayMonthFromInput(
@@ -144,7 +144,7 @@ describe("useOverlayMonthFromInput", () => {
 
         it("calls updateDate when date is disabled", () => {
             // Arrange
-            const updateDate = jest.fn();
+            const updateDate = rs.fn();
             const date = new Date(2026, 1, 15);
             const {result} = renderHook(() =>
                 useOverlayMonthFromInput(

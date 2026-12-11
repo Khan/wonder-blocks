@@ -7,16 +7,16 @@ import Floating from "../floating";
 
 // Called when the mocked `hide` middleware runs, i.e. when the floating element
 // is positioned.
-const mockHideRan = jest.fn();
+const mockHideRan = rs.fn();
 
 // jsdom doesn't do layout, so we mock the `hide` middleware to report the
 // reference element as hidden (e.g. scrolled out of view, or covered by the
 // virtual keyboard on mobile devices).
 //
 // The hidden state is applied as the `hidden` CSS Module class (CSS Modules
-// map to their class names in jest), not as an inline style.
-jest.mock("@floating-ui/react", () => {
-    const actual = jest.requireActual("@floating-ui/react");
+// map to their class names in unit tests), not as an inline style.
+rs.mock("@floating-ui/react", () => {
+    const actual = rs.requireActual("@floating-ui/react");
     return {
         ...actual,
         hide: () => ({
@@ -31,7 +31,7 @@ jest.mock("@floating-ui/react", () => {
 
 describe("Floating (hide)", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         mockHideRan.mockClear();
     });
 
@@ -62,7 +62,7 @@ describe("Floating (hide)", () => {
         const viewportHeight = 80;
 
         beforeEach(() => {
-            jest.spyOn(
+            rs.spyOn(
                 Element.prototype,
                 "getBoundingClientRect",
             ).mockReturnValue({
@@ -77,17 +77,17 @@ describe("Floating (hide)", () => {
                 toJSON: () => {},
             });
             // floating-ui measures the floating element with its offset size.
-            jest.spyOn(
+            rs.spyOn(
                 HTMLElement.prototype,
                 "offsetHeight",
                 "get",
             ).mockReturnValue(elementHeight);
-            jest.spyOn(
+            rs.spyOn(
                 HTMLElement.prototype,
                 "offsetWidth",
                 "get",
             ).mockReturnValue(100);
-            jest.spyOn(
+            rs.spyOn(
                 document.documentElement,
                 "clientHeight",
                 "get",

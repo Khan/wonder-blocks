@@ -6,7 +6,7 @@ import TooltipPopper from "../tooltip-popper";
 
 // Consumer test setups (e.g. frontend's rstest config) suppress Aphrodite's
 // style injection and mock CSS, and don't set `SNAPSHOT_INLINE_APHRODITE`.
-// WB's own jest config sets it, which inlines every style either way, so this
+// WB's own rstest config sets it, which inlines every style either way, so this
 // test turns it off to check what consumers see.
 describe("TooltipPopper (consumer test environment)", () => {
     let SNAPSHOT_INLINE_APHRODITE: unknown;
@@ -29,7 +29,7 @@ describe("TooltipPopper (consumer test environment)", () => {
         // Arrange
         const anchor = document.createElement("div");
         document.body.appendChild(anchor);
-        const children = jest.fn().mockReturnValue(null);
+        const children = rs.fn().mockReturnValue(null);
 
         // Act
         render(

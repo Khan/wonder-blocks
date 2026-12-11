@@ -7,7 +7,7 @@ import {useGql} from "../use-gql";
 
 describe("#useGql", () => {
     beforeEach(() => {
-        jest.resetAllMocks();
+        rs.resetAllMocks();
     });
 
     it("should throw if there is no GqlRouterContext available", () => {
@@ -17,13 +17,15 @@ describe("#useGql", () => {
         const underTest = () => renderHook(() => useGql());
 
         // Assert
-        expect(underTest).toThrowErrorMatchingInlineSnapshot(`"No GqlRouter"`);
+        expect(underTest).toThrowErrorMatchingInlineSnapshot(
+            `[InternalGqlError: No GqlRouter]`,
+        );
     });
 
     it("should return a function", () => {
         // Arrange
         const gqlRouterContext = {
-            fetch: jest.fn(),
+            fetch: rs.fn(),
             defaultContext: {},
         } as const;
 
@@ -45,15 +47,13 @@ describe("#useGql", () => {
     describe("returned gqlFetch", () => {
         it("should fetch the operation with combined context", async () => {
             // Arrange
-            jest.spyOn(
+            rs.spyOn(
                 GetGqlDataFromResponse,
                 "getGqlDataFromResponse",
             ).mockResolvedValue({
                 some: "data",
             });
-            const fetchFake = jest
-                .fn()
-                .mockResolvedValue("FAKE_RESPONSE" as any);
+            const fetchFake = rs.fn().mockResolvedValue("FAKE_RESPONSE" as any);
             const gqlRouterContext = {
                 fetch: fetchFake,
                 defaultContext: {
@@ -97,13 +97,13 @@ describe("#useGql", () => {
 
         it("should parse the response", async () => {
             // Arrange
-            const getGqlDataFromResponseSpy = jest
+            const getGqlDataFromResponseSpy = rs
                 .spyOn(GetGqlDataFromResponse, "getGqlDataFromResponse")
                 .mockResolvedValue({
                     some: "data",
                 });
             const gqlRouterContext = {
-                fetch: jest.fn().mockResolvedValue("FAKE_RESPONSE" as any),
+                fetch: rs.fn().mockResolvedValue("FAKE_RESPONSE" as any),
                 defaultContext: {},
             } as const;
             const {
@@ -131,12 +131,12 @@ describe("#useGql", () => {
 
         it("should reject if the response parse rejects", async () => {
             // Arrange
-            jest.spyOn(
+            rs.spyOn(
                 GetGqlDataFromResponse,
                 "getGqlDataFromResponse",
             ).mockRejectedValue(new Error("FAKE_ERROR"));
             const gqlRouterContext = {
-                fetch: jest.fn().mockResolvedValue("FAKE_RESPONSE" as any),
+                fetch: rs.fn().mockResolvedValue("FAKE_RESPONSE" as any),
                 defaultContext: {},
             } as const;
             const {
@@ -158,20 +158,20 @@ describe("#useGql", () => {
 
             // Assert
             await expect(act).rejects.toThrowErrorMatchingInlineSnapshot(
-                `"FAKE_ERROR"`,
+                `[Error: FAKE_ERROR]`,
             );
         });
 
         it("should resolve to the response data", async () => {
             // Arrange
-            jest.spyOn(
+            rs.spyOn(
                 GetGqlDataFromResponse,
                 "getGqlDataFromResponse",
             ).mockResolvedValue({
                 some: "data",
             });
             const gqlRouterContext = {
-                fetch: jest.fn().mockResolvedValue("FAKE_RESPONSE" as any),
+                fetch: rs.fn().mockResolvedValue("FAKE_RESPONSE" as any),
                 defaultContext: {},
             } as const;
             const {

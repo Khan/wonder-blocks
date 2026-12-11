@@ -5,6 +5,11 @@ import {FloatingReferenceAttributeName} from "@khanacademy/wonder-blocks-core";
 
 import Checkbox from "../checkbox";
 
+type IndeterminateRow = {
+    indeterminateValue: boolean;
+    checkedValue: boolean | null;
+};
+
 describe("Checkbox", () => {
     test("applies the floating reference attribute to its root element", () => {
         // Arrange
@@ -84,7 +89,7 @@ describe("Checkbox", () => {
 
     test("clicking the checkbox triggers `onChange`", () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <Checkbox
                 label="Receive assignment reminders for Algebra"
@@ -104,7 +109,7 @@ describe("Checkbox", () => {
 
     test("clicks the label triggers `onChange`", () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <Checkbox
                 label="Receive assignment reminders for Algebra"
@@ -126,7 +131,7 @@ describe("Checkbox", () => {
 
     test("clicking the inputWrapper triggers `onChange`", () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <Checkbox
                 label="Receive assignment reminders for Algebra"
@@ -143,7 +148,7 @@ describe("Checkbox", () => {
         expect(onChangeSpy).toHaveBeenCalled();
     });
 
-    test.each`
+    test.each<IndeterminateRow>`
         indeterminateValue | checkedValue
         ${true}            | ${null}
         ${false}           | ${true}
@@ -170,7 +175,7 @@ describe("Checkbox", () => {
         },
     );
 
-    test.each`
+    test.each<IndeterminateRow>`
         indeterminateValue | checkedValue
         ${true}            | ${null}
         ${false}           | ${true}

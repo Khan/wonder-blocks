@@ -139,8 +139,8 @@ describe("NavigationTabs", () => {
 
             // Assert
             // `overflow-x: auto` is set by the `nav` class in
-            // `navigation-tabs.module.css`. Jest doesn't load CSS Modules
-            // (identity-obj-proxy), so assert on the class that carries it.
+            // `navigation-tabs.module.css`. Unit tests don't load the CSS of
+            // CSS Modules, so assert on the class that carries it.
             expect(ref.current).toHaveClass("nav");
         });
     });

@@ -13,8 +13,8 @@ import PopoverContentCore from "../popover-content-core";
  * overflows (or not).
  */
 const mockOverflow = (element: HTMLElement, overflowing: boolean) => {
-    jest.spyOn(element, "clientHeight", "get").mockReturnValue(100);
-    jest.spyOn(element, "scrollHeight", "get").mockReturnValue(
+    rs.spyOn(element, "clientHeight", "get").mockReturnValue(100);
+    rs.spyOn(element, "scrollHeight", "get").mockReturnValue(
         overflowing ? 200 : 100,
     );
 };
@@ -31,12 +31,12 @@ describe("PopoverContentCore", () => {
 
     beforeEach(() => {
         resizeCallback = undefined;
-        window.ResizeObserver = jest.fn().mockImplementation((callback) => {
+        window.ResizeObserver = rs.fn().mockImplementation((callback) => {
             resizeCallback = callback;
             return {
-                observe: jest.fn(),
-                unobserve: jest.fn(),
-                disconnect: jest.fn(),
+                observe: rs.fn(),
+                unobserve: rs.fn(),
+                disconnect: rs.fn(),
             };
         });
     });

@@ -1,4 +1,4 @@
-describe("jest config", () => {
+describe("rstest config", () => {
     it("should load jsdom 20.x", () => {
         // Arrange
 

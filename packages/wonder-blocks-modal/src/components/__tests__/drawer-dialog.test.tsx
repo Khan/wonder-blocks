@@ -12,11 +12,11 @@ import type {DrawerAlignment} from "../../util/types";
 
 describe("DrawerDialog - Alignment Prop Passing", () => {
     beforeEach(() => {
-        jest.spyOn(window, "scrollTo").mockImplementation(() => {});
+        rs.spyOn(window, "scrollTo").mockImplementation(() => {});
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        rs.clearAllMocks();
     });
 
     const createTestModal = (alignment: DrawerAlignment, testId: string) => (

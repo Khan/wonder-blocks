@@ -9,7 +9,7 @@ describe("InitialFallback", () => {
     describe("client-side rendering", () => {
         test("calls placeholder render first, then the actual content render", async () => {
             // Arrange
-            const mockPlaceholder = jest.fn(() => null);
+            const mockPlaceholder = rs.fn(() => null);
             await new Promise((resolve: any) => {
                 const nodes = (
                     <InitialFallback fallback={mockPlaceholder}>
@@ -34,7 +34,7 @@ describe("InitialFallback", () => {
         describe("nested", () => {
             test("in parent placeholder, calls placeholder", async () => {
                 // Arrange
-                const mockChildrenNotCalled = jest.fn(() => null);
+                const mockChildrenNotCalled = rs.fn(() => null);
 
                 await new Promise((resolve: any) => {
                     const nestedPlaceholder = () => {
@@ -69,8 +69,8 @@ describe("InitialFallback", () => {
 
             test("in parent children, calls children render, skipping placeholder", async () => {
                 // Arrange
-                const mockPlaceholder = jest.fn(() => null);
-                const mockPlaceholderNotCalled = jest.fn(() => null);
+                const mockPlaceholder = rs.fn(() => null);
+                const mockPlaceholderNotCalled = rs.fn(() => null);
                 await new Promise((resolve: any) => {
                     const nodes = (
                         <InitialFallback fallback={mockPlaceholder}>
@@ -106,8 +106,8 @@ describe("InitialFallback", () => {
     describe("server-side rendering", () => {
         test("server-side rendering, calls placeholder render only", () => {
             // Arrange
-            const mockChildren = jest.fn(() => null);
-            const mockPlaceholder = jest.fn(() => null);
+            const mockChildren = rs.fn(() => null);
+            const mockPlaceholder = rs.fn(() => null);
 
             const nodes = (
                 <InitialFallback fallback={mockPlaceholder}>
@@ -125,7 +125,7 @@ describe("InitialFallback", () => {
 
         test("null placeholder returns null", () => {
             // Arrange
-            const mockChildren = jest.fn(() => null);
+            const mockChildren = rs.fn(() => null);
 
             const nodes = (
                 <InitialFallback fallback={null}>
@@ -190,7 +190,7 @@ describe("InitialFallback", () => {
     describe("inside a RenderStateRoot", () => {
         test("calls placeholder render first, then the actual content render", async () => {
             // Arrange
-            const mockPlaceholder = jest.fn(() => null);
+            const mockPlaceholder = rs.fn(() => null);
             await new Promise((resolve: any) => {
                 const nodes = (
                     <RenderStateRoot>
@@ -216,8 +216,8 @@ describe("InitialFallback", () => {
 
         test("server-side rendering, calls placeholder render only", () => {
             // Arrange
-            const mockChildren = jest.fn(() => null);
-            const mockPlaceholder = jest.fn(() => null);
+            const mockChildren = rs.fn(() => null);
+            const mockPlaceholder = rs.fn(() => null);
 
             const nodes = (
                 <RenderStateRoot>
@@ -237,7 +237,7 @@ describe("InitialFallback", () => {
 
         test("null placeholder returns null", () => {
             // Arrange
-            const mockChildren = jest.fn(() => null);
+            const mockChildren = rs.fn(() => null);
 
             const nodes = (
                 <RenderStateRoot>

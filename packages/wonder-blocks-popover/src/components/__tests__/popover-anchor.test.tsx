@@ -8,7 +8,7 @@ import PopoverAnchor from "../popover-anchor";
 
 describe("PopoverAnchor", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     it("should pass the floating reference attribute to the child", async () => {
@@ -21,7 +21,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor onClick={jest.fn()} {...referenceProps}>
+            <PopoverAnchor onClick={rs.fn()} {...referenceProps}>
                 <button>test</button>
             </PopoverAnchor>,
         );
@@ -42,7 +42,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor ref={ref} onClick={jest.fn()}>
+            <PopoverAnchor ref={ref} onClick={rs.fn()}>
                 <button>test</button>
             </PopoverAnchor>,
         );
@@ -58,7 +58,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor ref={ref} onClick={jest.fn()}>
+            <PopoverAnchor ref={ref} onClick={rs.fn()}>
                 {({open}: any) => <button onClick={open}>test</button>}
             </PopoverAnchor>,
         );
@@ -82,7 +82,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor ref={ref} onClick={jest.fn()}>
+            <PopoverAnchor ref={ref} onClick={rs.fn()}>
                 <NoSpreadTrigger label="test" />
             </PopoverAnchor>,
         );
@@ -99,7 +99,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor ref={ref} onClick={jest.fn()}>
+            <PopoverAnchor ref={ref} onClick={rs.fn()}>
                 <button ref={childRef}>test</button>
             </PopoverAnchor>,
         );
@@ -116,7 +116,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor onClick={jest.fn()}>
+            <PopoverAnchor onClick={rs.fn()}>
                 <button ref={ref}>test</button>
             </PopoverAnchor>,
         );
@@ -132,7 +132,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor onClick={jest.fn()}>
+            <PopoverAnchor onClick={rs.fn()}>
                 {({open}: any) => (
                     <button ref={ref} onClick={open}>
                         test
@@ -160,7 +160,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor onClick={jest.fn()} {...referenceProps}>
+            <PopoverAnchor onClick={rs.fn()} {...referenceProps}>
                 <FunctionComponentTrigger label="test" />
             </PopoverAnchor>,
         );
@@ -175,7 +175,7 @@ describe("PopoverAnchor", () => {
 
     it("should not inject a ref into a function component trigger", () => {
         // Arrange
-        const consoleErrorSpy = jest
+        const consoleErrorSpy = rs
             .spyOn(console, "error")
             .mockImplementation(() => {});
         // A plain function component can't receive a ref, so React would warn
@@ -188,7 +188,7 @@ describe("PopoverAnchor", () => {
 
         // Act
         render(
-            <PopoverAnchor onClick={jest.fn()}>
+            <PopoverAnchor onClick={rs.fn()}>
                 <FunctionComponentTrigger label="test" />
             </PopoverAnchor>,
         );
@@ -199,7 +199,7 @@ describe("PopoverAnchor", () => {
 
     it("should add onClick handler if child is a function", async () => {
         // Arrange
-        const onClickMock = jest.fn();
+        const onClickMock = rs.fn();
 
         render(
             <PopoverAnchor onClick={onClickMock}>
@@ -216,8 +216,8 @@ describe("PopoverAnchor", () => {
 
     it("should add onClick handler if child is a Node", async () => {
         // Arrange
-        const onClickMock = jest.fn();
-        const onClickInnerMock = jest.fn();
+        const onClickMock = rs.fn();
+        const onClickInnerMock = rs.fn();
 
         render(
             <PopoverAnchor onClick={onClickMock}>

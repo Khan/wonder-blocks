@@ -6,8 +6,8 @@ import {makeTestHarness} from "@khanacademy/wonder-blocks-testing-core";
 import {useId} from "react";
 import * as RenderState from "../render-state";
 
-jest.mock("@khanacademy/wonder-stuff-core", () => {
-    const actualCore = jest.requireActual<Record<string, any>>(
+rs.mock("@khanacademy/wonder-stuff-core", () => {
+    const actualCore = rs.requireActual<Record<string, any>>(
         "@khanacademy/wonder-stuff-core",
     );
     return {
@@ -22,7 +22,7 @@ describe("SSR.adapter", () => {
     it("should render the RenderStateRoot with throwIfNested set to false", () => {
         // Arrange
         const children = <div>CHILDREN!</div>;
-        const renderStateRootSpy = jest.spyOn(WBCore, "RenderStateRoot");
+        const renderStateRootSpy = rs.spyOn(WBCore, "RenderStateRoot");
 
         // Act
         render(RenderState.adapter(children, true));
@@ -81,7 +81,9 @@ describe("SSR.adapter", () => {
         const children = <div>CHILDREN!</div>;
 
         // Act
-        const underTest = () => render(RenderState.adapter(children, config));
+        const underTest = () =>
+            // @ts-expect-error: testing invalid configs
+            render(RenderState.adapter(children, config));
 
         // Assert
         expect(underTest).toThrowErrorMatchingSnapshot();

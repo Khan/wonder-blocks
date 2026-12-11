@@ -127,7 +127,7 @@ describe("Tab", () => {
     describe("Event Handlers", () => {
         it("should call the onClick prop when the tab is pressed", async () => {
             // Arrange
-            const onClick = jest.fn();
+            const onClick = rs.fn();
             render(
                 <Tab {...props} onClick={onClick}>
                     Tab
@@ -144,7 +144,7 @@ describe("Tab", () => {
 
         it("should call onKeyDown when a key is pressed", async () => {
             // Arrange
-            const onKeyDown = jest.fn();
+            const onKeyDown = rs.fn();
             render(
                 <Tab {...props} onKeyDown={onKeyDown} selected={true}>
                     Tab

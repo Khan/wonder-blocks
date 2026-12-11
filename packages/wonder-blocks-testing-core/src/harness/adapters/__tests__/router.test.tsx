@@ -21,7 +21,7 @@ describe("Router.adapter", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"A location or initial history entries must be provided."`,
+            `[Error: A location or initial history entries must be provided.]`,
         );
     });
 
@@ -33,7 +33,7 @@ describe("Router.adapter", () => {
     `("with $type config", ({config}: any) => {
         it("should allow navigation", () => {
             // Arrange
-            const navigateListen = jest.fn();
+            const navigateListen = rs.fn();
             const NavigateListener = (): React.ReactElement | null => {
                 const navigate = useNavigate();
                 const location = useLocation();
@@ -58,7 +58,7 @@ describe("Router.adapter", () => {
 
         it("should have default route match of /math", () => {
             // Arrange
-            const locationCatcherFn = jest.fn();
+            const locationCatcherFn = rs.fn();
             const LocationCatcher = (): React.ReactElement | null => {
                 const location = useLocation();
                 React.useEffect(() => {
@@ -86,7 +86,7 @@ describe("Router.adapter", () => {
     `("with $type config including path", ({config}: any) => {
         it("should include routing for the given path", () => {
             // Arrange
-            const locationCatcherFn = jest.fn();
+            const locationCatcherFn = rs.fn();
             const LocationCatcher = (): React.ReactElement | null => {
                 const location = useLocation();
                 React.useEffect(() => {
@@ -110,7 +110,7 @@ describe("Router.adapter", () => {
             // Arrange
             // This is going to cause an error to be logged, so let's silence
             // that.
-            jest.spyOn(console, "error").mockImplementation(() => {});
+            rs.spyOn(console, "error").mockImplementation(() => {});
             const badConfig = {
                 ...config,
                 path: "/something/else/entirely",
@@ -128,7 +128,7 @@ describe("Router.adapter", () => {
     describe("with forceStatic", () => {
         it("should not navigate", () => {
             // Arrange
-            const navigateListen = jest.fn();
+            const navigateListen = rs.fn();
             const NavigateListener = (): React.ReactElement | null => {
                 const navigate = useNavigate();
                 const location = useLocation();
@@ -158,7 +158,7 @@ describe("Router.adapter", () => {
 
         it("should support turning off the CompatRouter", () => {
             // Arrange
-            const navigateListen = jest.fn();
+            const navigateListen = rs.fn();
             const NavigateListener = (): React.ReactElement | null => {
                 const location = useLocationV5();
                 React.useEffect(() => navigateListen(location), [location]);
@@ -190,7 +190,7 @@ describe("Router.adapter", () => {
     describe("with initialEntries", () => {
         it("should use the defaultConfig location if initialEntries is empty", () => {
             // Arrange
-            const locationCatcherFn = jest.fn();
+            const locationCatcherFn = rs.fn();
             const LocationCatcher = (): React.ReactElement | null => {
                 const location = useLocation();
                 React.useEffect(() => {
@@ -216,7 +216,7 @@ describe("Router.adapter", () => {
 
         it("should set initialIndex prop on MemoryRouter if given in configuration", () => {
             // Arrange
-            const locationCatcherFn = jest.fn();
+            const locationCatcherFn = rs.fn();
             const LocationCatcher = (): React.ReactElement | null => {
                 const location = useLocation();
                 React.useEffect(() => {
@@ -344,7 +344,7 @@ describe("Router.adapter", () => {
 
         it("should not run route loaders when hydrationData is provided", () => {
             // Arrange
-            const loader = jest.fn(() => ({greeting: "hi"}));
+            const loader = rs.fn(() => ({greeting: "hi"}));
             const config = {
                 routes: (harnessedComponent: React.ReactNode) => [
                     {
@@ -431,7 +431,7 @@ describe("Router.adapter", () => {
             // Arrange
             // A fresh router would re-run its loader on initialization, so the
             // loader call count reveals whether the router survives rerenders.
-            const loader = jest.fn(() => ({greeting: "hi"}));
+            const loader = rs.fn(() => ({greeting: "hi"}));
             const config = {
                 routes: (harnessedComponent: React.ReactNode) => [
                     {path: "/", loader, element: harnessedComponent},

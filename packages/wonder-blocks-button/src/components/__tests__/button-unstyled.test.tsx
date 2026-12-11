@@ -99,7 +99,7 @@ describe("ButtonUnstyled", () => {
 
     test("don't call beforeNav when href and disabled are both set", async () => {
         // Arrange
-        const beforeNavMock = jest.fn();
+        const beforeNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -132,7 +132,7 @@ describe("ButtonUnstyled", () => {
 
     test("don't call safeWithNav when href and disabled are both set", async () => {
         // Arrange
-        const safeWithNavMock = jest.fn();
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -251,7 +251,7 @@ describe("ButtonUnstyled", () => {
     describe("type='submit'", () => {
         test("submit button within form via click", async () => {
             // Arrange
-            const submitFnMock = jest.fn();
+            const submitFnMock = rs.fn();
             render(
                 <form onSubmit={submitFnMock}>
                     <ButtonUnstyled type="submit">Click me!</ButtonUnstyled>
@@ -268,7 +268,7 @@ describe("ButtonUnstyled", () => {
 
         test("submit button within form via keyboard", async () => {
             // Arrange
-            const submitFnMock = jest.fn();
+            const submitFnMock = rs.fn();
             render(
                 <form onSubmit={submitFnMock}>
                     <ButtonUnstyled type="submit">Click me!</ButtonUnstyled>

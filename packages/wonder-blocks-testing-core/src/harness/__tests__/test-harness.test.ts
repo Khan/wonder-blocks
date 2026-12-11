@@ -1,26 +1,25 @@
-import {jest as ws} from "@khanacademy/wonder-stuff-testing";
 import * as MTH from "../make-test-harness";
 import {DefaultAdapters, DefaultConfigs} from "../adapters/adapters";
 
-jest.mock("../make-test-harness", () => {
+rs.mock("../make-test-harness", () => {
     const returnValueFake = {
         thisisa: "PRETEND REACT COMPONENT",
     } as const;
-    const harnessFake = jest.fn().mockReturnValue(returnValueFake);
+    const harnessFake = rs.fn().mockReturnValue(returnValueFake);
     return {
         harnessFake,
         returnValueFake,
-        makeTestHarness: jest.fn().mockReturnValue(harnessFake),
+        makeTestHarness: rs.fn().mockReturnValue(harnessFake),
     };
 });
 
 describe("#testHarness", () => {
     it("should be created by calling makeTestHarness with the DefaultAdapters and DefaultConfigs", async () => {
         // Arrange
-        const makeTestHarnessSpy = jest.spyOn(MTH, "makeTestHarness");
+        const makeTestHarnessSpy = rs.spyOn(MTH, "makeTestHarness");
 
         // Act
-        await ws.isolateModules(() => import("../hook-harness"));
+        await import("../test-harness");
 
         // Assert
         expect(makeTestHarnessSpy).toHaveBeenCalledWith(
@@ -37,12 +36,10 @@ describe("#testHarness", () => {
         } as const;
         // @ts-expect-error We know harnessFake isn't real, we add it in the
         // mocks at the top of this file.
-        const [{harnessFake}, {testHarness}] = await ws.isolateModules(() =>
-            Promise.all([
-                import("../make-test-harness"),
-                import("../test-harness"),
-            ]),
-        );
+        const [{harnessFake}, {testHarness}] = await Promise.all([
+            import("../make-test-harness"),
+            import("../test-harness"),
+        ]);
 
         // Act
         testHarness(Component, config);
@@ -59,12 +56,10 @@ describe("#testHarness", () => {
         } as const;
         // @ts-expect-error We know harnessFake isn't real, we add it in the
         // mocks at the top of this file.
-        const [{returnValueFake}, {testHarness}] = await ws.isolateModules(() =>
-            Promise.all([
-                import("../make-test-harness"),
-                import("../test-harness"),
-            ]),
-        );
+        const [{returnValueFake}, {testHarness}] = await Promise.all([
+            import("../make-test-harness"),
+            import("../test-harness"),
+        ]);
 
         // Act
         const result = testHarness(Component, config);

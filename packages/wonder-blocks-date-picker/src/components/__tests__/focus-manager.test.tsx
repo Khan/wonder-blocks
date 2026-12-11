@@ -1,6 +1,6 @@
 // Allowing raw button in inernal utility testing
 import * as React from "react";
-import {describe, it} from "@jest/globals";
+import {describe, it} from "@rstest/core";
 import {render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -86,7 +86,7 @@ describe("FocusManager", () => {
         document.body.appendChild(referenceElement);
         referenceElement.focus();
 
-        const onEndFocused = jest.fn();
+        const onEndFocused = rs.fn();
 
         render(
             <FocusManager
@@ -135,7 +135,7 @@ describe("FocusManager", () => {
         document.body.appendChild(referenceElement);
         referenceElement.focus();
 
-        const onStartFocused = jest.fn();
+        const onStartFocused = rs.fn();
 
         render(
             <FocusManager

@@ -10,7 +10,7 @@ describe("SelectOpener", () => {
     describe("onOpenChanged", () => {
         it("should trigger using the mouse", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <SelectOpener
@@ -34,7 +34,7 @@ describe("SelectOpener", () => {
 
         it("should trigger by pressing {Space}", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <SelectOpener
@@ -69,7 +69,7 @@ describe("SelectOpener", () => {
 
         it("should trigger by pressing {Enter}", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <SelectOpener
@@ -112,7 +112,7 @@ describe("SelectOpener", () => {
 
         it("should not trigger using the mouse if it is disabled", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <SelectOpener
@@ -136,7 +136,7 @@ describe("SelectOpener", () => {
 
         it("should not trigger by pressing {Space} if it is disabled", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <SelectOpener
@@ -171,7 +171,7 @@ describe("SelectOpener", () => {
 
         it("should not trigger by pressing {Enter} if it is disabled", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <SelectOpener
@@ -226,7 +226,7 @@ describe("SelectOpener", () => {
                 render(
                     <SelectOpener
                         error={error}
-                        onOpenChanged={jest.fn()}
+                        onOpenChanged={rs.fn()}
                         open={false}
                     >
                         {children}
@@ -243,13 +243,9 @@ describe("SelectOpener", () => {
 
     it("should call onBlur when it is blurred", async () => {
         // Arrange
-        const onBlur = jest.fn();
+        const onBlur = rs.fn();
         render(
-            <SelectOpener
-                onBlur={onBlur}
-                open={false}
-                onOpenChanged={jest.fn()}
-            >
+            <SelectOpener onBlur={onBlur} open={false} onOpenChanged={rs.fn()}>
                 {children}
             </SelectOpener>,
         );
@@ -269,7 +265,7 @@ describe("SelectOpener", () => {
                 <SelectOpener
                     readOnly={true}
                     open={false}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 >
                     {children}
                 </SelectOpener>,
@@ -289,7 +285,7 @@ describe("SelectOpener", () => {
                 <SelectOpener
                     readOnly={false}
                     open={false}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 >
                     {children}
                 </SelectOpener>,
@@ -305,7 +301,7 @@ describe("SelectOpener", () => {
             // Arrange
             // Act
             render(
-                <SelectOpener open={false} onOpenChanged={jest.fn()}>
+                <SelectOpener open={false} onOpenChanged={rs.fn()}>
                     {children}
                 </SelectOpener>,
             );
@@ -318,7 +314,7 @@ describe("SelectOpener", () => {
 
         it("should not call onOpenChanged if readOnly is true and the opener is clicked", async () => {
             // Arrange
-            const onOpenChanged = jest.fn();
+            const onOpenChanged = rs.fn();
             render(
                 <SelectOpener
                     readOnly={true}
@@ -338,7 +334,7 @@ describe("SelectOpener", () => {
 
         it("should not call onOpenChanged if readOnly is true and the opener is pressed using the enter key", async () => {
             // Arrange
-            const onOpenChanged = jest.fn();
+            const onOpenChanged = rs.fn();
             render(
                 <SelectOpener
                     readOnly={true}
@@ -359,7 +355,7 @@ describe("SelectOpener", () => {
 
         it("should not call onOpenChanged if readOnly is true and the opener is pressed using the space key", async () => {
             // Arrange
-            const onOpenChanged = jest.fn();
+            const onOpenChanged = rs.fn();
             render(
                 <SelectOpener
                     readOnly={true}
@@ -384,7 +380,7 @@ describe("SelectOpener", () => {
                 <SelectOpener
                     readOnly={true}
                     open={false}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 >
                     {children}
                 </SelectOpener>,

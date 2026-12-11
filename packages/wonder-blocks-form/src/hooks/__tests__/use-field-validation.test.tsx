@@ -92,7 +92,7 @@ describe("useFieldValidation", () => {
         describe("validate prop", () => {
             it("should call the validate prop twice initially (once on state initalization and once after mounting", () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const value = "Test";
 
                 // Act
@@ -109,7 +109,7 @@ describe("useFieldValidation", () => {
 
             it("should not call the validate prop if value is empty", () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 renderHook(() =>
@@ -125,7 +125,7 @@ describe("useFieldValidation", () => {
 
             it("should not call the validate prop if it is disabled", () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 renderHook(() =>
@@ -143,7 +143,7 @@ describe("useFieldValidation", () => {
         describe("onValidate prop", () => {
             it("should call the onValidate prop once initially (only after mount)", () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
 
                 // Act
                 renderHook(() =>
@@ -162,7 +162,7 @@ describe("useFieldValidation", () => {
 
             it("should not call the onValidate prop if value is empty", () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
 
                 // Act
                 renderHook(() =>
@@ -179,7 +179,7 @@ describe("useFieldValidation", () => {
 
             it("should not call the validate prop if it is disabled", () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
 
                 // Act
                 renderHook(() =>
@@ -223,7 +223,7 @@ describe("useFieldValidation", () => {
                 describe("validate", () => {
                     it("should call the validate prop", () => {
                         // Arrange
-                        const validate = jest.fn();
+                        const validate = rs.fn();
                         const newValue = "X";
                         const {result} = renderHook(() =>
                             useFieldValidation({
@@ -266,7 +266,7 @@ describe("useFieldValidation", () => {
                     it("should call onValidate", () => {
                         // Arrange
                         const newValue = "X";
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const {result} = renderHook(() =>
                             useFieldValidation({
                                 value: "",
@@ -290,7 +290,7 @@ describe("useFieldValidation", () => {
                     it("should call onValidate with null if there is no error", () => {
                         // Arrange
                         const newValue = "X";
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const {result} = renderHook(() =>
                             useFieldValidation({
                                 value: "",
@@ -311,7 +311,7 @@ describe("useFieldValidation", () => {
 
                     it("should not call the validate prop if it is disabled", () => {
                         // Arrange
-                        const validate = jest.fn();
+                        const validate = rs.fn();
                         const newValue = "X";
                         const {result} = renderHook(() =>
                             useFieldValidation({
@@ -356,7 +356,7 @@ describe("useFieldValidation", () => {
                     it("should call onValidate with the required text when it receives an empty string", () => {
                         // Arrange
                         const requiredText = "Required";
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const {result} = renderHook(() =>
                             useFieldValidation({
                                 value: "X",
@@ -401,7 +401,7 @@ describe("useFieldValidation", () => {
                     it("should call onValidate with null when it receives a non-empty string", () => {
                         // Arrange
                         const requiredText = "Required";
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const {result} = renderHook(() =>
                             useFieldValidation({
                                 value: "",
@@ -444,7 +444,7 @@ describe("useFieldValidation", () => {
 
                     it("should call onValidate with the default required text if required is true", () => {
                         // Arrange
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const {result} = renderHook(() =>
                             useFieldValidation({
                                 value: "X",
@@ -519,7 +519,7 @@ describe("useFieldValidation", () => {
     describe("onChangeValidation", () => {
         it("should validate onChange if instantValidation isn't provided", () => {
             // Arrange
-            const validate = jest.fn();
+            const validate = rs.fn();
             const newValue = "X";
             const {result} = renderHook(() =>
                 useFieldValidation({
@@ -558,7 +558,7 @@ describe("useFieldValidation", () => {
 
         it("should call onValidate with null onChange if there was an error and instantValidation is false", () => {
             // Arrange
-            const onValidate = jest.fn();
+            const onValidate = rs.fn();
             const {result} = renderHook(() =>
                 useFieldValidation({
                     value: "T",
@@ -580,7 +580,7 @@ describe("useFieldValidation", () => {
 
         it("should not call validate onChange if instantValidation is false", () => {
             // Arrange
-            const validate = jest.fn();
+            const validate = rs.fn();
             const {result} = renderHook(() =>
                 useFieldValidation({
                     value: "",
@@ -602,7 +602,7 @@ describe("useFieldValidation", () => {
     describe("onBlurValidation", () => {
         it("should not validate onBlur if instantValidation isn't provided", () => {
             // Arrange
-            const validate = jest.fn();
+            const validate = rs.fn();
             const newValue = "X";
             const {result} = renderHook(() =>
                 useFieldValidation({
@@ -641,7 +641,7 @@ describe("useFieldValidation", () => {
 
         it("should not call validate onBlur if instantValidation is true", () => {
             // Arrange
-            const validate = jest.fn();
+            const validate = rs.fn();
             const {result} = renderHook(() =>
                 useFieldValidation({
                     value: "",
@@ -661,7 +661,7 @@ describe("useFieldValidation", () => {
 
         it("should not call onValidate onBlur if instantValidation is true", () => {
             // Arrange
-            const onValidate = jest.fn();
+            const onValidate = rs.fn();
             const {result} = renderHook(() =>
                 useFieldValidation({
                     value: "",
@@ -682,7 +682,7 @@ describe("useFieldValidation", () => {
 
         it("should not call validate onBlur if newValue is empty and instantValidation is false", () => {
             // Arrange
-            const validate = jest.fn();
+            const validate = rs.fn();
             const {result} = renderHook(() =>
                 useFieldValidation({
                     value: "",
@@ -702,7 +702,7 @@ describe("useFieldValidation", () => {
 
         it("should call validate onBlur if newValue is empty and it is required", () => {
             // Arrange
-            const validate = jest.fn();
+            const validate = rs.fn();
             const {result} = renderHook(() =>
                 useFieldValidation({
                     value: "",

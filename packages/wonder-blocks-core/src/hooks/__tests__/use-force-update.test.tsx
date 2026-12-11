@@ -18,7 +18,7 @@ describe("#useForceUpdate", () => {
 
     describe("returned function", () => {
         beforeEach(() => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
         });
 
         it("should cause component to render when invoked multiple times before a render", async () => {
@@ -53,7 +53,7 @@ describe("#useForceUpdate", () => {
                 // Which means the component should have rendered 4 times,
                 // with one more pending for the timeout that was setup in
                 // the last render.
-                jest.advanceTimersByTime(204);
+                rs.advanceTimersByTime(204);
             });
 
             // Assert
@@ -83,7 +83,7 @@ describe("#useForceUpdate", () => {
                 // Which means the component should have rendered 4 times,
                 // with one more pending for the timeout that was setup in
                 // the last render.
-                jest.advanceTimersByTime(204);
+                rs.advanceTimersByTime(204);
             });
 
             // Assert
@@ -94,7 +94,7 @@ describe("#useForceUpdate", () => {
 
         it("should cause a consuming hook to update without a render", async () => {
             // Arrange
-            jest.useRealTimers();
+            rs.useRealTimers();
             const useTestHook = (): [number, () => void] => {
                 const countRef = React.useRef(0);
                 const forceUpdate = useForceUpdate();

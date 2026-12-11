@@ -29,18 +29,18 @@ const doRender = (element: React.ReactElement) => {
     return {
         ...render(element),
         userEvent: ue.setup({
-            advanceTimers: jest.advanceTimersByTime,
+            advanceTimers: rs.advanceTimersByTime,
             pointerEventsCheck: PointerEventsCheckLevel.Never,
         }),
     };
 };
 
-jest.mock("react-popper", () => ({
-    ...jest.requireActual("react-popper"),
-    Popper: jest.fn().mockImplementation(({children}) => {
+rs.mock("react-popper", () => ({
+    ...rs.requireActual("react-popper"),
+    Popper: rs.fn().mockImplementation(({children}) => {
         // Mock `isReferenceHidden` to always return false (or true for testing visibility)
         return children({
-            ref: jest.fn(),
+            ref: rs.fn(),
             style: {},
             placement: "bottom",
             isReferenceHidden: false, // Mocking isReferenceHidden
@@ -73,23 +73,23 @@ const defaultLabels: LabelsValues = {
 
 describe("MultiSelect", () => {
     beforeEach(() => {
-        window.scrollTo = jest.fn();
+        window.scrollTo = rs.fn();
 
         // We mock console.error() because React logs a bunch of errors pertaining
         // to the use href="javascript:void(0);".
-        jest.spyOn(console, "error").mockImplementation(() => {});
+        rs.spyOn(console, "error").mockImplementation(() => {});
 
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
 
     afterEach(() => {
         // @ts-expect-error [FEI-5019] - TS2339 - Property 'mockClear' does not exist on type '{ (options?: ScrollToOptions | undefined): void; (x: number, y: number): void; } & { (options?: ScrollToOptions | undefined): void; (x: number, y: number): void; }'.
         window.scrollTo.mockClear();
-        jest.spyOn(console, "error").mockReset();
+        rs.spyOn(console, "error").mockReset();
     });
 
     describe("uncontrolled", () => {
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         const uncontrolledMultiSelect = (
             <MultiSelect
                 onChange={onChange}
@@ -118,7 +118,7 @@ describe("MultiSelect", () => {
 
         it("should not submit a surrounding form when clicked", async () => {
             // Arrange
-            const submit = jest.fn();
+            const submit = rs.fn();
             const {userEvent} = doRender(
                 <form
                     onSubmit={() => {
@@ -127,7 +127,7 @@ describe("MultiSelect", () => {
                 >
                     <MultiSelect
                         aria-label="Choose"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         selectedValues={["toggle_a"]}
                         showOpenerLabelAsText={false}
                     >
@@ -361,7 +361,7 @@ describe("MultiSelect", () => {
 
         it("applies an aria-label to the opener", async () => {
             doRender(
-                <MultiSelect onChange={jest.fn()} aria-label="Select a school">
+                <MultiSelect onChange={rs.fn()} aria-label="Select a school">
                     <OptionItem label="school 1" value="1" />
                     <OptionItem label="school 2" value="2" />
                     <OptionItem label="school 3" value="3" />
@@ -378,7 +378,7 @@ describe("MultiSelect", () => {
         it("keeps the original aria-label when items are selected", async () => {
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     selectedValues={["1", "2"]}
                     labels={defaultLabels}
                     aria-label="Select a school"
@@ -452,7 +452,7 @@ describe("MultiSelect", () => {
 
         it("opens the menu when the parent updates its state", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -466,7 +466,7 @@ describe("MultiSelect", () => {
 
         it("closes the menu when the parent updates its state", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -487,7 +487,7 @@ describe("MultiSelect", () => {
 
         it("should still allow the opener to open the menu", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -560,7 +560,7 @@ describe("MultiSelect", () => {
 
         it("dropdown menu is still open after selection", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -604,7 +604,7 @@ describe("MultiSelect", () => {
 
         it("selects two items, then unselect one as expected", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             const {userEvent} = doRender(
                 <ControlledComponent onToggle={onToggleMock} />,
             );
@@ -708,7 +708,7 @@ describe("MultiSelect", () => {
     });
 
     describe("isFilterable", () => {
-        const onChange = jest.fn();
+        const onChange = rs.fn();
 
         const filterableMultiSelect = (
             <MultiSelect
@@ -976,7 +976,7 @@ describe("MultiSelect", () => {
 
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     shortcuts={true}
                     labels={labels}
@@ -1008,7 +1008,7 @@ describe("MultiSelect", () => {
 
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     shortcuts={true}
                     labels={labels}
@@ -1037,8 +1037,8 @@ describe("MultiSelect", () => {
             doRender(
                 <MultiSelect
                     aria-label="Search"
-                    onChange={jest.fn()}
-                    opener={(eventState: any) => <button onClick={jest.fn()} />}
+                    onChange={rs.fn()}
+                    opener={(eventState: any) => <button onClick={rs.fn()} />}
                 >
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
@@ -1058,12 +1058,9 @@ describe("MultiSelect", () => {
             doRender(
                 <MultiSelect
                     aria-label="Not winning the label race"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={(eventState: any) => (
-                        <button
-                            aria-label="Search button"
-                            onClick={jest.fn()}
-                        />
+                        <button aria-label="Search button" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -1083,9 +1080,9 @@ describe("MultiSelect", () => {
             // Arrange
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={(eventState: any) => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -1106,7 +1103,7 @@ describe("MultiSelect", () => {
 
         it("should not submit a surrounding form when a custom opener is clicked", async () => {
             // Arrange
-            const submit = jest.fn();
+            const submit = rs.fn();
             const {userEvent} = doRender(
                 <form
                     onSubmit={() => {
@@ -1115,11 +1112,11 @@ describe("MultiSelect", () => {
                 >
                     <MultiSelect
                         aria-label="Choose"
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         selectedValues={["toggle_a"]}
                         showOpenerLabelAsText={false}
                         opener={(eventState: any) => (
-                            <button aria-label="Search" onClick={jest.fn()} />
+                            <button aria-label="Search" onClick={rs.fn()} />
                         )}
                     >
                         <OptionItem
@@ -1146,11 +1143,11 @@ describe("MultiSelect", () => {
 
         it("calls the custom onClick handler", async () => {
             // Arrange
-            const onClickMock = jest.fn();
+            const onClickMock = rs.fn();
 
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
                         <button aria-label="Search" onClick={onClickMock} />
                     )}
@@ -1171,7 +1168,7 @@ describe("MultiSelect", () => {
 
         it("verifies testId is passed from the custom opener", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             doRender(
                 <MultiSelect
@@ -1197,7 +1194,7 @@ describe("MultiSelect", () => {
 
         it("verifies testId is not passed from the parent element", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             doRender(
                 <MultiSelect
@@ -1228,9 +1225,9 @@ describe("MultiSelect", () => {
                 <MultiSelect
                     labels={labels}
                     testId="openTest"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={({text}: any) => (
-                        <button onClick={jest.fn()} data-testid="custom-opener">
+                        <button onClick={rs.fn()} data-testid="custom-opener">
                             {text}
                         </button>
                     )}
@@ -1261,7 +1258,7 @@ describe("MultiSelect", () => {
                         selectedValues={selected}
                         opener={({text}: any) => (
                             <button
-                                onClick={jest.fn()}
+                                onClick={rs.fn()}
                                 data-testid="custom-opener"
                             >
                                 {text}
@@ -1302,7 +1299,7 @@ describe("MultiSelect", () => {
                         selectedValues={selected}
                         opener={({text}: any) => (
                             <button
-                                onClick={jest.fn()}
+                                onClick={rs.fn()}
                                 data-testid="custom-opener"
                             >
                                 {text}
@@ -1343,7 +1340,7 @@ describe("MultiSelect", () => {
                         selectedValues={selected}
                         opener={({text}: any) => (
                             <button
-                                onClick={jest.fn()}
+                                onClick={rs.fn()}
                                 data-testid="custom-opener"
                             >
                                 {text}
@@ -1382,7 +1379,7 @@ describe("MultiSelect", () => {
             };
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="translated-multi-select"
                     labels={labels}
                 >
@@ -1408,7 +1405,7 @@ describe("MultiSelect", () => {
             };
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="translated-multi-select"
                     labels={labels}
                     selectedValues={["1", "2"]}
@@ -1434,7 +1431,7 @@ describe("MultiSelect", () => {
             };
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="translated-multi-select"
                     labels={labels}
                     selectedValues={["1", "2", "3"]}
@@ -1460,7 +1457,7 @@ describe("MultiSelect", () => {
             };
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     testId="translated-multi-select"
                     labels={labels}
@@ -1496,7 +1493,7 @@ describe("MultiSelect", () => {
             };
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     testId="translated-multi-select"
                     labels={labels}
@@ -1526,7 +1523,7 @@ describe("MultiSelect", () => {
             };
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     testId="translated-multi-select"
                     labels={labels}
@@ -1562,7 +1559,7 @@ describe("MultiSelect", () => {
             };
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     shortcuts={true}
                     testId="translated-multi-select"
@@ -1593,7 +1590,7 @@ describe("MultiSelect", () => {
             };
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     shortcuts={true}
                     testId="translated-multi-select"
@@ -1625,7 +1622,7 @@ describe("MultiSelect", () => {
 
             const TranslatedComponent = ({labels}: {labels: LabelsValues}) => (
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     shortcuts={true}
                     labels={labels}
@@ -1664,7 +1661,7 @@ describe("MultiSelect", () => {
         describe.skip("keyboard", () => {
             it("should find and focus an item using the keyboard", async () => {
                 // Arrange
-                const onChangeMock = jest.fn();
+                const onChangeMock = rs.fn();
 
                 const {userEvent} = doRender(
                     <MultiSelect onChange={onChangeMock}>
@@ -1678,7 +1675,7 @@ describe("MultiSelect", () => {
                 // Act
                 // find first occurrence
                 await userEvent.keyboard("v");
-                jest.advanceTimersByTime(501);
+                rs.advanceTimersByTime(501);
 
                 // Assert
                 const filteredOption = await screen.findByRole("option", {
@@ -1716,7 +1713,7 @@ describe("MultiSelect", () => {
                 <WonderBlocksConfigProvider
                     i18n={{strings: translatedStrings, locale: "es"}}
                 >
-                    <MultiSelect onChange={jest.fn()} {...props}>
+                    <MultiSelect onChange={rs.fn()} {...props}>
                         <OptionItem label="Banana" value="banana" />
                         <OptionItem label="Pear" value="pear" />
                         <OptionItem label="Grape" value="grape" />
@@ -2015,7 +2012,7 @@ describe("MultiSelect", () => {
         let announceMessageSpy: any;
 
         beforeAll(() => {
-            announceMessageSpy = jest.spyOn(
+            announceMessageSpy = rs.spyOn(
                 require("@khanacademy/wonder-blocks-announcer"),
                 "announceMessage",
             );
@@ -2033,7 +2030,7 @@ describe("MultiSelect", () => {
             // Arrange
             const element = (
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     selectedValues={["1", "2"]}
                     labels={{
                         ...builtinLabels,
@@ -2196,7 +2193,7 @@ describe("MultiSelect", () => {
                 // Arrange
                 const {userEvent} = doRender(
                     <MultiSelect
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         isFilterable={isFilterable}
                         selectedValues={["1", "2"]}
                         labels={{
@@ -2281,7 +2278,7 @@ describe("MultiSelect", () => {
                             <OptionItem label="cat 2" value="2" />
                         </MultiSelect>
                         <MultiSelect
-                            onChange={jest.fn()}
+                            onChange={rs.fn()}
                             selectedValues={selectedB}
                             labels={{
                                 ...builtinLabels,
@@ -2352,7 +2349,7 @@ describe("MultiSelect", () => {
             // Arrange
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     selectedValues={["1"]}
                     labels={{
                         ...builtinLabels,
@@ -2470,7 +2467,7 @@ describe("MultiSelect", () => {
 
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     isFilterable={true}
                     shortcuts={true}
                     labels={labels}
@@ -2499,7 +2496,7 @@ describe("MultiSelect", () => {
         it("should be focusable", () => {
             // Arrange
             doRender(
-                <MultiSelect onChange={jest.fn()} testId="select-focus-test">
+                <MultiSelect onChange={rs.fn()} testId="select-focus-test">
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                     <OptionItem label="item 3" value="3" />
@@ -2518,7 +2515,7 @@ describe("MultiSelect", () => {
             // Arrange
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -2544,7 +2541,7 @@ describe("MultiSelect", () => {
             // Act
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -2565,7 +2562,7 @@ describe("MultiSelect", () => {
             // Act
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -2585,7 +2582,7 @@ describe("MultiSelect", () => {
 
             // Act
             doRender(
-                <MultiSelect onChange={jest.fn()} disabled={true} opened={true}>
+                <MultiSelect onChange={rs.fn()} disabled={true} opened={true}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                     <OptionItem label="item 3" value="3" />
@@ -2598,7 +2595,7 @@ describe("MultiSelect", () => {
 
         it("should not be able to open the select using the keyboard if there are no items", async () => {
             // Arrange
-            doRender(<MultiSelect onChange={jest.fn()} />);
+            doRender(<MultiSelect onChange={rs.fn()} />);
 
             // Act
             // Press the button
@@ -2622,7 +2619,7 @@ describe("MultiSelect", () => {
         it("should not be able to open the select using the keyboard if all items are disabled", async () => {
             // Arrange
             doRender(
-                <MultiSelect onChange={jest.fn()}>
+                <MultiSelect onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" disabled={true} />
                     <OptionItem label="item 2" value="2" disabled={true} />
                 </MultiSelect>,
@@ -2652,7 +2649,7 @@ describe("MultiSelect", () => {
         it("should be focusable", () => {
             // Arrange
             doRender(
-                <MultiSelect onChange={jest.fn()} testId="select-focus-test">
+                <MultiSelect onChange={rs.fn()} testId="select-focus-test">
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                     <OptionItem label="item 3" value="3" />
@@ -2671,7 +2668,7 @@ describe("MultiSelect", () => {
             // Arrange
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -2697,7 +2694,7 @@ describe("MultiSelect", () => {
             // Act
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -2718,7 +2715,7 @@ describe("MultiSelect", () => {
             // Act
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     testId="select-focus-test"
                     disabled={true}
                 >
@@ -2738,7 +2735,7 @@ describe("MultiSelect", () => {
         it("Should auto-generate an id for the opener if `id` prop is not provided", async () => {
             // Arrange
             doRender(
-                <MultiSelect onChange={jest.fn()}>
+                <MultiSelect onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -2755,7 +2752,7 @@ describe("MultiSelect", () => {
             // Arrange
             const id = "test-id";
             doRender(
-                <MultiSelect onChange={jest.fn()} id={id}>
+                <MultiSelect onChange={rs.fn()} id={id}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -2771,7 +2768,7 @@ describe("MultiSelect", () => {
         it("Should auto-generate an id for the dropdown if `dropdownId` prop is not provided", async () => {
             // Arrange
             const {userEvent} = doRender(
-                <MultiSelect onChange={jest.fn()}>
+                <MultiSelect onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -2792,7 +2789,7 @@ describe("MultiSelect", () => {
             // Arrange
             const dropdownId = "test-id";
             const {userEvent} = doRender(
-                <MultiSelect onChange={jest.fn()} dropdownId={dropdownId}>
+                <MultiSelect onChange={rs.fn()} dropdownId={dropdownId}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -2815,7 +2812,7 @@ describe("MultiSelect", () => {
             // Arrange
             const dropdownId = "test-id";
             const {userEvent} = doRender(
-                <MultiSelect onChange={jest.fn()} dropdownId={dropdownId}>
+                <MultiSelect onChange={rs.fn()} dropdownId={dropdownId}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -2834,7 +2831,7 @@ describe("MultiSelect", () => {
         it("Should set the `aria-controls` attribute on the default opener to the auto-generated dropdownId", async () => {
             // Arrange
             const {userEvent} = doRender(
-                <MultiSelect onChange={jest.fn()}>
+                <MultiSelect onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -2855,10 +2852,10 @@ describe("MultiSelect", () => {
             const dropdownId = "test-id";
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     dropdownId={dropdownId}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -2880,9 +2877,9 @@ describe("MultiSelect", () => {
             // Arrange
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -2908,7 +2905,7 @@ describe("MultiSelect", () => {
                 <LabeledField
                     label="Students"
                     field={
-                        <MultiSelect onChange={jest.fn()}>
+                        <MultiSelect onChange={rs.fn()}>
                             <OptionItem label="item 1" value="1" />
                             <OptionItem label="item 2" value="2" />
                         </MultiSelect>
@@ -2932,7 +2929,7 @@ describe("MultiSelect", () => {
                     <label id="select-label" htmlFor="select">
                         Students
                     </label>
-                    <MultiSelect id="select" onChange={jest.fn()}>
+                    <MultiSelect id="select" onChange={rs.fn()}>
                         <OptionItem label="item 1" value="1" />
                         <OptionItem label="item 2" value="2" />
                     </MultiSelect>
@@ -2951,7 +2948,7 @@ describe("MultiSelect", () => {
         it("should use the aria-label from the select as the accessible name for the listbox", async () => {
             // Arrange
             const {userEvent} = doRender(
-                <MultiSelect onChange={jest.fn()} aria-label="Students">
+                <MultiSelect onChange={rs.fn()} aria-label="Students">
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -2972,7 +2969,7 @@ describe("MultiSelect", () => {
                 <div>
                     <span id="external-label">Students</span>
                     <MultiSelect
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         aria-labelledby="external-label"
                     >
                         <OptionItem label="item 1" value="1" />
@@ -2995,7 +2992,7 @@ describe("MultiSelect", () => {
         it("should have aria-haspopup set on the opener", async () => {
             // Arrange
             doRender(
-                <MultiSelect onChange={jest.fn()}>
+                <MultiSelect onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -3012,9 +3009,9 @@ describe("MultiSelect", () => {
             // Arrange
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -3034,7 +3031,7 @@ describe("MultiSelect", () => {
         it("should have aria-expanded=false when closed", async () => {
             // Arrange
             doRender(
-                <MultiSelect onChange={jest.fn()}>
+                <MultiSelect onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -3050,7 +3047,7 @@ describe("MultiSelect", () => {
         it("updates the aria-expanded value when opening", async () => {
             // Arrange
             const {userEvent} = doRender(
-                <MultiSelect onChange={jest.fn()}>
+                <MultiSelect onChange={rs.fn()}>
                     <OptionItem label="item 1" value="1" />
                     <OptionItem label="item 2" value="2" />
                 </MultiSelect>,
@@ -3068,9 +3065,9 @@ describe("MultiSelect", () => {
             // Arrange
             doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -3089,9 +3086,9 @@ describe("MultiSelect", () => {
             // Arrange
             const {userEvent} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <OptionItem label="item 1" value="1" />
@@ -3117,7 +3114,7 @@ describe("MultiSelect", () => {
             "should set aria-invalid to $ariaInvalid if error is $error",
             async ({error, ariaInvalid}) => {
                 // Arrange
-                doRender(<MultiSelect onChange={jest.fn()} error={error} />);
+                doRender(<MultiSelect onChange={rs.fn()} error={error} />);
 
                 // Act
                 const opener = await screen.findByRole("combobox");
@@ -3137,10 +3134,10 @@ describe("MultiSelect", () => {
                 // Arrange
                 doRender(
                     <MultiSelect
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         error={error}
                         opener={() => (
-                            <button aria-label="Search" onClick={jest.fn()} />
+                            <button aria-label="Search" onClick={rs.fn()} />
                         )}
                     />,
                 );
@@ -3156,14 +3153,14 @@ describe("MultiSelect", () => {
 
     describe("a11y > violations", () => {
         afterEach(() => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
         });
 
         it("should not have any violations", async () => {
             // Arrange
             const {container} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opened={true}
                     aria-label="Item selector"
                 >
@@ -3175,10 +3172,10 @@ describe("MultiSelect", () => {
             // Act
             // Flush any pending timers before switching to real timers
             // https://testing-library.com/docs/using-fake-timers/
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             // Use real timers for the jest-axe check otherwise the test will timeout
             // https://github.com/dequelabs/axe-core/issues/3055
-            jest.useRealTimers();
+            rs.useRealTimers();
 
             // Assert
             await expect(container).toHaveNoA11yViolations();
@@ -3188,7 +3185,7 @@ describe("MultiSelect", () => {
             // Arrange
             const {container} = doRender(
                 <MultiSelect
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                     opened={true}
                     aria-label="Item selector"
                 >
@@ -3200,10 +3197,10 @@ describe("MultiSelect", () => {
             // Act
             // Flush any pending timers before switching to real timers
             // https://testing-library.com/docs/using-fake-timers/
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             // Use real timers for the jest-axe check otherwise the test will timeout
             // https://github.com/dequelabs/axe-core/issues/3055
-            jest.useRealTimers();
+            rs.useRealTimers();
 
             // Assert
             await expect(container).toHaveNoA11yViolations();
@@ -3249,7 +3246,7 @@ describe("MultiSelect", () => {
             ({closingAction}) => {
                 it("should call validate prop", async () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledMultiSelect validate={validate} />,
                     );
@@ -3268,7 +3265,7 @@ describe("MultiSelect", () => {
                 it("should call onValidate prop", async () => {
                     // Arrange
                     const errorMessage = "error";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
                             validate={() => errorMessage}
@@ -3311,10 +3308,7 @@ describe("MultiSelect", () => {
                         <ControlledMultiSelect
                             validate={() => "Error"}
                             opener={() => (
-                                <button
-                                    aria-label="Search"
-                                    onClick={jest.fn()}
-                                />
+                                <button aria-label="Search" onClick={rs.fn()} />
                             )}
                         />,
                     );
@@ -3334,7 +3328,7 @@ describe("MultiSelect", () => {
         describe("when selected values are updated and the dropdown isn't closed yet", () => {
             it("should not call validate prop", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledMultiSelect validate={validate} />,
                 );
@@ -3350,7 +3344,7 @@ describe("MultiSelect", () => {
 
             it("should call onValidate prop with null to clear any errors", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledMultiSelect
                         validate={() => "Error"}
@@ -3386,7 +3380,7 @@ describe("MultiSelect", () => {
         describe("validation on mount", () => {
             it("should validate twice when first rendered if there is a selected value (once on initalization, once after mount)", () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 doRender(
@@ -3442,7 +3436,7 @@ describe("MultiSelect", () => {
             it("should not validate on mount if there is no selected value", () => {
                 // Arrange
                 // Act
-                const validate = jest.fn();
+                const validate = rs.fn();
                 doRender(
                     <ControlledMultiSelect
                         validate={validate}
@@ -3544,7 +3538,7 @@ describe("MultiSelect", () => {
             it("should call onValidate with null once values are updated", async () => {
                 // Arrange
                 const errorMessage = "Error message";
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledMultiSelect
                         validate={(values) =>
@@ -3605,7 +3599,7 @@ describe("MultiSelect", () => {
             it("should call onValidate with null if values are cleared using the 'select none' shortcut", async () => {
                 // Arrange
                 const errorMessage = "Error message";
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledMultiSelect
                         validate={(values) =>
@@ -3653,7 +3647,7 @@ describe("MultiSelect", () => {
             it("should call onValidate with null if values are changed using the 'select all' shortcut", async () => {
                 // Arrange
                 const errorMessage = "Error message";
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledMultiSelect
                         validate={(values) =>
@@ -3708,7 +3702,7 @@ describe("MultiSelect", () => {
                 it("should call onValidate prop", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
                             onValidate={onValidate}
@@ -3761,16 +3755,13 @@ describe("MultiSelect", () => {
                 it("should call onValidate prop with a custom opener", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
                             onValidate={onValidate}
                             required={requiredMessage}
                             opener={() => (
-                                <button
-                                    aria-label="Search"
-                                    onClick={jest.fn()}
-                                />
+                                <button aria-label="Search" onClick={rs.fn()} />
                             )}
                         />,
                     );
@@ -3791,10 +3782,7 @@ describe("MultiSelect", () => {
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
                             opener={() => (
-                                <button
-                                    aria-label="Search"
-                                    onClick={jest.fn()}
-                                />
+                                <button aria-label="Search" onClick={rs.fn()} />
                             )}
                             required={requiredMessage}
                         />,
@@ -3817,10 +3805,7 @@ describe("MultiSelect", () => {
                     doRender(
                         <ControlledMultiSelect
                             opener={() => (
-                                <button
-                                    aria-label="Search"
-                                    onClick={jest.fn()}
-                                />
+                                <button aria-label="Search" onClick={rs.fn()} />
                             )}
                             required={requiredMessage}
                         />,
@@ -3836,7 +3821,7 @@ describe("MultiSelect", () => {
                 it("should not call onValidate prop if it is disabled", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
                             onValidate={onValidate}
@@ -3878,7 +3863,7 @@ describe("MultiSelect", () => {
             describe("opening and closing the dropdown without picking a value", () => {
                 it("should call the onValidate prop when it is closed", async () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const requiredMessage = "Required field";
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
@@ -3918,7 +3903,7 @@ describe("MultiSelect", () => {
                 it("should not call the onValidate prop when it is only opened", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
                             required={requiredMessage}
@@ -3955,7 +3940,7 @@ describe("MultiSelect", () => {
                 it("should call the onValidate prop", async () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const {userEvent} = doRender(
                         <ControlledMultiSelect
                             onValidate={onValidate}
@@ -3998,7 +3983,7 @@ describe("MultiSelect", () => {
                 it("should not call onValidate if there is no selected value on the initial render", () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     // Act
                     doRender(
                         <ControlledMultiSelect
@@ -4013,7 +3998,7 @@ describe("MultiSelect", () => {
                 it("should call onValidate with null if there is a selected value on the initial render", () => {
                     // Arrange
                     const requiredMessage = "Required field";
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
 
                     // Act
                     doRender(
@@ -4072,7 +4057,7 @@ describe("MultiSelect", () => {
 
             it("should use the default required error message if required is set to true", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledMultiSelect
                         onValidate={onValidate}
@@ -4126,7 +4111,7 @@ describe("MultiSelect", () => {
 
             it("should call the onValidate prop with null and the required error message if validate succeeds and required is set", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const requiredMessage = "Required field";
                 const {userEvent} = doRender(
                     <ControlledMultiSelect
@@ -4162,7 +4147,7 @@ describe("MultiSelect", () => {
             it("should call the onValidate prop with the validate error message", async () => {
                 // Arrange
                 const errorMessage = "Error message";
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const {userEvent} = doRender(
                     <ControlledMultiSelect
                         onValidate={onValidate}
@@ -4205,7 +4190,7 @@ describe("MultiSelect", () => {
                 doRender(
                     <MultiSelect
                         readOnly={true}
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         opener={opener}
                     >
                         <OptionItem label="item 1" value="1" />
@@ -4227,7 +4212,7 @@ describe("MultiSelect", () => {
                     <MultiSelect
                         readOnly={true}
                         opened={true}
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         opener={opener}
                     >
                         <OptionItem label="item 1" value="1" />
@@ -4244,7 +4229,7 @@ describe("MultiSelect", () => {
                 const {userEvent} = doRender(
                     <MultiSelect
                         readOnly={true}
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         opener={opener}
                     >
                         <OptionItem label="item 1" value="1" />
@@ -4272,7 +4257,7 @@ describe("MultiSelect", () => {
                     const {userEvent} = doRender(
                         <MultiSelect
                             readOnly={true}
-                            onChange={jest.fn()}
+                            onChange={rs.fn()}
                             opener={opener}
                         >
                             <OptionItem label="item 1" value="1" />
@@ -4295,7 +4280,7 @@ describe("MultiSelect", () => {
                 // Arrange
                 const {userEvent} = doRender(
                     <MultiSelect
-                        onChange={jest.fn()}
+                        onChange={rs.fn()}
                         testId="select-focus-test"
                         readOnly={true}
                         opener={opener}

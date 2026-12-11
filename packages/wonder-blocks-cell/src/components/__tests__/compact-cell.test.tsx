@@ -84,7 +84,7 @@ describe("CompactCell", () => {
         // Arrange
 
         // Act
-        render(<CompactCell title="Compact cell" onClick={jest.fn()} />);
+        render(<CompactCell title="Compact cell" onClick={rs.fn()} />);
 
         // Assert
         expect(screen.getByRole("button")).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe("CompactCell", () => {
 
     it("should allow clicking the cell if onClick is set", () => {
         // Arrange
-        const onClickMock = jest.fn();
+        const onClickMock = rs.fn();
         render(<CompactCell title="Compact cell" onClick={onClickMock} />);
 
         // Act

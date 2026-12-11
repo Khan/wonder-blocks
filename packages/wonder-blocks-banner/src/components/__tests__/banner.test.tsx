@@ -36,7 +36,7 @@ describe("Banner", () => {
 
     test("clicking the dismiss button triggers `onDismiss`", () => {
         // Arrange
-        const onDismissSpy = jest.fn();
+        const onDismissSpy = rs.fn();
         render(<Banner text="test text" onDismiss={onDismissSpy} />);
 
         // Act
@@ -153,7 +153,7 @@ describe("Banner", () => {
 
     test("clicking a button triggers the onClick from the action prop", () => {
         // Arrange
-        const actionSpy = jest.fn();
+        const actionSpy = rs.fn();
 
         render(
             <Banner
@@ -174,7 +174,7 @@ describe("Banner", () => {
 
     test("clicking a link triggers the onClick from the action prop", () => {
         // Arrange
-        const actionSpy = jest.fn();
+        const actionSpy = rs.fn();
 
         render(
             <Banner

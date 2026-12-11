@@ -39,7 +39,7 @@ describe("TooltipBubble", () => {
                     id="bubble"
                     placement={props.placement}
                     tailOffset={props.tailOffset}
-                    updateBubbleRef={jest.fn()}
+                    updateBubbleRef={rs.fn()}
                     onActiveChanged={() => {}}
                 >
                     {fakeContent}

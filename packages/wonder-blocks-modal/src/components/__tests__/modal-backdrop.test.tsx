@@ -31,7 +31,7 @@ const exampleModalWithButtons = (
 describe("ModalBackdrop", () => {
     test("Clicking the backdrop triggers `onCloseModal`", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         render(
             <ModalBackdrop
@@ -53,7 +53,7 @@ describe("ModalBackdrop", () => {
 
     test("Clicking the modal content does not trigger `onCloseModal`", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         render(
             <ModalBackdrop onCloseModal={onCloseModal}>
@@ -72,7 +72,7 @@ describe("ModalBackdrop", () => {
 
     test("Clicking and dragging into the backdrop does not close modal", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         render(
             <ModalBackdrop
@@ -100,7 +100,7 @@ describe("ModalBackdrop", () => {
 
     test("Clicking and dragging in from the backdrop does not close modal", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         render(
             <ModalBackdrop
@@ -128,7 +128,7 @@ describe("ModalBackdrop", () => {
 
     test("Clicking the modal footer does not trigger `onCloseModal`", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         render(
             <ModalBackdrop onCloseModal={onCloseModal}>

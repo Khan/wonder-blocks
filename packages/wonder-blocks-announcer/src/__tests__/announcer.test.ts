@@ -6,7 +6,7 @@ import {
     resetTestElements,
 } from "./util/test-utilities";
 
-jest.useFakeTimers();
+rs.useFakeTimers();
 
 describe("Announcer class", () => {
     describe("instantiation", () => {
@@ -97,7 +97,7 @@ describe("Announcer class", () => {
     describe("Announcing messages", () => {
         afterEach(() => {
             const announcer = Announcer.getInstance();
-            jest.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
+            rs.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
             announcer.reset();
         });
 
@@ -110,7 +110,7 @@ describe("Announcer class", () => {
             announcer.announce("a thing", "polite", false);
 
             // // Assert
-            jest.advanceTimersByTime(500);
+            rs.advanceTimersByTime(500);
             expect(announcer.regionFactory.get("document")?.pIndex).toBe(1);
             expect(
                 announcer.dictionary.get("wbARegion-polite1")?.element
@@ -127,7 +127,7 @@ describe("Announcer class", () => {
             announcer.announce("a nice thing", "polite", false);
 
             // Assert
-            jest.advanceTimersByTime(500);
+            rs.advanceTimersByTime(500);
             expect(announcer.regionFactory.get("document")?.pIndex).toBe(1);
 
             expect(
@@ -138,7 +138,7 @@ describe("Announcer class", () => {
             announcer.announce("another nice thing", "polite", false);
 
             // Assert
-            jest.advanceTimersByTime(500);
+            rs.advanceTimersByTime(500);
             expect(announcer.regionFactory.get("document")?.pIndex).toBe(0);
             expect(
                 announcer.dictionary.get("wbARegion-polite0")?.element
@@ -155,7 +155,7 @@ describe("Announcer class", () => {
             const idRef = announcer.announce("another thing", "polite", false);
 
             // Assert
-            jest.advanceTimersByTime(500);
+            rs.advanceTimersByTime(500);
             await expect(idRef).resolves.toBe("wbARegion-polite1");
         });
 
@@ -170,7 +170,7 @@ describe("Announcer class", () => {
             announcer.announce("two things", "polite", false, waitThreshold);
 
             // Assert
-            jest.advanceTimersByTime(1010);
+            rs.advanceTimersByTime(1010);
 
             const targetElement =
                 announcer.dictionary.get(`wbARegion-polite1`)?.element;
@@ -196,7 +196,7 @@ describe("Announcer class", () => {
 
         afterEach(() => {
             const announcer = Announcer.getInstance();
-            jest.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
+            rs.advanceTimersByTime(REMOVAL_TIMEOUT_DELAY);
             announcer.detachAnnouncerFromModal(modalElement);
             modalElement.remove();
             announcer.reset();
@@ -266,7 +266,7 @@ describe("Announcer class", () => {
             announcer.attachAnnouncerToModal(modalElement);
 
             announcer.announce("modal message", "polite", true, 0);
-            jest.advanceTimersByTime(500);
+            rs.advanceTimersByTime(500);
 
             expect(announcer.regionFactory.get("modal")?.pIndex).toBe(1);
             // Find the modal polite region at index 1 via layerId filter
@@ -286,7 +286,7 @@ describe("Announcer class", () => {
             // Do NOT call attachAnnouncerToModal
 
             announcer.announce("fallback message", "polite", true, 0);
-            jest.advanceTimersByTime(500);
+            rs.advanceTimersByTime(500);
 
             // Without modal regions, falls back to document layer
             expect(announcer.regionFactory.get("document")?.pIndex).toBe(1);
@@ -324,7 +324,7 @@ describe("Announcer class", () => {
 
             // Act
             announcer.announce("One Fish", "polite", false, 0);
-            jest.advanceTimersByTime(5);
+            rs.advanceTimersByTime(5);
             expect(screen.getByText("One Fish")).toBeInTheDocument();
 
             announcer.clear();

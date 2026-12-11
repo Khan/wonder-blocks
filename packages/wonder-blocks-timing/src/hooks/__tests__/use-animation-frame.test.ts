@@ -6,31 +6,31 @@ import {useAnimationFrame} from "../use-animation-frame";
 
 describe("useAnimationFrame", () => {
     beforeEach(() => {
-        // Exclude rAF/cAF from jest's fake timers so our spies wrap jsdom's
+        // Exclude rAF/cAF from the fake timers so our spies wrap jsdom's
         // originals. After restoreAllMocks(), RTL auto-cleanup calls jsdom's
         // cancelAnimationFrame (which safely ignores unknown IDs) rather than
-        // jest's fake (which throws when given a setTimeout ID).
-        jest.useFakeTimers({
-            doNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
+        // the fake one (which throws when given a setTimeout ID).
+        rs.useFakeTimers({
+            toNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
         });
 
         // Map rAF/cAF to fake setTimeout/clearTimeout so we can control frame
-        // firing with jest.runOnlyPendingTimers().
-        jest.spyOn(global, "requestAnimationFrame").mockImplementation(
+        // firing with rs.runOnlyPendingTimers().
+        rs.spyOn(global, "requestAnimationFrame").mockImplementation(
             (fn: any) => setTimeout(fn, 0) as any,
         );
-        jest.spyOn(global, "cancelAnimationFrame").mockImplementation(
-            (id: any) => clearTimeout(id),
+        rs.spyOn(global, "cancelAnimationFrame").mockImplementation((id: any) =>
+            clearTimeout(id),
         );
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     it("throws if the action is not a function", () => {
         // Arrange
-        const captureErrorFn = jest.fn();
+        const captureErrorFn = rs.fn();
 
         // Act
         renderHook(() => useAnimationFrame(null as any), {
@@ -70,7 +70,7 @@ describe("useAnimationFrame", () => {
 
     it("should call the action before unmounting if clear policy is ClearPolicy.Resolve", () => {
         // Arrange
-        const action = jest.fn();
+        const action = rs.fn();
         const {unmount} = renderHook(() =>
             useAnimationFrame(action, {
                 clearPolicy: ClearPolicy.Resolve,
@@ -88,8 +88,8 @@ describe("useAnimationFrame", () => {
 
     it("should call the current action if action is changed after setting", () => {
         // Arrange
-        const action1 = jest.fn();
-        const action2 = jest.fn();
+        const action1 = rs.fn();
+        const action2 = rs.fn();
         const {rerender} = renderHook(
             ({action}: any) => useAnimationFrame(action),
             {
@@ -100,7 +100,7 @@ describe("useAnimationFrame", () => {
         // Act
         rerender({action: action2});
         act(() => {
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
         });
 
         // Assert
@@ -109,9 +109,9 @@ describe("useAnimationFrame", () => {
 
     it("should only call requestAnimationFrame once even if action changes", () => {
         // Arrange
-        const rafSpy = jest.spyOn(global, "requestAnimationFrame");
-        const action1 = jest.fn();
-        const action2 = jest.fn();
+        const rafSpy = rs.spyOn(global, "requestAnimationFrame");
+        const action1 = rs.fn();
+        const action2 = rs.fn();
         const {rerender} = renderHook(
             ({action}: any) => useAnimationFrame(action),
             {
@@ -128,8 +128,8 @@ describe("useAnimationFrame", () => {
 
     it("should not reset the request if the action changes", () => {
         // Arrange
-        const action1 = jest.fn();
-        const action2 = jest.fn();
+        const action1 = rs.fn();
+        const action2 = rs.fn();
         const {rerender} = renderHook(
             ({action}: any) => useAnimationFrame(action),
             {
@@ -140,7 +140,7 @@ describe("useAnimationFrame", () => {
         // Act
         rerender({action: action2});
         act(() => {
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
         });
 
         // Assert
@@ -150,9 +150,9 @@ describe("useAnimationFrame", () => {
 
     it("should reset the request if the action changes and the action policy is Reset", () => {
         // Arrange
-        const rafSpy = jest.spyOn(global, "requestAnimationFrame");
-        const action1 = jest.fn();
-        const action2 = jest.fn();
+        const rafSpy = rs.spyOn(global, "requestAnimationFrame");
+        const action1 = rs.fn();
+        const action2 = rs.fn();
         const {rerender} = renderHook(
             ({action}: any) =>
                 useAnimationFrame(action, {actionPolicy: ActionPolicy.Reset}),
@@ -172,12 +172,12 @@ describe("useAnimationFrame", () => {
     describe("SchedulePolicy.Immediately", () => {
         it("should call the action when the frame fires", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             renderHook(() => useAnimationFrame(action));
 
             // Act
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -190,7 +190,7 @@ describe("useAnimationFrame", () => {
 
             // Act
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -199,18 +199,18 @@ describe("useAnimationFrame", () => {
 
         it("should call the action again if 'set' is called after the action was called", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useAnimationFrame(action));
 
             // Act
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
             act(() => {
                 result.current.set();
             });
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -219,8 +219,8 @@ describe("useAnimationFrame", () => {
 
         it("should call the new action after re-rendering with a new action", () => {
             // Arrange
-            const action1 = jest.fn();
-            const action2 = jest.fn();
+            const action1 = rs.fn();
+            const action2 = rs.fn();
             const {rerender} = renderHook(
                 ({action}: any) => useAnimationFrame(action),
                 {
@@ -231,7 +231,7 @@ describe("useAnimationFrame", () => {
             // Act
             rerender({action: action2});
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -240,8 +240,8 @@ describe("useAnimationFrame", () => {
 
         it("should not call the original action after re-rendering with a new action", () => {
             // Arrange
-            const action1 = jest.fn();
-            const action2 = jest.fn();
+            const action1 = rs.fn();
+            const action2 = rs.fn();
             const {rerender} = renderHook(
                 ({action}: any) => useAnimationFrame(action),
                 {
@@ -252,7 +252,7 @@ describe("useAnimationFrame", () => {
             // Act
             rerender({action: action2});
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -261,7 +261,7 @@ describe("useAnimationFrame", () => {
 
         it("should not call the action if the request is cleared", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useAnimationFrame(action));
 
             // Act
@@ -269,7 +269,7 @@ describe("useAnimationFrame", () => {
                 result.current.clear();
             });
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -278,7 +278,7 @@ describe("useAnimationFrame", () => {
 
         it("should call the action when the request is cleared with ClearPolicy.Resolve passed to clear()", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useAnimationFrame(action));
 
             // Act
@@ -292,7 +292,7 @@ describe("useAnimationFrame", () => {
 
         it("should call the action when the request is cleared with ClearPolicy.Resolve in options", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() =>
                 useAnimationFrame(action, {
                     clearPolicy: ClearPolicy.Resolve,
@@ -310,7 +310,7 @@ describe("useAnimationFrame", () => {
 
         it("should call the action on unmount when using ClearPolicy.Resolve in options", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {unmount} = renderHook(() =>
                 useAnimationFrame(action, {
                     clearPolicy: ClearPolicy.Resolve,
@@ -326,7 +326,7 @@ describe("useAnimationFrame", () => {
 
         it("should not call the action on unmount when using the default options", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {unmount} = renderHook(() => useAnimationFrame(action));
 
             // Act
@@ -354,7 +354,7 @@ describe("useAnimationFrame", () => {
 
         it("should not call action if the request hasn't been set", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             renderHook(() =>
                 useAnimationFrame(action, {
                     schedulePolicy: SchedulePolicy.OnDemand,
@@ -363,7 +363,7 @@ describe("useAnimationFrame", () => {
 
             // Act
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -372,7 +372,7 @@ describe("useAnimationFrame", () => {
 
         it("should call action after the frame fires when set() is called", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() =>
                 useAnimationFrame(action, {
                     schedulePolicy: SchedulePolicy.OnDemand,
@@ -384,7 +384,7 @@ describe("useAnimationFrame", () => {
                 result.current.set();
             });
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -393,8 +393,8 @@ describe("useAnimationFrame", () => {
 
         it("should reset the request after calling set() again", () => {
             // Arrange
-            const rafSpy = jest.spyOn(global, "requestAnimationFrame");
-            const action = jest.fn();
+            const rafSpy = rs.spyOn(global, "requestAnimationFrame");
+            const action = rs.fn();
             const {result} = renderHook(() =>
                 useAnimationFrame(action, {
                     schedulePolicy: SchedulePolicy.OnDemand,
@@ -458,7 +458,7 @@ describe("useAnimationFrame", () => {
     describe("#set", () => {
         it("should call requestAnimationFrame", () => {
             // Arrange
-            const rafSpy = jest.spyOn(global, "requestAnimationFrame");
+            const rafSpy = rs.spyOn(global, "requestAnimationFrame");
             const {result} = renderHook(() =>
                 useAnimationFrame(() => {}, {
                     schedulePolicy: SchedulePolicy.OnDemand,
@@ -494,7 +494,7 @@ describe("useAnimationFrame", () => {
     describe("#clear", () => {
         it("should clear a pending request", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useAnimationFrame(action));
 
             // Act
@@ -502,7 +502,7 @@ describe("useAnimationFrame", () => {
                 result.current.clear();
             });
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
 
             // Assert
@@ -511,7 +511,7 @@ describe("useAnimationFrame", () => {
 
         it("should invoke the action if clear policy is ClearPolicy.Resolve from hook options", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() =>
                 useAnimationFrame(action, {
                     clearPolicy: ClearPolicy.Resolve,
@@ -529,7 +529,7 @@ describe("useAnimationFrame", () => {
 
         it("should invoke the action if clear policy is explicitly ClearPolicy.Resolve", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() => useAnimationFrame(action));
 
             // Act
@@ -543,7 +543,7 @@ describe("useAnimationFrame", () => {
 
         it("should not invoke the action if request is inactive and clear policy is ClearPolicy.Resolve", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {result} = renderHook(() =>
                 useAnimationFrame(action, {
                     schedulePolicy: SchedulePolicy.OnDemand,
@@ -561,7 +561,7 @@ describe("useAnimationFrame", () => {
 
         it("should not call the action on unmount if the request is not pending when the clearPolicy is ClearPolicy.Resolve", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const {unmount} = renderHook(() =>
                 useAnimationFrame(action, {
                     schedulePolicy: SchedulePolicy.OnDemand,

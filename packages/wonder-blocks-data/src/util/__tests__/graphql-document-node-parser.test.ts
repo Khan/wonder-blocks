@@ -18,7 +18,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Bad DocumentNode"`,
+                `[InvalidInputDataError: Bad DocumentNode]`,
             );
         });
 
@@ -61,7 +61,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Fragment only"`,
+                `[InvalidInputDataError: Fragment only]`,
             );
         });
 
@@ -87,7 +87,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"No subscriptions"`,
+                `[InvalidInputDataError: No subscriptions]`,
             );
         });
 
@@ -122,7 +122,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Too many ops"`,
+                `[InvalidInputDataError: Too many ops]`,
             );
         });
 
@@ -157,7 +157,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Too many ops"`,
+                `[InvalidInputDataError: Too many ops]`,
             );
         });
 
@@ -192,7 +192,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Too many ops"`,
+                `[InvalidInputDataError: Too many ops]`,
             );
         });
     });
@@ -207,7 +207,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Argument of {} passed to parser was not a valid GraphQL DocumentNode. You may need to use 'graphql-tag' or another method to convert your operation into a document"`,
+                `[InvalidInputDataError: Argument of {} passed to parser was not a valid GraphQL DocumentNode. You may need to use 'graphql-tag' or another method to convert your operation into a document]`,
             );
         });
 
@@ -250,7 +250,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Passing only a fragment to 'graphql' is not supported. You must include a query or mutation as well"`,
+                `[InvalidInputDataError: Passing only a fragment to 'graphql' is not supported. You must include a query or mutation as well]`,
             );
         });
 
@@ -276,7 +276,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"We do not support subscriptions. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","variableDefinitions":[],"name":{"kind":"Name","value":"subscription"}}]} had 1 subscriptions"`,
+                `[InvalidInputDataError: We do not support subscriptions. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"subscription","variableDefinitions":[],"name":{"kind":"Name","value":"subscription"}}]} had 1 subscriptions]`,
             );
         });
 
@@ -311,7 +311,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"We only support one query or mutation per component. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","variableDefinitions":[],"name":{"kind":"Name","value":"query"}},{"kind":"OperationDefinition","operation":"query","variableDefinitions":[],"name":{"kind":"Name","value":"query"}}]} had 2 queries and 0 mutations. "`,
+                `[InvalidInputDataError: We only support one query or mutation per component. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","variableDefinitions":[],"name":{"kind":"Name","value":"query"}},{"kind":"OperationDefinition","operation":"query","variableDefinitions":[],"name":{"kind":"Name","value":"query"}}]} had 2 queries and 0 mutations. ]`,
             );
         });
 
@@ -346,7 +346,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"We only support one query or mutation per component. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","variableDefinitions":[],"name":{"kind":"Name","value":"mutation"}},{"kind":"OperationDefinition","operation":"mutation","variableDefinitions":[],"name":{"kind":"Name","value":"mutation"}}]} had 0 queries and 2 mutations. "`,
+                `[InvalidInputDataError: We only support one query or mutation per component. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","variableDefinitions":[],"name":{"kind":"Name","value":"mutation"}},{"kind":"OperationDefinition","operation":"mutation","variableDefinitions":[],"name":{"kind":"Name","value":"mutation"}}]} had 0 queries and 2 mutations. ]`,
             );
         });
 
@@ -381,7 +381,7 @@ describe("#graphQLDocumentNodeParser", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"We only support one query or mutation per component. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","variableDefinitions":[],"name":{"kind":"Name","value":"query"}},{"kind":"OperationDefinition","operation":"mutation","variableDefinitions":[],"name":{"kind":"Name","value":"mutation"}}]} had 1 queries and 1 mutations. "`,
+                `[InvalidInputDataError: We only support one query or mutation per component. {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","variableDefinitions":[],"name":{"kind":"Name","value":"query"}},{"kind":"OperationDefinition","operation":"mutation","variableDefinitions":[],"name":{"kind":"Name","value":"mutation"}}]} had 1 queries and 1 mutations. ]`,
             );
         });
     });
