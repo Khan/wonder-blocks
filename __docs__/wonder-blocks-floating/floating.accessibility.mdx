@@ -6,7 +6,10 @@ import {Meta} from "@storybook/addon-docs/blocks";
 
 ## Guidelines
 
-Please verify that the intended widget is already part of Wonder Blocks.
+`Floating` is a low-level building block. Please verify that the intended
+widget is already part of Wonder Blocks, and use that component instead of
+`Floating` directly: it already handles positioning, focus, keyboard
+interactions and ARIA wiring.
 
 - Combobox: use the `SingleSelect`, `MultiSelect` or `Combobox` components.
 - Popover: use the `Popover` component.

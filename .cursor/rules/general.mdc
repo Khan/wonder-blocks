@@ -76,6 +76,7 @@ alwaysApply: true
 * ✅ Typography: Use `Heading` and `BodyText` components from `@khanacademy/wonder-blocks-typography` for text
 * ✅ Icons: Import Phosphor icons from `@phosphor-icons/core` (e.g., `import plusIcon from "@phosphor-icons/core/regular/plus.svg"`). Use the `PhosphorIcon` component from `@khanacademy/wonder-blocks-icon` to render them
 * ❌ Avoid using deprecated components like `Strut`
+* ❌ Floating: Avoid using `Floating` from `@khanacademy/wonder-blocks-floating` directly. Prefer `Tooltip`, `Popover`, and `SingleSelect`, `MultiSelect`, `ActionMenu` or `Combobox` from `wonder-blocks-dropdown`, which already handle positioning, focus, keyboard and ARIA wiring. Only reach for `Floating` when none of them fit, and check with the Wonder Blocks team first
 * ❌ Avoid using primitive `color` tokens. Use `semanticColor` tokens instead.
 
 ### 8. Imports

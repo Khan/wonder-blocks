@@ -68,6 +68,7 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - Use `Heading` and `BodyText` from `@khanacademy/wonder-blocks-typography` for text
 - Import Phosphor icons from `@phosphor-icons/core` (e.g., `import plusIcon from "@phosphor-icons/core/regular/plus.svg"`) and use `PhosphorIcon` from `@khanacademy/wonder-blocks-icon`
 - **Avoid deprecated components** like `Strut`
+- Prefer the higher-level floating components (`Tooltip`, `Popover`, and `SingleSelect`, `MultiSelect`, `ActionMenu` or `Combobox` from `wonder-blocks-dropdown`) over using `Floating` from `@khanacademy/wonder-blocks-floating` directly. They already handle positioning, focus, keyboard and ARIA wiring. Only reach for `Floating` when none of them fit, and check with the Wonder Blocks team first
 
 ### Imports
 
