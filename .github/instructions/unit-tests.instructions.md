@@ -48,7 +48,7 @@ describe("Calculator", () => {
 
 **Rules:**
 - Divide tests into Arrange, Act, Assert sections with comments
-- Use a separate comment for each section
+- Start each section with one label comment. Other comments inside a section are fine when they explain why; don't use them to mark sub-steps or extra sections
 - Don't combine sections (don't write `// Act & Assert`)
 - Don't use multiple Act or Assert sections in a single test
 - Don't remove Arrange, Act, Assert comments
@@ -164,7 +164,7 @@ describe("Calculator", () => {
 1. **Don't mock `console.error`**: it hides real implementation issues
 2. **Use `jest.spyOn()` to create spies**: the original function is not a spy
 3. **Store spy return values only when asserting on them** - Avoids unused variable errors
-4. **Never mock outside of tests** - Keep mocks inside test cases
+4. **Keep mocks inside test cases**, even if it means duplicating setup. Exception: `jest.mock()` for a module that has to be mocked before it's imported (Jest hoists it)
 
 ### Method Spying - Correct Pattern
 
@@ -258,7 +258,7 @@ const spy = jest.spyOn(module, "functionName").mockImplementation((arg) => {
 - Use `jest.spyOn()` for mocking and tracking calls
 - Store spy return values only when asserting on them
 - Chain `.mockReturnValue()` directly when only mocking behavior
-- Keep mocks inside test cases when possible
+- Keep mocks inside test cases (see rule 4 above)
 - Use mocking to isolate code under test
 - Restore spies after tests (e.g. `jest.restoreAllMocks()` in `afterEach`): this repo's Jest config doesn't clear or restore mocks between tests
 
@@ -266,7 +266,6 @@ const spy = jest.spyOn(module, "functionName").mockImplementation((arg) => {
 - Never mock `console.error`
 - Never treat original functions as spies
 - Never store spies if not asserting on them
-- Avoid mocking outside of tests
 
 ### Hook Testing
 
