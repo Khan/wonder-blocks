@@ -10,10 +10,10 @@ This guide covers testing patterns and best practices for Jest and React Testing
 
 ## Core Testing Principles
 
-### ⚠️ Critical Setup Rules
+### Setup Rules
 
 **Test Workflow Priority:**
-- ✅ **ALWAYS fix failing tests BEFORE fixing linting errors**
+- ✅ Fix failing tests before fixing linting errors
 - ✅ **Focus on underlying errors, not `Unhandled console.error call` messages**
 - ⚠️ When tests fail with `Unhandled console.error call`, look for the **root cause error** (e.g., `ReferenceError: window is not defined`)
 - ⚠️ The console.error messages are symptoms, not the actual problem - fix the underlying issue
@@ -30,7 +30,7 @@ This guide covers testing patterns and best practices for Jest and React Testing
 
 ### Arrange-Act-Assert Pattern
 
-**⚠️ ALWAYS use this three-section structure:**
+**Use this three-section structure:**
 
 ```typescript
 describe("Calculator", () => {
@@ -49,11 +49,11 @@ describe("Calculator", () => {
 ```
 
 **Rules:**
-- ✅ **ALWAYS divide tests** into Arrange, Act, Assert sections with comments
-- ✅ **Each section gets exactly one comment label** (`// Arrange`, `// Act`, `// Assert`) — no additional comments within a section
-- ❌ **NEVER combine sections** (e.g., don't write `// Act & Assert`)
-- ❌ **NEVER use multiple Act or Assert sections** in a single test (split into separate tests instead)
-- ❌ **NEVER remove Arrange, Act, Assert comments**
+- ✅ Divide tests into Arrange, Act, Assert sections with comments
+- ✅ Start each section with one label comment (`// Arrange`, `// Act`, `// Assert`). Other comments inside a section are fine when they explain why (a non-obvious setup, a timing quirk); don't use them to mark sub-steps or extra sections
+- ❌ Don't combine sections (e.g., don't write `// Act & Assert`)
+- ❌ Don't use multiple Act or Assert sections in a single test (split into separate tests instead)
+- ❌ Don't remove Arrange, Act, Assert comments
 
 **Exception - Testing Thrown Errors:**
 
@@ -181,12 +181,12 @@ describe("Calculator", () => {
 
 ## Mocking and Spying
 
-### ⚠️ Critical Rules - ALWAYS Follow These
+### Rules
 
-1. **NEVER mock `console.error`** - This hides real implementation issues and errors
-2. **ALWAYS use `jest.spyOn()` to create spies** - Never treat the original function as though it were a spy
-3. **Store spy return values in variables ONLY when asserting on them** - Avoids unused variable linter errors
-4. **NEVER mock outside of tests** - Even if it means code duplication, keep mocks inside test cases
+1. **Don't mock `console.error`**: it hides real implementation issues and errors
+2. **Use `jest.spyOn()` to create spies**: the original function is not a spy
+3. **Store spy return values in variables only when asserting on them**: this avoids unused variable linter errors
+4. **Keep mocks inside test cases**, even if it means duplicating setup. The exception is `jest.mock()` for a module that has to be mocked before it's imported: Jest hoists it to the top of the file
 
 ### Method Spying - Correct Pattern
 
@@ -309,15 +309,14 @@ const spy = jest.spyOn(module, "functionName").mockImplementation((arg) => {
 - ✅ Use `jest.spyOn()` for mocking functions and tracking calls
 - ✅ Store spy return values in variables ONLY when you need to assert on them
 - ✅ Chain `.mockReturnValue()` or similar directly on `jest.spyOn()` when only mocking behavior
-- ✅ Keep mocks and spies inside test cases when possible
+- ✅ Keep mocks and spies inside test cases (see rule 4 above)
 - ✅ Use mocking and spies to isolate the code under test at boundaries with other code
-- ✅ Clean up spies after tests (Jest does this automatically with `clearAllMocks`)
+- ✅ Restore spies after tests (e.g. `jest.restoreAllMocks()` in `afterEach`): this repo's Jest config doesn't clear or restore mocks between tests
 
 **DON'T:**
 - ❌ Never mock `console.error` - this hides real implementation issues
 - ❌ Never treat original functions as spies without `jest.spyOn()`
 - ❌ Never store spies in variables if you won't assert on them (causes unused variable linter errors)
-- ❌ Avoid mocking outside of tests, even if it means code duplication
 
 ### Hook Testing
 
