@@ -247,6 +247,8 @@ packages/wonder-blocks-*/
 
 **Don't use `pnpx` or `npx` to run commands.**
 
+**Verifying changes:** before declaring work done, committing or opening a PR, run the `verify` skill (`/verify` in Claude Code; `.agents/skills/verify/SKILL.md`). It runs lint, typecheck, related Jest and type tests, affected Storybook tests, a changeset check (a missing changeset fails), and a visual check of affected stories when rendering code changed.
+
 ---
 
 # Agentic Workflows & Storybook MCP
@@ -302,7 +304,7 @@ This project maintains rules for multiple AI assistants. When updating this file
 - The core rules and guidance should remain consistent
 - Cursor uses `general.mdc` for project-wide rules; Storybook and Jest rules are handled by agent skills instead
 - Copilot instructions use standard Markdown in `.github/instructions/`
-- Agent skills (`.agents/skills/`) exist for Wonder Blocks, Storybook, Jest and the component spec → implementation workflow — general conventions live in `CLAUDE.md`
+- Agent skills (`.agents/skills/`) exist for Wonder Blocks, Storybook, Jest, verifying changes and the component spec → implementation workflow — general conventions live in `CLAUDE.md`
 - This `CLAUDE.md` is a consolidated file with all major rules
 
 **Never update only one platform's rules** - this causes inconsistent behavior between AI assistants.

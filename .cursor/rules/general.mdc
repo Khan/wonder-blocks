@@ -334,6 +334,8 @@ packages/wonder-blocks-*/
 
 Don't use tools like `pnpx` or `npx` to run commands.
 
+**Verifying changes:** before declaring work done, committing or opening a PR, run the `verify` skill (`/verify` in Claude Code; `.agents/skills/verify/SKILL.md`). It runs lint, typecheck, related Jest and type tests, affected Storybook tests, a changeset check (a missing changeset fails), and a visual check of affected stories when rendering code changed.
+
 ### Versioning & Publishing
 
 Wonder Blocks follows [Semantic Versioning 2.0.0](https://semver.org/) (semver). Each change must declare how it affects the public API:
