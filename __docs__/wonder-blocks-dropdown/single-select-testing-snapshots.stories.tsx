@@ -221,8 +221,8 @@ const manyItems = Array.from({length: 30}, (_, i) => (
 
 /**
  * The opened menu never grows past the space available in the viewport: the
- * popper's max-height modifier sets `--popper-max-height`, which the menu
- * container reads as its `max-block-size`, and the list scrolls inside it.
+ * `Floating` component constrains the menu's `max-block-size` to the
+ * available space, and the list scrolls inside it.
  * In the small viewport, 30 items are taller than the viewport, so the menu is
  * capped.
  *

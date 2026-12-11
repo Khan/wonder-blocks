@@ -10,7 +10,6 @@ import {
     View,
     keys,
     useLatestRef,
-    useOnMountEffect,
 } from "@khanacademy/wonder-blocks-core";
 import SearchField from "@khanacademy/wonder-blocks-search-field";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
@@ -18,11 +17,10 @@ import {useActionScheduler} from "@khanacademy/wonder-blocks-timing";
 import {useWonderBlocksI18n} from "@khanacademy/wonder-blocks-config";
 
 import type {AriaProps, StyleType} from "@khanacademy/wonder-blocks-core";
-import {Placement} from "@popperjs/core";
 import DropdownCoreVirtualized from "./dropdown-core-virtualized";
 import SeparatorItem from "./separator-item";
-import type {DropdownItem} from "../util/types";
-import DropdownPopper from "./dropdown-popper";
+import type {DropdownItem, Placement} from "../util/types";
+import DropdownFloating from "./dropdown-floating";
 import {debounce, getLabel, getStringForKey} from "../util/helpers";
 import OptionItem from "./option-item";
 
@@ -286,10 +284,31 @@ const DropdownCore = (props: Props) => {
 
     // The root element of the component, used to detect clicks outside of it.
     const rootRef = React.useRef<HTMLElement | null>(null);
-
-    const popperElementRef = React.useRef<HTMLElement | null | undefined>(
-        undefined,
+    // The root element is also kept in state, so that the dropdown menu can be
+    // anchored to it while the opener element isn't known yet (see
+    // `renderDropdown`).
+    const [rootElement, setRootElement] = React.useState<HTMLElement | null>(
+        null,
     );
+
+    const handleRootRef = React.useCallback((node: HTMLElement | null) => {
+        rootRef.current = node;
+        setRootElement(node);
+    }, []);
+
+    // The dropdown menu element (portaled out of the root element), used to
+    // detect clicks outside of it.
+    const menuElementRef = React.useRef<HTMLElement | null>(null);
+    // The menu element is also kept in state, so that we can move focus into
+    // the menu once it is rendered (see the effect that uses it below).
+    const [menuElement, setMenuElement] = React.useState<HTMLElement | null>(
+        null,
+    );
+
+    const handleMenuRef = React.useCallback((node: HTMLElement | null) => {
+        menuElementRef.current = node;
+        setMenuElement(node);
+    }, []);
 
     // Keeps a reference of the virtualized list instance
     const virtualizedListRef = React.useRef<List>(null);
@@ -533,8 +552,8 @@ const DropdownCore = (props: Props) => {
             if (
                 thisElement &&
                 !thisElement.contains(target) &&
-                popperElementRef.current &&
-                !popperElementRef.current.contains(target)
+                menuElementRef.current &&
+                !menuElementRef.current.contains(target)
             ) {
                 onOpenChangedRef.current(false);
             }
@@ -549,9 +568,17 @@ const DropdownCore = (props: Props) => {
         };
     }, [open, onOpenChangedRef]);
 
-    useOnMountEffect(() => {
-        maybeFocusInitialItem();
-    });
+    // Focus the initial item (or the search field) once the menu is rendered.
+    // NOTE: The menu is rendered by `DropdownFloating` once the element it is
+    // anchored to is known, which can be a render after `open` changes, so we
+    // wait for the menu element instead of reacting to `open`.
+    React.useEffect(() => {
+        if (menuElement) {
+            maybeFocusInitialItem();
+        }
+        // We only want to run this when the menu is rendered.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [menuElement]);
 
     // NOTE: This is kept as a single effect (instead of one per concern) so
     // that the order of the checks and the early returns below are preserved.
@@ -578,7 +605,11 @@ const DropdownCore = (props: Props) => {
         }
 
         if (prevProps.open !== open) {
-            maybeFocusInitialItem();
+            // Opening the menu is handled once the menu is rendered (see the
+            // effect above).
+            if (!open) {
+                maybeFocusInitialItem();
+            }
         }
         // If the menu changed, but from open to open, figure out if we need
         // to recalculate the focus somehow.
@@ -1002,7 +1033,6 @@ const DropdownCore = (props: Props) => {
 
     const renderDropdownMenu = (
         listRenderer: React.ReactNode,
-        isReferenceHidden?: boolean | null,
     ): React.ReactNode => {
         // The dropdown width is at least the width of the opener.
         // It's only used if the element exists in the DOM
@@ -1014,15 +1044,11 @@ const DropdownCore = (props: Props) => {
 
         return (
             <View
+                ref={handleMenuRef}
                 // Stop propagation to prevent the mouseup listener on the
                 // document from closing the menu.
                 onMouseUp={handleDropdownMouseUp}
-                style={[
-                    styles.menu,
-                    styles.dropdown,
-                    isReferenceHidden && styles.hidden,
-                    dropdownStyle,
-                ]}
+                style={[styles.menu, styles.dropdown, dropdownStyle]}
                 testId="dropdown-core-container"
             >
                 {isFilterable && renderSearchField()}
@@ -1052,9 +1078,9 @@ const DropdownCore = (props: Props) => {
     };
 
     const renderDropdown = (): React.ReactNode => {
-        // Preprocess the items that are used inside the Popper instance. By
+        // Preprocess the items that are used inside the Floating instance. By
         // doing this, we optimize the list to be processed only one time
-        // instead of every time popper changes.
+        // instead of every time the floating element is repositioned.
         // NOTE: This improves the performance impact of the dropdown by
         // reducing the execution time up to 2.5X.
         const listRenderer = shouldVirtualizeList()
@@ -1062,23 +1088,21 @@ const DropdownCore = (props: Props) => {
             : renderList();
 
         return (
-            <DropdownPopper
+            <DropdownFloating
                 alignment={alignment}
-                onPopperElement={(popperElement) => {
-                    popperElementRef.current = popperElement;
-                }}
-                referenceElement={openerElement}
+                // Anchor the menu to the opener. If the opener element isn't
+                // known (it's an optional prop), fall back to the root element,
+                // which wraps the opener.
+                referenceElement={openerElement ?? rootElement}
             >
-                {(isReferenceHidden) =>
-                    renderDropdownMenu(listRenderer, isReferenceHidden)
-                }
-            </DropdownPopper>
+                {renderDropdownMenu(listRenderer)}
+            </DropdownFloating>
         );
     };
 
     return (
         <View
-            ref={rootRef}
+            ref={handleRootRef}
             onKeyDown={!disabled ? handleKeyDown : undefined}
             onKeyUp={!disabled ? handleKeyUp : undefined}
             style={[styles.menuWrapper, style]}
