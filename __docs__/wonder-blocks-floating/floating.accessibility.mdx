@@ -21,10 +21,19 @@ guidelines:
 - Make sure that the reference element is interactive and focusable.
 - Include the proper ARIA attributes on both the reference and floating
   elements.
-- If the floating element is a popup, set the `role` prop to "dialog".
-- If the floating element is a popup, set the `aria-labelledby` attribute to
-  the id of the reference element.
-- If the floating element is a popup, set the `aria-expanded` attribute in
-  the reference element to define the open state of the floating element.
-- Make sure to include `aria-haspopup` or `aria-controls` attributes on the
-  reference element (it depends on the type of floating element).
+- Set the `role` prop to the type of floating element (e.g. `"tooltip"` or
+  `"dialog"`). `Floating` then wires up the reference element's ARIA
+  attributes for that role (using floating-ui's
+  [useRole](https://floating-ui.com/docs/useRole)), and keeps them in sync
+  with the floating element's id and open state:
+    - `"tooltip"`: `aria-describedby` points at the floating element while it
+      is open.
+    - `"dialog"`: `aria-haspopup="dialog"` and `aria-expanded` reflect the open
+      state, and `aria-controls` points at the floating element while it is
+      open.
+- Don't set these attributes on the reference element yourself. The
+  reference element has to pass the props it is given along to its element
+  (WB components such as `Button` already do).
+- If the floating element is a popup, label it with the `aria-labelledby`
+  prop (e.g. pointing at its title), or with `aria-label` when there is no
+  visible label.
