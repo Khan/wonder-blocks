@@ -16,14 +16,23 @@ const ID_LIST_ATTRIBUTES = new Set([
 const OWN_VALUE_ATTRIBUTES = new Set(["aria-haspopup"]);
 
 /**
+ * Returns the value if it is a string, or `undefined` otherwise.
+ */
+function asString(value: unknown): string | undefined {
+    return typeof value === "string" ? value : undefined;
+}
+
+/**
  * Joins two space-separated id lists, without duplicates. Returns `undefined`
  * when there are no ids.
  */
-function joinIds(...lists: Array<unknown>): string | undefined {
+function joinIds(
+    first: string | undefined,
+    second: string | undefined,
+): string | undefined {
     const ids = new Set(
-        lists
-            .filter((list): list is string => typeof list === "string")
-            .flatMap((list) => list.split(/\s+/))
+        [first, second]
+            .flatMap((list) => list?.split(/\s+/) ?? [])
             .filter(Boolean),
     );
     return ids.size > 0 ? [...ids].join(" ") : undefined;
@@ -61,7 +70,7 @@ export function mergeAriaProps(
         const own = ownProps[key];
 
         if (ID_LIST_ATTRIBUTES.has(key)) {
-            merged[key] = joinIds(own, injected);
+            merged[key] = joinIds(asString(own), asString(injected));
         } else if (OWN_VALUE_ATTRIBUTES.has(key)) {
             merged[key] = own ?? injected;
         } else {
