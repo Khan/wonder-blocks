@@ -15,7 +15,7 @@ import type {RuleTesterConfig} from "@typescript-eslint/rule-tester";
 export const ruleTesterConfig: RuleTesterConfig = {
     languageOptions: {
         parserOptions: {
-            ecmaVersion: "latest",
+            ecmaVersion: 6,
             sourceType: "module",
             ecmaFeatures: {
                 jsx: true,
