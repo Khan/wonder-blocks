@@ -115,5 +115,18 @@ ruleTester.run("createRawElementListeners", testRule, {
                 },
             ],
         },
+        // addStyle component declared below where it's used
+        {
+            code: `
+                function C() { return <StyledLink />; }
+                const StyledLink = addStyle("a");
+            `,
+            errors: [
+                {
+                    messageId: "rawElement",
+                    data: {tagName: "a", displayName: "<StyledLink>"},
+                },
+            ],
+        },
     ],
 });

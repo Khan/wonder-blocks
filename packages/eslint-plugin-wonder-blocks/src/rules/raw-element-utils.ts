@@ -50,8 +50,12 @@ function getAddStyleTagName(
  * - Components created with `addStyle(tagName)` in the same file, e.g.
  *   `const StyledLink = addStyle("a")` then `<StyledLink>`
  *
+ * `addStyle` components are matched at the end of the file, so they're found
+ * even when they're declared below where they're used.
+ *
  * Rules can check attributes in `onRawElement` (e.g. only report `<a>` with
- * an `href`) before reporting.
+ * an `href`) before reporting. A rule that needs its own listeners for the
+ * same node types has to merge them with the ones returned here.
  *
  * @example
  * create(context) {
@@ -66,10 +70,17 @@ export function createRawElementListeners(
 ): {
     VariableDeclarator: (node: TSESTree.VariableDeclarator) => void;
     JSXOpeningElement: (node: TSESTree.JSXOpeningElement) => void;
+    "Program:exit": () => void;
 } {
     const tags = new Set(tagNames);
     // Maps the names of addStyle(...) components in this file to their tag.
     const styledComponentTags = new Map<string, string>();
+    // Elements that might be addStyle(...) components. They're checked at the
+    // end of the file because a component can be declared below its use.
+    const possibleStyledElements: Array<{
+        node: TSESTree.JSXOpeningElement;
+        name: string;
+    }> = [];
 
     return {
         // Detect: const StyledLink = addStyle("a")
@@ -88,12 +99,19 @@ export function createRawElementListeners(
                 return;
             }
             const name = node.name.name;
-            const tagName = tags.has(name)
-                ? name
-                : styledComponentTags.get(name);
+            if (tags.has(name)) {
+                onRawElement({node, tagName: name, displayName: `<${name}>`});
+            } else {
+                possibleStyledElements.push({node, name});
+            }
+        },
 
-            if (tagName) {
-                onRawElement({node, tagName, displayName: `<${name}>`});
+        "Program:exit"() {
+            for (const {node, name} of possibleStyledElements) {
+                const tagName = styledComponentTags.get(name);
+                if (tagName) {
+                    onRawElement({node, tagName, displayName: `<${name}>`});
+                }
             }
         },
     };

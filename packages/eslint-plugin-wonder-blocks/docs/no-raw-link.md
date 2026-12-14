@@ -89,6 +89,6 @@ element.
 
 ```ts
 /* eslint-disable @khanacademy/wonder-blocks/no-raw-link */
-// This file IS the Wonder Blocks Foo implementation — it intentionally
+// This file IS the Wonder Blocks Link implementation — it intentionally
 // renders a raw <a> as its underlying DOM element.
 ```

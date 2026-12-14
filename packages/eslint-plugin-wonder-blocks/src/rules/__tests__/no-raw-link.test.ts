@@ -78,6 +78,19 @@ ruleTester.run(ruleName, rule, {
             `,
             errors: [{messageId: "noRawLink", data: {element: "<StyledLink>"}}],
         },
+        // addStyle("a") declared below where it's used
+        {
+            code: `
+                function C() { return <StyledLink href="/x">x</StyledLink>; }
+                const StyledLink = addStyle("a");
+            `,
+            errors: [{messageId: "noRawLink", data: {element: "<StyledLink>"}}],
+        },
+        // Any href attribute counts, even one that's undefined
+        {
+            code: `<a href={undefined}>Courses</a>`,
+            errors: [{messageId: "noRawLink", data: {element: "<a>"}}],
+        },
         {
             code: `
                 function C() {
