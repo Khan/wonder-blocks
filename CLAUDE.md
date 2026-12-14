@@ -294,35 +294,20 @@ Don't hesitate to bump major or minor versions when appropriate—following semv
 
 ---
 
-# Cross-Platform Rule Synchronization
+# Rule Synchronization
 
-**CRITICAL: Keep AI assistant rules in sync across platforms.**
+**Keep `CLAUDE.md` and the agent skills in sync.**
 
-This project maintains rules for multiple AI assistants. When updating this file, also update the corresponding files for other platforms:
+The Storybook and Jest sections of this file point to agent skills (`.agents/skills/`, also available as `.claude/skills/`), which are the canonical source for those rules:
 
-| Claude File | Cursor File | Copilot File | Agent Skills File |
-|-------------|-------------|--------------|-------------------|
-| `CLAUDE.md` | `.cursor/rules/general.mdc` | `.github/instructions/frontend-rules.instructions.md` | *(use `CLAUDE.md`)* |
-| `CLAUDE.md` (Storybook section) | *(not used — skills file is canonical)* | `.github/instructions/storybook.instructions.md` | `.agents/skills/storybook/SKILL.md` |
-| `CLAUDE.md` (Jest section) | *(not used — skills file is canonical)* | `.github/instructions/unit-tests.instructions.md` | `.agents/skills/unit-tests/SKILL.md` |
+| `CLAUDE.md` section | Agent Skills File |
+|---------------------|-------------------|
+| Storybook | `.agents/skills/storybook/SKILL.md` |
+| Jest | `.agents/skills/unit-tests/SKILL.md` |
 
-**When making rule changes:**
-
-1. Make the change in this `CLAUDE.md` file
-2. Apply the same change to `.cursor/rules/general.mdc` for general project rules
-3. Apply the same change to the corresponding `.github/instructions/*.instructions.md` file for Copilot
-4. Apply the same change to `.agents/skills/storybook/SKILL.md` or `.agents/skills/unit-tests/SKILL.md` if the change is in those sections
-
-**Keep content semantically equivalent:**
-
-- The exact formatting may differ between platforms
-- The core rules and guidance should remain consistent
-- Cursor uses `general.mdc` for project-wide rules; Storybook and Jest rules are handled by agent skills instead
-- Copilot instructions use standard Markdown in `.github/instructions/`
-- Agent skills (`.agents/skills/`) exist for Wonder Blocks, Storybook, Jest and the component spec → implementation workflow — general conventions live in `CLAUDE.md`
-- This `CLAUDE.md` is a consolidated file with all major rules
-
-**Never update only one platform's rules** - this causes inconsistent behavior between AI assistants.
+- General conventions live in this `CLAUDE.md`
+- Agent skills exist for Wonder Blocks, Storybook, Jest and the component spec → implementation workflow
+- When a rule changes in one place, update the other so they don't contradict each other
 
 ---
 
