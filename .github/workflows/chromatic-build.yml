@@ -51,7 +51,9 @@ jobs:
             fail-fast: false
         # Map the job output to the workflow output.
         outputs:
-            storybookUrl: ${{ steps.chromatic_publish.outputs.storybookUrl }}
+            # Use the resolved URL so callers still get a Storybook link when
+            # Chromatic skips publishing (see the "Resolve Storybook URL" step).
+            storybookUrl: ${{ steps.storybook_url.outputs.url }}
             actualCaptureCount: ${{ steps.chromatic_publish.outputs.actualCaptureCount }}
             changeCount: ${{ steps.chromatic_publish.outputs.changeCount }}
             componentCount: ${{ steps.chromatic_publish.outputs.componentCount }}
@@ -102,6 +104,38 @@ jobs:
                   # Generate snapshots for only changed stories
                   # See: https://www.chromatic.com/docs/turbosnap
                   onlyChanged: true
+
+            # (if) Run this step on regular (review) PRs.
+            # When TurboSnap finds no changed stories, Chromatic skips the build
+            # and doesn't publish a Storybook, so `storybookUrl` is the string
+            # "undefined". The skipped build reuses its ancestor build, which is
+            # usually the latest build on the PR's base branch, so fall back to
+            # the base branch's Storybook permalink.
+            # See: https://www.chromatic.com/docs/permalinks
+            - name: Resolve Storybook URL (review PRs only)
+              id: storybook_url
+              if: ${{ inputs.target == 'review' }}
+              env:
+                  STORYBOOK_URL: ${{ steps.chromatic_publish.outputs.storybookUrl }}
+                  BASE_REF: ${{ github.base_ref }}
+                  # The Wonder Blocks Chromatic app ID (also in published
+                  # Storybook URLs).
+                  CHROMATIC_APP_ID: 5e1bf4b385e3fb0020b7073c
+              run: |
+                  if [[ "$STORYBOOK_URL" == https://* ]]; then
+                      echo "url=$STORYBOOK_URL" >> "$GITHUB_OUTPUT"
+                      exit 0
+                  fi
+
+                  # Chromatic permalinks replace unsupported characters with
+                  # dashes, collapse repeated dashes and truncate branch names
+                  # to 37 characters.
+                  branch=$(printf '%s' "${BASE_REF:-main}" \
+                      | sed -E 's/[^A-Za-z0-9-]+/-/g; s/-+/-/g' \
+                      | cut -c1-37)
+                  url="https://${branch}--${CHROMATIC_APP_ID}.chromatic.com/"
+                  echo "::notice::Chromatic didn't publish a Storybook for this build (likely skipped by TurboSnap). Using the base branch permalink: $url"
+                  echo "url=$url" >> "$GITHUB_OUTPUT"
 
             # (if) Run this step on changesets (Release) PRs.
             - name: Skip Chromatic builds (changesets PRs)
