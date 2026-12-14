@@ -14,7 +14,7 @@
         "eamodio.gitlens",
 
         // Rstest (unit tests)
-        "rstack.rstack",
+        "rstack.rstest",
         "csstools.postcss",
 
         // CSS Modules autocomplete + go-to-definition. Pairs with the
