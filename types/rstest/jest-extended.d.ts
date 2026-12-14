@@ -13,7 +13,7 @@ Matchers that rstest has built in (e.g. `toHaveBeenCalledOnce`) are left out:
 `config/rstest/extended-setup.ts` doesn't register jest-extended's versions.
  */
 
-interface JestExtendedMatchers<R> extends Record<string, any> {
+interface JestExtendedMatchers<R> {
     /**
      * Note: Currently unimplemented
      * Passing assertion

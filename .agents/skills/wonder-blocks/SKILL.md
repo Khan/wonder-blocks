@@ -31,8 +31,8 @@ If the Figma MCP or WB Storybook MCP is used, use each for its purpose:
 If the WB Storybook MCP is not available, refer to the type definitions for WB components
 to learn more about the API.
 
-> **IMPORTANT:** This skill is required even when similar patterns already exist in the
-> codebase. Do not skip it because you found a nearby file to copy from.
+> Follow this skill even when nearby code shows a different pattern: existing code
+> can predate current conventions (deprecated components or tokens, for example).
 
 ---
 

@@ -1,5 +1,12 @@
 # @khanacademy/wonder-blocks-floating
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+
 ## 1.1.0
 
 ### Minor Changes

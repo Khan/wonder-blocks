@@ -19,7 +19,7 @@ describe("#testHarness", () => {
         const makeTestHarnessSpy = rs.spyOn(MTH, "makeTestHarness");
 
         // Act
-        await import("../hook-harness");
+        await import("../test-harness");
 
         // Assert
         expect(makeTestHarnessSpy).toHaveBeenCalledWith(

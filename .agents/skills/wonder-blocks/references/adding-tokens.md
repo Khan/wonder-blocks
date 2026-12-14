@@ -60,6 +60,6 @@ When adding semantic color tokens:
 2. Add a story in `__docs__/wonder-blocks-tokens/semantic-color-groups.stories.tsx`
    (using `ColorGroupStory`).
 3. Add a section in `__docs__/foundations-color.mdx` that renders the story.
-4. Update the token docs snapshot: `pnpm jest packages/wonder-blocks-tokens -u`.
+4. Update the token docs snapshot: `pnpm test:unit packages/wonder-blocks-tokens -u`.
 5. Add a changeset for `@khanacademy/wonder-blocks-tokens` (`minor` for new
    tokens).

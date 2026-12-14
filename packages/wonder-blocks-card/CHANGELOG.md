@@ -1,5 +1,13 @@
 # @khanacademy/wonder-blocks-card
 
+## 2.0.2
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+    - @khanacademy/wonder-blocks-icon-button@13.0.2
+
 ## 2.0.1
 
 ### Patch Changes

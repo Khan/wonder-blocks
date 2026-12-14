@@ -43,8 +43,8 @@ catalogs:
       specifier: ^2.3.0
       version: 2.3.0
     react-router:
-      specifier: 7.18.5
-      version: 7.18.5
+      specifier: 5.3.4
+      version: 5.3.4
     react-router-dom:
       specifier: 5.3.4
       version: 5.3.4
@@ -100,7 +100,7 @@ importers:
         version: 2.3.0(@popperjs/core@2.11.8)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       react-router:
         specifier: 'catalog:'
-        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        version: 5.3.4(react@18.2.0)
       react-router-dom:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)
@@ -777,7 +777,7 @@ importers:
         version: 18.2.0
       react-router:
         specifier: 'catalog:'
-        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        version: 5.3.4(react@18.2.0)
       react-router-dom:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)
@@ -861,7 +861,7 @@ importers:
         version: 18.2.0(react@18.2.0)
       react-router:
         specifier: 'catalog:'
-        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        version: 5.3.4(react@18.2.0)
       react-router-dom:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)
@@ -896,7 +896,7 @@ importers:
         version: 18.2.0(react@18.2.0)
       react-router:
         specifier: 'catalog:'
-        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        version: 5.3.4(react@18.2.0)
       react-router-dom:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)
@@ -1049,7 +1049,7 @@ importers:
         version: 2.3.0(@popperjs/core@2.11.8)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       react-router:
         specifier: 'catalog:'
-        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        version: 5.3.4(react@18.2.0)
       react-router-dom:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)
@@ -1195,7 +1195,7 @@ importers:
         version: 18.2.0
       react-router:
         specifier: 'catalog:'
-        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        version: 5.3.4(react@18.2.0)
       react-router-dom:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)
@@ -1285,7 +1285,7 @@ importers:
         version: 18.2.0
       react-router:
         specifier: 'catalog:'
-        version: 7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
+        version: 5.3.4(react@18.2.0)
       react-router-dom:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)
@@ -5191,10 +5191,6 @@ packages:
     resolution: {integrity: sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==}
     engines: {node: '>= 0.6'}
 
-  cookie@1.1.1:
-    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
-    engines: {node: '>=18'}
-
   copy-anything@3.0.5:
     resolution: {integrity: sha512-yCEafptTtb4bk7GLEQoM8KVJpxAfdBJYaXyzQEgQQQgYrZiDp8SJmGKlYza6CYjEDNstAdNdKA3UuoULlEbS6w==}
     engines: {node: '>=12.13'}
@@ -8388,16 +8384,6 @@ packages:
     peerDependencies:
       react: '>=16.8'
 
-  react-router@7.18.5:
-    resolution: {integrity: sha512-dTgvcXDOrLPrlLHrcZAqWveiK1hMSqN+rGAJzegP8HtmNkfRxOoshGWBNX3ZJ0cZjOHkRdlUJtaIhZMLLyGyPw==}
-    engines: {node: '>=20.0.0'}
-    peerDependencies:
-      react: '>=18'
-      react-dom: '>=18'
-    peerDependenciesMeta:
-      react-dom:
-        optional: true
-
   react-window@1.8.11:
     resolution: {integrity: sha512-+SRbUVT2scadgFSWx+R1P754xHPEqvcfSfVX10QYg6POOz+WNgkN48pS+BtZNIMGiL1HYrSEiCkwsMS15QogEQ==}
     engines: {node: '>8.0.0'}
@@ -8707,9 +8693,6 @@ packages:
     resolution: {integrity: sha512-vFKC2IEtQnVhpT78h1Yp8wzwrf8CM+MzKMHGJZfBtzhZNycRFnXsHk6E5TxIkkMsgNS7mdX3AGB7x2QM2di4lA==}
     engines: {node: '>=10'}
     hasBin: true
-
-  set-cookie-parser@2.7.3:
-    resolution: {integrity: sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==}
 
   set-function-length@1.2.2:
     resolution: {integrity: sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==}
@@ -13757,8 +13740,6 @@ snapshots:
   cookie@0.7.2:
     optional: true
 
-  cookie@1.1.1: {}
-
   copy-anything@3.0.5:
     dependencies:
       is-what: 4.1.16
@@ -17874,14 +17855,6 @@ snapshots:
       '@remix-run/router': 1.23.0
       react: 18.2.0
 
-  react-router@7.18.5(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
-    dependencies:
-      cookie: 1.1.1
-      react: 18.2.0
-      set-cookie-parser: 2.7.3
-    optionalDependencies:
-      react-dom: 18.2.0(react@18.2.0)
-
   react-window@1.8.11(react-dom@18.2.0(react@18.2.0))(react@18.2.0):
     dependencies:
       '@babel/runtime': 7.28.4
@@ -18336,8 +18309,6 @@ snapshots:
   semver@7.7.0: {}
 
   semver@7.7.4: {}
-
-  set-cookie-parser@2.7.3: {}
 
   set-function-length@1.2.2:
     dependencies:
