@@ -53,7 +53,6 @@ import Link from "@khanacademy/wonder-blocks-link";
 ```tsx
 import Link from "@khanacademy/wonder-blocks-link";
 
-// Adds the external link icon and a screen reader label
 <Link href="https://example.com" target="_blank">
     Docs
 </Link>
