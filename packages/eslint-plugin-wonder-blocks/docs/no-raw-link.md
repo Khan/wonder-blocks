@@ -78,15 +78,3 @@ Anchor targets without `href` are allowed:
 ```tsx
 <a id="section-1" />
 ```
-
-## When Not To Use
-
-Disable this rule for files that **implement** Wonder Blocks link primitives
-themselves, since they intentionally render a raw `<a>` as the underlying DOM
-element.
-
-```ts
-/* eslint-disable @khanacademy/wonder-blocks/no-raw-link */
-// This file IS the Wonder Blocks Link implementation — it intentionally
-// renders a raw <a> as its underlying DOM element.
-```
