@@ -289,7 +289,7 @@ If a pull request isn't ready for review, open it as a draft from the start (`gh
 
 ## Cross-Platform Rule Synchronization
 
-**CRITICAL: Keep AI assistant rules in sync across platforms.**
+**Keep AI assistant rules in sync across platforms.**
 
 This project maintains rules for multiple AI assistants. When updating these instruction files, also update the corresponding files for other platforms:
 

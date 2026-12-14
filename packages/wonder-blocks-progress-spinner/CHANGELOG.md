@@ -1,5 +1,12 @@
 # @khanacademy/wonder-blocks-progress-spinner
 
+## 4.0.2
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+
 ## 4.0.1
 
 ### Patch Changes

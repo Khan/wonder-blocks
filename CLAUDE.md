@@ -296,7 +296,7 @@ Don't hesitate to bump major or minor versions when appropriate—following semv
 
 # Cross-Platform Rule Synchronization
 
-**CRITICAL: Keep AI assistant rules in sync across platforms.**
+**Keep AI assistant rules in sync across platforms.**
 
 This project maintains rules for multiple AI assistants. When updating this file, also update the corresponding files for other platforms:
 
