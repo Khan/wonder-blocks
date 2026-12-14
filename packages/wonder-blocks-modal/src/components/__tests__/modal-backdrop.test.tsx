@@ -248,11 +248,11 @@ describe("ModalBackdrop", () => {
 
     describe("when the dialog changes", () => {
         beforeEach(() => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
         });
 
         afterEach(() => {
-            jest.useRealTimers();
+            rs.useRealTimers();
         });
 
         const StepDialog = ({
@@ -285,7 +285,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Continue"}).focus();
 
             // Act
@@ -298,7 +298,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
 
             // Assert
             expect(
@@ -313,7 +313,7 @@ describe("ModalBackdrop", () => {
                     <StepDialog title="Step 1" actionLabel="Continue" />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Continue"}).focus();
 
             // Act
@@ -322,7 +322,7 @@ describe("ModalBackdrop", () => {
                     <OtherStepDialog title="Step 2" actionLabel="Done" />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
 
             // Assert
             expect(
@@ -341,7 +341,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Continue"}).focus();
 
             // Act
@@ -354,7 +354,7 @@ describe("ModalBackdrop", () => {
                     />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
 
             // Assert
             expect(
@@ -378,7 +378,7 @@ describe("ModalBackdrop", () => {
                     <StepDialog title="Step 1" actionLabel="Continue" />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Continue"}).focus();
 
             // Act
@@ -387,7 +387,7 @@ describe("ModalBackdrop", () => {
                     <AutoFocusDialog />
                 </ModalBackdrop>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
 
             // Assert
             expect(screen.getByRole("textbox", {name: "Name"})).toHaveFocus();
@@ -407,7 +407,7 @@ describe("ModalBackdrop", () => {
                     </ModalBackdrop>
                 </>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
             screen.getByRole("button", {name: "Outside"}).focus();
 
             // Act
@@ -423,7 +423,7 @@ describe("ModalBackdrop", () => {
                     </ModalBackdrop>
                 </>,
             );
-            act(() => jest.runOnlyPendingTimers());
+            act(() => rs.runOnlyPendingTimers());
 
             // Assert
             expect(

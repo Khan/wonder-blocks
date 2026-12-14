@@ -332,38 +332,38 @@ describe("DrawerLauncher", () => {
         beforeEach(() => {
             // The test setup already mocks `requestAnimationFrame` with a
             // `setTimeout`, which these fake timers then control.
-            jest.useFakeTimers({
-                doNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
+            rs.useFakeTimers({
+                toNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
             });
         });
 
         afterEach(() => {
-            jest.useRealTimers();
-            jest.restoreAllMocks();
+            rs.useRealTimers();
+            rs.restoreAllMocks();
         });
 
         // Sets up `userEvent` to advance the fake timers while it waits
         // between actions.
         const setupUser = () =>
-            userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+            userEvent.setup({advanceTimers: rs.advanceTimersByTime});
 
         // Runs the timers that move focus after a modal closes (e.g. a
         // modal's initial focus and the launcher's focus return).
         const runScheduledFocus = () =>
             act(() => {
-                jest.advanceTimersByTime(100);
+                rs.advanceTimersByTime(100);
             });
 
         // Runs animation frames as timeouts, so a frame the launcher schedules
         // when it closes runs before the timeout in which a newly opened
         // modal sets its initial focus.
         const runAnimationFramesAsTimeouts = () => {
-            jest.spyOn(window, "requestAnimationFrame").mockImplementation(
+            rs.spyOn(window, "requestAnimationFrame").mockImplementation(
                 (callback) =>
                     window.setTimeout(() => callback(performance.now()), 0),
             );
-            jest.spyOn(window, "cancelAnimationFrame").mockImplementation(
-                (id) => window.clearTimeout(id),
+            rs.spyOn(window, "cancelAnimationFrame").mockImplementation((id) =>
+                window.clearTimeout(id),
             );
         };
 
@@ -533,7 +533,7 @@ describe("DrawerLauncher", () => {
             const cancelButton = await screen.findByRole("button", {
                 name: "Cancel",
             });
-            const focusSpy = jest.spyOn(openButton, "focus");
+            const focusSpy = rs.spyOn(openButton, "focus");
 
             // Act
             await user.click(cancelButton);
