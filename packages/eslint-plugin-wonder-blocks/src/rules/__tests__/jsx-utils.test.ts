@@ -4,6 +4,7 @@ import {TSESTree} from "@typescript-eslint/utils";
 import {
     getAttributeStringValue,
     bodyTextRendersAsParagraph,
+    hasAttribute,
 } from "../jsx-utils";
 
 /**
@@ -15,6 +16,63 @@ function parseOpeningElement(code: string): TSESTree.JSXOpeningElement {
     const element = stmt.expression as TSESTree.JSXElement;
     return element.openingElement;
 }
+
+describe("hasAttribute", () => {
+    it("returns true when the attribute has a string value", () => {
+        // Arrange
+        const node = parseOpeningElement(`<a href="/x" />`);
+
+        // Act
+        const result = hasAttribute(node, "href");
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it("returns true when the attribute has a dynamic value", () => {
+        // Arrange
+        const node = parseOpeningElement(`<a href={url} />`);
+
+        // Act
+        const result = hasAttribute(node, "href");
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it("returns true for a boolean (value-less) attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input disabled />`);
+
+        // Act
+        const result = hasAttribute(node, "disabled");
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it("returns false when the attribute is absent", () => {
+        // Arrange
+        const node = parseOpeningElement(`<a id="x" />`);
+
+        // Act
+        const result = hasAttribute(node, "href");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+
+    it("returns false when the attribute is only in a spread", () => {
+        // Arrange
+        const node = parseOpeningElement(`<a {...props} />`);
+
+        // Act
+        const result = hasAttribute(node, "href");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+});
 
 describe("getAttributeStringValue", () => {
     it("returns the string value of a string-literal attribute", () => {

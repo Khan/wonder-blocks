@@ -199,6 +199,22 @@ export function forEachJSXOpeningElement(
 }
 
 /**
+ * Returns true if the element has the attribute, whatever its value. Spread
+ * attributes (`{...props}`) aren't checked.
+ */
+export function hasAttribute(
+    openingElement: TSESTree.JSXOpeningElement,
+    attributeName: string,
+): boolean {
+    return openingElement.attributes.some(
+        (a) =>
+            a.type === "JSXAttribute" &&
+            a.name.type === "JSXIdentifier" &&
+            a.name.name === attributeName,
+    );
+}
+
+/**
  * Returns the string value of a JSX attribute if it is a simple string
  * literal, otherwise null. Returns null for dynamic expressions.
  */

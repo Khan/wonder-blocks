@@ -1,8 +1,8 @@
 import {ESLintUtils} from "@typescript-eslint/utils";
 
-import type {TSESTree} from "@typescript-eslint/utils";
-
 import type {WonderBlocksPluginDocs} from "../types";
+import {hasAttribute} from "./jsx-utils";
+import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
     (name) =>
@@ -11,19 +11,6 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
 
 type Options = [];
 type MessageIds = "noRawLink";
-
-/**
- * Returns true if the element has an explicit `href` attribute. Anchors
- * without `href` (e.g. `<a id="section">` anchor targets) aren't links.
- */
-function hasHrefAttribute(node: TSESTree.JSXOpeningElement): boolean {
-    return node.attributes.some(
-        (attr) =>
-            attr.type === "JSXAttribute" &&
-            attr.name.type === "JSXIdentifier" &&
-            attr.name.name === "href",
-    );
-}
 
 export default createRule<Options, MessageIds>({
     name: "no-raw-link",
@@ -41,51 +28,18 @@ export default createRule<Options, MessageIds>({
         type: "suggestion",
     },
     create(context) {
-        // Tracks variable names assigned via addStyle("a") in this file.
-        const styledLinkNames = new Set<string>();
-
-        return {
-            // Detect: const StyledLink = addStyle("a")
-            VariableDeclarator(node: TSESTree.VariableDeclarator) {
-                if (
-                    node.id.type !== "Identifier" ||
-                    node.init?.type !== "CallExpression"
-                ) {
-                    return;
-                }
-                const call = node.init;
-                if (
-                    call.callee.type === "Identifier" &&
-                    call.callee.name === "addStyle" &&
-                    call.arguments.length >= 1 &&
-                    call.arguments[0].type === "Literal" &&
-                    call.arguments[0].value === "a"
-                ) {
-                    styledLinkNames.add(node.id.name);
-                }
-            },
-
-            JSXOpeningElement(node: TSESTree.JSXOpeningElement) {
-                if (node.name.type !== "JSXIdentifier") {
-                    return;
-                }
-                const name = node.name.name;
-
-                if (name !== "a" && !styledLinkNames.has(name)) {
-                    return;
-                }
-
-                if (!hasHrefAttribute(node)) {
-                    return;
-                }
-
-                context.report({
-                    node,
-                    messageId: "noRawLink",
-                    data: {element: `<${name}>`},
-                });
-            },
-        };
+        return createRawElementListeners(["a"], ({node, displayName}) => {
+            // Anchors without href (e.g. <a id="section"> anchor targets)
+            // aren't links.
+            if (!hasAttribute(node, "href")) {
+                return;
+            }
+            context.report({
+                node,
+                messageId: "noRawLink",
+                data: {element: displayName},
+            });
+        });
     },
     defaultOptions: [],
 });
