@@ -1135,6 +1135,7 @@ export const AutoUpdate: StoryComponentType = {
                         />
                     }
                     opened={true}
+                    // eslint-disable-next-line @khanacademy/wonder-blocks/no-deprecated-wb-api -- This story documents the deprecated autoUpdate prop
                     autoUpdate={true}
                 >
                     <Button
