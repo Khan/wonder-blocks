@@ -42,8 +42,8 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
-Use `Link` for text links. The `style` prop accepts Aphrodite styles, so
-visual customization doesn't need a raw link.
+Use `Link` for text links. Need custom styles? Pass them to `Link`'s `style`
+prop instead of using a raw `<a>`.
 
 ```tsx
 import Link from "@khanacademy/wonder-blocks-link";
