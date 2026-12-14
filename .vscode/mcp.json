@@ -1,8 +1,0 @@
-{
-    "servers": {
-        "wonder-blocks-storybook": {
-            "type": "http",
-            "url": "http://localhost:6061/mcp"
-        }
-    }
-}
