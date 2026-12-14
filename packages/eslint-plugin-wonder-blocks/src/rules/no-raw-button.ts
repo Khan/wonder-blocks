@@ -1,7 +1,8 @@
 import {ESLintUtils} from "@typescript-eslint/utils";
 
+import type {TSESTree} from "@typescript-eslint/utils";
+
 import type {WonderBlocksPluginDocs} from "../types";
-import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
     (name) =>
@@ -27,13 +28,54 @@ export default createRule<Options, MessageIds>({
         type: "suggestion",
     },
     create(context) {
-        return createRawElementListeners(["button"], ({node, displayName}) => {
-            context.report({
-                node,
-                messageId: "noRawButton",
-                data: {element: displayName},
-            });
-        });
+        // Tracks variable names assigned via addStyle("button") in this file.
+        const styledButtonNames = new Set<string>();
+
+        return {
+            // Detect: const StyledButton = addStyle("button")
+            VariableDeclarator(node: TSESTree.VariableDeclarator) {
+                if (
+                    node.id.type !== "Identifier" ||
+                    node.init?.type !== "CallExpression"
+                ) {
+                    return;
+                }
+                const call = node.init;
+                if (
+                    call.callee.type === "Identifier" &&
+                    call.callee.name === "addStyle" &&
+                    call.arguments.length >= 1 &&
+                    call.arguments[0].type === "Literal" &&
+                    call.arguments[0].value === "button"
+                ) {
+                    styledButtonNames.add(node.id.name);
+                }
+            },
+
+            JSXOpeningElement(node: TSESTree.JSXOpeningElement) {
+                if (node.name.type !== "JSXIdentifier") {
+                    return;
+                }
+                const name = node.name.name;
+
+                if (name === "button") {
+                    context.report({
+                        node,
+                        messageId: "noRawButton",
+                        data: {element: "<button>"},
+                    });
+                    return;
+                }
+
+                if (styledButtonNames.has(name)) {
+                    context.report({
+                        node,
+                        messageId: "noRawButton",
+                        data: {element: `<${name}>`},
+                    });
+                }
+            },
+        };
     },
     defaultOptions: [],
 });
