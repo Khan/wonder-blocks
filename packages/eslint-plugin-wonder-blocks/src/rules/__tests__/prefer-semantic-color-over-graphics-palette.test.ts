@@ -1,18 +1,9 @@
 import {RuleTester} from "@typescript-eslint/rule-tester";
 
 import {rules} from "..";
+import {ruleTesterConfig} from "./rule-tester-config";
 
-const ruleTester = new RuleTester({
-    languageOptions: {
-        parserOptions: {
-            ecmaVersion: 6,
-            sourceType: "module",
-            ecmaFeatures: {
-                jsx: true,
-            },
-        },
-    },
-});
+const ruleTester = new RuleTester(ruleTesterConfig);
 
 const ruleName = "prefer-semantic-color-over-graphics-palette";
 const rule = rules[ruleName];
