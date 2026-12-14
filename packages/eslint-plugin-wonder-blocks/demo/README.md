@@ -3,8 +3,8 @@
 This directory is a standalone project used to manually verify that the
 `eslint-plugin-wonder-blocks` rules and config work correctly end-to-end.
 
-The demo project is configured with the `strict` eslint config from
-`eslint-plugin-wonder-blocks`.
+The demo project is configured with the `experimental` eslint config from
+`eslint-plugin-wonder-blocks`, which enables every rule.
 
 ## Why this exists
 
@@ -39,4 +39,5 @@ You should see ESLint errors in the example files.
 
 1. Create a new file in `src/` following the pattern `<rule-name>-example.tsx`.
 2. Add valid and invalid usages with `// ✅ Valid` / `// ❌ Invalid` comments.
-3. Enable the rule in `.eslintrc.js`.
+3. New rules are enabled through the `experimental` config. Opt-in rules need
+   to be enabled in `.eslintrc.js`.

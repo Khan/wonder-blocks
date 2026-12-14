@@ -1,6 +1,6 @@
 /**
  * Patches that update existing files in the plugin to register a newly
- * scaffolded lint rule (rules index, config presets, README).
+ * scaffolded lint rule (rules index, experimental config, README).
  */
 import * as path from "path";
 
@@ -61,65 +61,29 @@ export function applyRulesIndexPatch(src: string, ruleName: string): string {
 }
 
 /**
- * Returns the recommended config source with the new rule added.
+ * Returns the experimental config source with the new rule enabled.
+ *
+ * New rules only go in the experimental config. Moving a rule into `strict` or
+ * `recommended` is done by hand once existing codebases are ready for it.
  */
-export function applyRecommendedConfigPatch(
+export function applyExperimentalConfigPatch(
     src: string,
     ruleName: string,
 ): string {
     if (src.includes(`"@khanacademy/wonder-blocks/${ruleName}"`)) {
         throw new Error(
-            `Rule "${ruleName}" already appears in src/configs/recommended.ts.`,
+            `Rule "${ruleName}" already appears in src/configs/experimental.ts.`,
         );
     }
-    const todoComment = `        // TODO(${ruleName}): Decide if the rule is strict or recommended.`;
-    const ruleLine = `        // "@khanacademy/wonder-blocks/${ruleName}": "error",`;
-
-    // recommended.ts starts with an empty rules object — expand it.
-    const emptyRulesRegex = /(\s+rules: )\{\}/;
-    if (emptyRulesRegex.test(src)) {
-        return src.replace(
-            emptyRulesRegex,
-            `$1{\n${todoComment}\n${ruleLine}\n    }`,
-        );
-    }
-
-    // rules object already has content — insert before the closing brace.
-    const blockRegex = /(rules: \{\n)([\s\S]*?)(\n {4}\})/;
-    const match = src.match(blockRegex);
-    if (!match) {
-        throw new Error(
-            "Could not locate the rules block in src/configs/recommended.ts",
-        );
-    }
-    return src.replace(
-        blockRegex,
-        `$1${match[2]}\n${todoComment}\n${ruleLine}$3`,
-    );
-}
-
-/**
- * Returns the strict config source with the new rule added.
- */
-export function applyStrictConfigPatch(src: string, ruleName: string): string {
-    if (src.includes(`"@khanacademy/wonder-blocks/${ruleName}"`)) {
-        throw new Error(
-            `Rule "${ruleName}" already appears in src/configs/strict.ts.`,
-        );
-    }
-    const todoComment = `        // TODO(${ruleName}): Decide if the rule is strict or recommended.`;
-    const ruleLine = `        // "@khanacademy/wonder-blocks/${ruleName}": "error",`;
+    const ruleLine = `        "@khanacademy/wonder-blocks/${ruleName}": "error",`;
     const ruleBlockRegex = /(rules: \{\n)([\s\S]*?)(\n {4}\},)/;
     const match = src.match(ruleBlockRegex);
     if (!match) {
         throw new Error(
-            "Could not locate the rules block in src/configs/strict.ts",
+            "Could not locate the rules block in src/configs/experimental.ts",
         );
     }
-    return src.replace(
-        ruleBlockRegex,
-        `$1${match[2]}\n${todoComment}\n${ruleLine}$3`,
-    );
+    return src.replace(ruleBlockRegex, `$1${match[2]}\n${ruleLine}$3`);
 }
 
 /**
@@ -129,9 +93,9 @@ export function applyReadmePatch(src: string, ruleName: string): string {
     if (src.includes(`docs/${ruleName}.md`)) {
         throw new Error(`Rule "${ruleName}" already appears in README.md.`);
     }
-    const newRow = `| [\`${ruleName}\`](docs/${ruleName}.md)| TODO(${ruleName}) | TODO(${ruleName}) |`;
+    const newRow = `| [\`${ruleName}\`](docs/${ruleName}.md)| | |✅|`;
     const tableRegex =
-        /(\| Rule \| Enabled in `recommended`\| Enabled in `strict` \|\n\|[^\n]*\|\n)((?:\|[^\n]*\|\n)*)/;
+        /(\| Rule \| Enabled in `recommended`\| Enabled in `strict` \| Enabled in `experimental` \|\n\|[^\n]*\|\n)((?:\|[^\n]*\|\n)*)/;
     const match = src.match(tableRegex);
     if (!match) {
         throw new Error("Could not locate the rules table in README.md");
@@ -152,14 +116,11 @@ export function updateRulesIndex(ruleName: string): void {
 }
 
 /**
- * Patches the recommended and strict config files on disk to add the new rule.
+ * Patches the experimental config file on disk to enable the new rule.
  */
 export function updateConfigs(ruleName: string): void {
-    patchFile(path.join(PLUGIN_DIR, "src/configs/recommended.ts"), (src) =>
-        applyRecommendedConfigPatch(src, ruleName),
-    );
-    patchFile(path.join(PLUGIN_DIR, "src/configs/strict.ts"), (src) =>
-        applyStrictConfigPatch(src, ruleName),
+    patchFile(path.join(PLUGIN_DIR, "src/configs/experimental.ts"), (src) =>
+        applyExperimentalConfigPatch(src, ruleName),
     );
 }
 
