@@ -1,0 +1,18 @@
+import strict from "./strict";
+
+/**
+ * Every rule in the plugin. New rules are added here first, so this config can
+ * report new errors in any minor release.
+ *
+ * Intended for new projects that start with no code, especially ones where
+ * most of the code is written by AI agents. Existing codebases should use
+ * `strict` or `recommended` instead.
+ */
+export default {
+    ...strict,
+    rules: {
+        ...strict.rules,
+        "@khanacademy/wonder-blocks/require-logical-properties-for-rtl":
+            "error",
+    },
+};
