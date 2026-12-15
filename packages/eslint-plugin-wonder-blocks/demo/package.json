@@ -22,6 +22,7 @@
         "@khanacademy/wonder-blocks-form": "workspace:*",
         "@khanacademy/wonder-blocks-icon": "workspace:*",
         "@khanacademy/wonder-blocks-link": "workspace:*",
+        "@khanacademy/wonder-blocks-search-field": "workspace:*",
         "@khanacademy/wonder-blocks-tokens": "workspace:*",
         "@khanacademy/wonder-blocks-typography": "workspace:*",
         "@phosphor-icons/core": "catalog:",
