@@ -83,13 +83,20 @@ import {Popover} from "@khanacademy/wonder-blocks-popover";
 With `{experimental: true}`:
 
 ```tsx
+import {StyleSheet} from "aphrodite";
 import {Strut} from "@khanacademy/wonder-blocks-layout";
 
-<View style={{flexDirection: "row"}}>
+<View style={styles.actions}>
     <Button>Cancel</Button>
     <Strut size={sizing.size_080} />
     <Button>Save</Button>
 </View>;
+
+const styles = StyleSheet.create({
+    actions: {
+        flexDirection: "row",
+    },
+});
 ```
 
 ```tsx
@@ -120,10 +127,19 @@ const id = React.useId();
 With `{experimental: true}`:
 
 ```tsx
-<View style={{flexDirection: "row", gap: sizing.size_080}}>
+import {StyleSheet} from "aphrodite";
+
+<View style={styles.actions}>
     <Button>Cancel</Button>
     <Button>Save</Button>
 </View>;
+
+const styles = StyleSheet.create({
+    actions: {
+        flexDirection: "row",
+        gap: sizing.size_080,
+    },
+});
 ```
 
 ```tsx
