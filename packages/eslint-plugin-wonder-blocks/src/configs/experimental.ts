@@ -12,9 +12,16 @@ export default {
     ...strict,
     rules: {
         ...strict.rules,
+        // Also report deprecated APIs that existing codebases still use
+        // widely.
+        "@khanacademy/wonder-blocks/no-deprecated-wb-api": [
+            "error",
+            {experimental: true},
+        ],
         "@khanacademy/wonder-blocks/require-logical-properties-for-rtl":
             "error",
         "@khanacademy/wonder-blocks/no-raw-link": "error",
+        "@khanacademy/wonder-blocks/no-raw-text-input": "error",
         "@khanacademy/wonder-blocks/no-raw-textarea": "error",
     },
 };
