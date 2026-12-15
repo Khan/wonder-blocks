@@ -13,7 +13,7 @@ behavior that Wonder Blocks `SearchField` provides:
 - **Clear button**: a button that clears the field and returns focus to it,
   with a translated label for screen readers
 - **Focus styles**: correct `:focus-visible` rings that meet WCAG contrast
-  requirements
+  requirements across themes
 - **Validation**: `validate`, `onValidate` and `instantValidation` for
   showing error messages
 - **Theme support**: colors that adapt to themes and dark mode via
