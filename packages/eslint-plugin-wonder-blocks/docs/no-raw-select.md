@@ -49,6 +49,8 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
+Use `SingleSelect` wrapped in `LabeledField` to choose one option:
+
 ```tsx
 import {OptionItem, SingleSelect} from "@khanacademy/wonder-blocks-dropdown";
 import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
@@ -67,6 +69,8 @@ import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
     }
 />
 ```
+
+Use `MultiSelect` to choose more than one option. Without a visible label, give it an `aria-label`:
 
 ```tsx
 import {MultiSelect, OptionItem} from "@khanacademy/wonder-blocks-dropdown";
