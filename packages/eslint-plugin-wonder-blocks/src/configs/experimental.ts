@@ -25,5 +25,6 @@ export default {
         "@khanacademy/wonder-blocks/no-raw-select": "error",
         "@khanacademy/wonder-blocks/no-raw-text-input": "error",
         "@khanacademy/wonder-blocks/no-raw-textarea": "error",
+        "@khanacademy/wonder-blocks/no-raw-checkbox-input": "error",
     },
 };
