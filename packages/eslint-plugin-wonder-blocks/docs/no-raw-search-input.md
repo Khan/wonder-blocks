@@ -38,7 +38,8 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
-Use `SearchField` for a search input. It includes a search icon and a button to clear the query:
+Use `SearchField` for a search input. It includes a search icon and a button to
+clear the query:
 
 ```tsx
 import SearchField from "@khanacademy/wonder-blocks-search-field";
@@ -46,7 +47,8 @@ import SearchField from "@khanacademy/wonder-blocks-search-field";
 <SearchField value={query} onChange={setQuery} placeholder="Search" />
 ```
 
-Wrap `SearchField` in `LabeledField` when the search input needs a visible label:
+Wrap `SearchField` in `LabeledField` when the search input needs a visible
+label:
 
 ```tsx
 import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
