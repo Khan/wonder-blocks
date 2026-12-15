@@ -10,7 +10,7 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
         `https://github.com/Khan/wonder-blocks/blob/main/packages/eslint-plugin-wonder-blocks/docs/${name}.md`,
 );
 
-type Options = [];
+type Options = [{experimental?: boolean}?];
 type MessageIds = "deprecatedExport" | "deprecatedProp";
 
 /**
@@ -23,6 +23,12 @@ type DeprecatedExport = {
     exportName: string;
     /** What to use instead, shown in the lint message. */
     replacement: string;
+    /**
+     * Whether the export is only reported when the `experimental` option is
+     * on. Use this for deprecated exports that existing codebases still use
+     * widely.
+     */
+    experimental?: boolean;
 };
 
 /**
@@ -41,14 +47,41 @@ type DeprecatedProp = {
      * Whether the prop no longer has any effect, so autofix can remove it.
      */
     removable?: boolean;
+    /**
+     * Whether the prop is only reported when the `experimental` option is on.
+     * Use this for deprecated props that existing codebases still use widely.
+     */
+    experimental?: boolean;
 };
 
-// To deprecate a Wonder Blocks API, add an entry to one of these lists.
+// To deprecate a Wonder Blocks API, add an entry to one of these lists. Mark
+// it `experimental` if existing codebases still use it widely, so it's only
+// reported by the `experimental` config.
 const DEPRECATED_EXPORTS: ReadonlyArray<DeprecatedExport> = [
     {
         source: "@khanacademy/wonder-blocks-core",
         exportName: "Id",
         replacement: "Use React's `useId` hook instead.",
+    },
+    {
+        source: "@khanacademy/wonder-blocks-layout",
+        exportName: "Strut",
+        replacement: "Use the CSS `gap` property on the parent instead.",
+        experimental: true,
+    },
+    {
+        source: "@khanacademy/wonder-blocks-layout",
+        exportName: "Spring",
+        replacement:
+            "Use CSS flexbox or grid properties on the parent instead, e.g. `justify-content: space-between`.",
+        experimental: true,
+    },
+    {
+        source: "@khanacademy/wonder-blocks-form",
+        exportName: "LabeledTextField",
+        replacement:
+            "Use `LabeledField` from `@khanacademy/wonder-blocks-labeled-field` with `TextField` instead.",
+        experimental: true,
     },
 ];
 
@@ -109,11 +142,30 @@ export default createRule<Options, MessageIds>({
                 "The `{{prop}}` prop of `{{component}}` is deprecated. {{replacement}}",
         },
         fixable: "code",
-        schema: [],
+        schema: [
+            {
+                type: "object",
+                properties: {
+                    experimental: {
+                        type: "boolean",
+                        description:
+                            "Also report deprecated APIs that existing codebases still use widely (default: false).",
+                    },
+                },
+                additionalProperties: false,
+            },
+        ],
         type: "suggestion",
     },
     create(context) {
         const sourceCode = context.sourceCode;
+        const experimental = context.options[0]?.experimental ?? false;
+        const deprecatedExports = DEPRECATED_EXPORTS.filter(
+            (entry) => experimental || !entry.experimental,
+        );
+        const deprecatedProps = DEPRECATED_PROPS.filter(
+            (entry) => experimental || !entry.experimental,
+        );
 
         // The variables bound to each component that has deprecated props,
         // so JSX elements can be matched to their import.
@@ -167,7 +219,7 @@ export default createRule<Options, MessageIds>({
 
         return {
             Program() {
-                for (const entry of DEPRECATED_EXPORTS) {
+                for (const entry of deprecatedExports) {
                     const binding = findImportedBinding(
                         sourceCode,
                         entry.source,
@@ -211,7 +263,7 @@ export default createRule<Options, MessageIds>({
                     string,
                     Array<DeprecatedProp>
                 >();
-                for (const entry of DEPRECATED_PROPS) {
+                for (const entry of deprecatedProps) {
                     const key = `${entry.source}\0${entry.component}`;
                     const list = propsByComponent.get(key) ?? [];
                     list.push(entry);
@@ -247,7 +299,7 @@ export default createRule<Options, MessageIds>({
                     const local = specifier.local;
                     const name =
                         local.type === "Identifier" ? local.name : local.value;
-                    const entry = DEPRECATED_EXPORTS.find(
+                    const entry = deprecatedExports.find(
                         (e) =>
                             e.source === node.source?.value &&
                             e.exportName === name,

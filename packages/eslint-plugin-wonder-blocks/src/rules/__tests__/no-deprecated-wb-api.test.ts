@@ -19,6 +19,7 @@ const rule = rules[ruleName];
 
 const importTextArea = `import {TextArea} from "@khanacademy/wonder-blocks-form";\n`;
 const importPopover = `import {Popover} from "@khanacademy/wonder-blocks-popover";\n`;
+const experimental = [{experimental: true}] as const;
 
 ruleTester.run(ruleName, rule, {
     valid: [
@@ -50,6 +51,23 @@ ruleTester.run(ruleName, rule, {
         // A local variable that shadows the import
         {
             code: `${importTextArea}function f(TextArea) { return <TextArea resizeType="none" />; }`,
+        },
+        // Experimental entries are only reported with the `experimental`
+        // option
+        {
+            code: `import {Strut, Spring} from "@khanacademy/wonder-blocks-layout";`,
+        },
+        {
+            code: `import {LabeledTextField} from "@khanacademy/wonder-blocks-form";`,
+            options: [{experimental: false}],
+        },
+        {
+            code: `import * as layout from "@khanacademy/wonder-blocks-layout";\nconst x = <layout.Strut size={8} />;`,
+        },
+        // Non-deprecated exports with the `experimental` option
+        {
+            code: `import {View} from "@khanacademy/wonder-blocks-core";\nimport {TextField} from "@khanacademy/wonder-blocks-form";`,
+            options: experimental,
         },
     ],
     invalid: [
@@ -88,6 +106,59 @@ ruleTester.run(ruleName, rule, {
         },
         {
             code: `export {Id} from "@khanacademy/wonder-blocks-core";`,
+            errors: [{messageId: "deprecatedExport"}],
+        },
+        // Experimental entries with the `experimental` option
+        {
+            code: `import {Strut, Spring} from "@khanacademy/wonder-blocks-layout";`,
+            options: experimental,
+            errors: [
+                {
+                    messageId: "deprecatedExport",
+                    data: {
+                        name: "Strut",
+                        replacement:
+                            "Use the CSS `gap` property on the parent instead.",
+                    },
+                },
+                {
+                    messageId: "deprecatedExport",
+                    data: {
+                        name: "Spring",
+                        replacement:
+                            "Use CSS flexbox or grid properties on the parent instead, e.g. `justify-content: space-between`.",
+                    },
+                },
+            ],
+        },
+        {
+            code: `import {LabeledTextField} from "@khanacademy/wonder-blocks-form";`,
+            options: experimental,
+            errors: [
+                {
+                    messageId: "deprecatedExport",
+                    data: {
+                        name: "LabeledTextField",
+                        replacement:
+                            "Use `LabeledField` from `@khanacademy/wonder-blocks-labeled-field` with `TextField` instead.",
+                    },
+                },
+            ],
+        },
+        {
+            code: `import * as layout from "@khanacademy/wonder-blocks-layout";\nconst x = <layout.Strut size={8} />;`,
+            options: experimental,
+            errors: [{messageId: "deprecatedExport", line: 2}],
+        },
+        {
+            code: `export {LabeledTextField} from "@khanacademy/wonder-blocks-form";`,
+            options: experimental,
+            errors: [{messageId: "deprecatedExport"}],
+        },
+        // Non-experimental entries are still reported with the option
+        {
+            code: `import {Id} from "@khanacademy/wonder-blocks-core";`,
+            options: experimental,
             errors: [{messageId: "deprecatedExport"}],
         },
         // Deprecated props

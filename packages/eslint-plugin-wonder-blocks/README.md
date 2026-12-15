@@ -67,7 +67,9 @@ module.exports = {
 ### `experimental`
 
 Includes every rule in the plugin: all `strict` rules, opt-in rules, and new
-rules that aren't in `strict` or `recommended` yet. Intended for new projects
+rules that aren't in `strict` or `recommended` yet. It also turns on stricter
+rule options, like the `experimental` option of `no-deprecated-wb-api`.
+Intended for new projects
 that start with no existing code, especially ones where most of the code is
 written by AI agents.
 
