@@ -20,7 +20,7 @@ behavior that Wonder Blocks `SearchField` provides:
   `semanticColor` tokens
 
 Inputs with a dynamic `type` (for example `type={inputType}`) are not
-flagged, since the type can't be known.
+flagged in this rule, since the type can't be known.
 
 ### Examples of **incorrect** code
 
