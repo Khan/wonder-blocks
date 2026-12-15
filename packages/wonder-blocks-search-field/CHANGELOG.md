@@ -1,5 +1,11 @@
 # @khanacademy/wonder-blocks-search-field
 
+## 6.0.3
+
+### Patch Changes
+
+- @khanacademy/wonder-blocks-form@8.0.3
+
 ## 6.0.2
 
 ### Patch Changes

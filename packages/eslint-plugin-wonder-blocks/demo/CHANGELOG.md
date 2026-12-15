@@ -1,5 +1,12 @@
 # eslint-plugin-wonder-blocks-demo
 
+## 0.4.38
+
+### Patch Changes
+
+- @khanacademy/wonder-blocks-form@8.0.3
+- @khanacademy/wonder-blocks-dropdown@12.0.4
+
 ## 0.4.37
 
 ### Patch Changes
