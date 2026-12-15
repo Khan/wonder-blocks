@@ -1,5 +1,12 @@
 # @khanacademy/eslint-plugin-wonder-blocks
 
+## 2.2.0
+
+### Minor Changes
+
+- 2720421: Add `no-deprecated-wb-api` (in `strict`) to report deprecated Wonder Blocks components and props.
+- cc9c02e: Add `no-invalid-token-modifications` (in `recommended`) to report negation, math operators, unit and hex alpha suffixes, and number conversion on Wonder Blocks tokens, which produce invalid CSS.
+
 ## 2.1.0
 
 ### Minor Changes

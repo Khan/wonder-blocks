@@ -29,15 +29,17 @@ const meta = {
     title: "Packages / Link",
     component: Link,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // These stories are being tested in link-variants.stories.tsx
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: LinkArgTypes,

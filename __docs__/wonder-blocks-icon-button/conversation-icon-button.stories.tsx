@@ -25,12 +25,6 @@ export default {
     component: ConversationIconButton,
     decorators: [(Story): React.ReactElement => <View>{Story()}</View>],
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling all snapshots because we are testing all the variants
             // in `activity-icon-button-testing-snapshots.stories.tsx`.
@@ -40,6 +34,12 @@ export default {
             source: {
                 type: "code",
             },
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: iconButtonSharedArgtypes,

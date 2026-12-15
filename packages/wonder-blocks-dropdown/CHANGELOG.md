@@ -1,5 +1,13 @@
 # @khanacademy/wonder-blocks-dropdown
 
+## 12.0.4
+
+### Patch Changes
+
+- @khanacademy/wonder-blocks-form@8.0.3
+- @khanacademy/wonder-blocks-modal@9.0.4
+- @khanacademy/wonder-blocks-search-field@6.0.3
+
 ## 12.0.3
 
 ### Patch Changes

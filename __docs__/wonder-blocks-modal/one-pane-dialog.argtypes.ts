@@ -50,7 +50,6 @@ export default {
 
     closeButtonVisible: {
         control: {type: "boolean"},
-        defaultValue: "true",
         description: `When true, the close button is shown; otherwise,
             the close button is not shown.`,
         table: {
@@ -81,7 +80,6 @@ export default {
 
     role: {
         control: {type: "select"},
-        defaultValue: "dialog",
         description: `When set, overrides the default role value. Default
             role is "dialog" Roles other than dialog and alertdialog aren't
             appropriate for this component`,
