@@ -37,8 +37,8 @@ These inputs are not flagged in this rule:
   `range`, `color`, `url` and date/time types
 - Inputs with a dynamic `type` (for example `type={inputType}`), since the
   type can't be known
-- Inputs without a `type` that spread props (for example `{...props}`), since
-  the spread might set the type
+- Inputs with spread props (for example `{...props}`) after the `type`, or
+  without a `type`, since the spread might set the type
 
 ### Examples of **incorrect** code
 

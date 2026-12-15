@@ -3,7 +3,7 @@ import {ESLintUtils} from "@typescript-eslint/utils";
 import type {TSESTree} from "@typescript-eslint/utils";
 
 import type {WonderBlocksPluginDocs} from "../types";
-import {getAttributeStringValue, hasAttribute} from "./jsx-utils";
+import {getAttributeStringValue} from "./jsx-utils";
 import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
@@ -27,12 +27,25 @@ const TEXT_INPUT_TYPES = new Set([
  * Returns true if the element is a text input that WB TextField can replace.
  *
  * Inputs with a dynamic `type` (e.g. `type={inputType}`) aren't reported,
- * since the type can't be known. Inputs without a `type` that spread props
- * (e.g. `{...props}`) aren't reported either, since the spread might set it.
+ * since the type can't be known. Inputs with spread props (e.g. `{...props}`)
+ * after the `type`, or without a `type`, aren't reported either, since the
+ * spread might set it. A `type` after the spread wins, so it's still checked.
  */
 function isTextInput(node: TSESTree.JSXOpeningElement): boolean {
-    if (!hasAttribute(node, "type")) {
-        return !node.attributes.some((a) => a.type === "JSXSpreadAttribute");
+    const typeIndex = node.attributes.findIndex(
+        (a) =>
+            a.type === "JSXAttribute" &&
+            a.name.type === "JSXIdentifier" &&
+            a.name.name === "type",
+    );
+    const hasSpreadAfterType = node.attributes.some(
+        (a, index) => a.type === "JSXSpreadAttribute" && index > typeIndex,
+    );
+    if (hasSpreadAfterType) {
+        return false;
+    }
+    if (typeIndex === -1) {
+        return true;
     }
     const type = getAttributeStringValue(node, "type");
     return type !== null && TEXT_INPUT_TYPES.has(type.toLowerCase());

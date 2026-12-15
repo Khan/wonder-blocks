@@ -33,6 +33,13 @@ ruleTester.run(ruleName, rule, {
         {code: `<input type={isPassword ? "password" : "text"} />`},
         // The type might come from spread props
         {code: `<input {...props} />`},
+        {code: `<input type="text" {...props} />`},
+        {
+            code: `
+                const StyledInput = addStyle("input");
+                function C() { return <StyledInput type="email" {...rest} />; }
+            `,
+        },
         // WB components are allowed
         {code: `<TextField value={value} onChange={setValue} />`},
         {
