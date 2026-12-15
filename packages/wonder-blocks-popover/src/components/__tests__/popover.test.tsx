@@ -1076,13 +1076,14 @@ describe("Popover", () => {
             ).toBeInTheDocument();
         });
 
-        it("should correctly describe the popover content core's aria label", async () => {
+        it("should only name the popover once when its content fits", async () => {
             // Arrange
             render(
                 <Popover
+                    aria-label="Popover name"
                     onClose={jest.fn()}
                     content={
-                        <PopoverContentCore aria-label="Popover Content Core">
+                        <PopoverContentCore>
                             <button data-close-button onClick={close}>
                                 Close Popover
                             </button>
@@ -1094,17 +1095,45 @@ describe("Popover", () => {
             );
 
             // Act
-            // Open the popover
-            const openButton = await screen.findByRole("button", {
-                name: "Open default popover",
-            });
+            await userEvent.click(
+                await screen.findByRole("button", {
+                    name: "Open default popover",
+                }),
+            );
+            await screen.findByRole("dialog");
 
-            await userEvent.click(openButton);
-            const popover = await screen.findByRole("dialog");
+            // Assert
+            expect(screen.getAllByLabelText("Popover name")).toHaveLength(1);
+        });
+
+        it("should name the dialog with its aria-label when its content fits", async () => {
+            // Arrange
+            render(
+                <Popover
+                    aria-label="Popover name"
+                    onClose={jest.fn()}
+                    content={
+                        <PopoverContentCore>
+                            <button data-close-button onClick={close}>
+                                Close Popover
+                            </button>
+                        </PopoverContentCore>
+                    }
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {
+                    name: "Open default popover",
+                }),
+            );
 
             // Assert
             expect(
-                within(popover).getByLabelText("Popover Content Core"),
+                await screen.findByRole("dialog", {name: "Popover name"}),
             ).toBeInTheDocument();
         });
     });
