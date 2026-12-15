@@ -70,18 +70,19 @@ import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 />
 ```
 
-Use `MultiSelect` to choose more than one option. Without a visible label, give
-it an `aria-label`:
+Use `MultiSelect` wrapped in `LabeledField` to choose more than one option:
 
 ```tsx
 import {MultiSelect, OptionItem} from "@khanacademy/wonder-blocks-dropdown";
+import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 
-<MultiSelect
-    aria-label="Fruits"
-    selectedValues={fruits}
-    onChange={setFruits}
->
-    <OptionItem label="Pear" value="pear" />
-    <OptionItem label="Mango" value="mango" />
-</MultiSelect>
+<LabeledField
+    label="Fruits"
+    field={
+        <MultiSelect selectedValues={fruits} onChange={setFruits}>
+            <OptionItem label="Pear" value="pear" />
+            <OptionItem label="Mango" value="mango" />
+        </MultiSelect>
+    }
+/>
 ```

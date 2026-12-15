@@ -12,6 +12,7 @@ import {
     OptionItem,
     SingleSelect,
 } from "@khanacademy/wonder-blocks-dropdown";
+import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 
 // ✅ Valid: WB SingleSelect handles focus styles, keyboard navigation, and theming
 export function ValidSingleSelectExample() {
@@ -32,14 +33,15 @@ export function ValidSingleSelectExample() {
 export function ValidMultiSelectExample() {
     const [values, setValues] = React.useState<Array<string>>([]);
     return (
-        <MultiSelect
-            aria-label="Fruits"
-            selectedValues={values}
-            onChange={setValues}
-        >
-            <OptionItem label="Pear" value="pear" />
-            <OptionItem label="Mango" value="mango" />
-        </MultiSelect>
+        <LabeledField
+            label="Fruits"
+            field={
+                <MultiSelect selectedValues={values} onChange={setValues}>
+                    <OptionItem label="Pear" value="pear" />
+                    <OptionItem label="Mango" value="mango" />
+                </MultiSelect>
+            }
+        />
     );
 }
 
