@@ -19,7 +19,7 @@ These APIs are only reported with the [`experimental`](#experimental) option:
 
 | API | Package | Replacement |
 | --- | --- | --- |
-| `Strut` | `@khanacademy/wonder-blocks-layout` | the CSS `gap` property on the parent (the parent also needs `display: flex`) |
+| `Strut` | `@khanacademy/wonder-blocks-layout` | the CSS `gap` property on the parent (the parent also needs to use flex layout) |
 | `Spring` | `@khanacademy/wonder-blocks-layout` | CSS flexbox or grid properties on the parent |
 | `LabeledTextField` | `@khanacademy/wonder-blocks-form` | `LabeledField` with `TextField` |
 
