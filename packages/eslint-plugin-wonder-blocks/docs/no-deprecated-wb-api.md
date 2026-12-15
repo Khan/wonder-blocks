@@ -15,8 +15,7 @@ It doesn't need type information, so it works where
 | `Popover`'s `autoUpdate` prop | `@khanacademy/wonder-blocks-popover` | remove it (no effect) |
 | `Popover`'s `initialFocusDelay` prop | `@khanacademy/wonder-blocks-popover` | remove it (no effect) |
 
-These APIs are only reported with the [`experimental`](#experimental) option,
-because existing codebases still use them widely:
+These APIs are only reported with the [`experimental`](#experimental) option:
 
 | API | Package | Replacement |
 | --- | --- | --- |
@@ -32,8 +31,8 @@ namespace imports.
 Autofix removes props that no longer have any effect.
 
 To deprecate another API, add an entry to `DEPRECATED_EXPORTS` or
-`DEPRECATED_PROPS` in the rule's source. Mark it `experimental: true` if
-existing codebases still use it widely.
+`DEPRECATED_PROPS` in the rule's source. Mark it `experimental: true` to
+only report it with the `experimental` option.
 
 ## Options
 
@@ -45,8 +44,8 @@ existing codebases still use it widely.
 
 ### `experimental`
 
-Also reports the deprecated APIs that are marked experimental. The
-`experimental` config turns this on:
+Also reports a wider set of deprecated components and props that haven't been
+addressed across frontend yet. The `experimental` config turns this on:
 
 ```js
 rules: {
