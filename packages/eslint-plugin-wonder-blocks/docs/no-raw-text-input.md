@@ -29,7 +29,7 @@ Raw text inputs skip the behavior that Wonder Blocks `TextField` provides:
 Wrap `TextField` in `LabeledField` to give it a visible label, description
 and error message.
 
-These inputs are not flagged:
+These inputs are not flagged in this rule:
 
 - Types that other Wonder Blocks components or rules cover, such as `search`,
   `checkbox` and `radio`
