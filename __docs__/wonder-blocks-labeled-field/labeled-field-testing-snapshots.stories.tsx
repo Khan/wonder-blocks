@@ -18,14 +18,16 @@ export default {
     title: "Packages / LabeledField / Testing / Snapshots / LabeledField",
     tags: ["!autodocs", "!manifest"],
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             modes: allThemeModes,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta<typeof LabeledField>;

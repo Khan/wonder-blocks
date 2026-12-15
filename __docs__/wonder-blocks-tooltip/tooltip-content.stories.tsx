@@ -13,16 +13,18 @@ export default {
     title: "Packages / Tooltip / TooltipContent",
     component: TooltipContent,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Visual coverage is provided by the Tooltip StateSheet snapshot,
             // which renders TooltipContent inside the Tooltip bubble.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta<typeof TooltipContent>;

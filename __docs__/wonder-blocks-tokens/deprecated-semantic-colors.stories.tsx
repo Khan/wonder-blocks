@@ -28,13 +28,13 @@ export default {
                     <Stories title="Tokens" />
                 </>
             ),
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             disableSnapshot: true,
         },

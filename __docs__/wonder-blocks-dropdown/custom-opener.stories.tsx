@@ -48,14 +48,16 @@ export default {
     component: CustomOpener,
     argTypes: CustomOpenerArgTypes,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta<typeof CustomOpener>;

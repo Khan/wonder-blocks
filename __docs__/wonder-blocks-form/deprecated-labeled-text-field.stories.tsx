@@ -27,16 +27,18 @@ export default {
     title: "Packages / Form / LabeledTextField",
     component: LabeledTextField,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // This is now a deprecated component that we no longer want to
             // encourage usage of, so we don't need screenshots of it.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: LabeledTextFieldArgTypes,

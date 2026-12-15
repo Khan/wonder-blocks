@@ -25,16 +25,18 @@ export default {
     component: Popover,
     argTypes: PopoverArgtypes,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling most snapshots in favour of statesheet. Explicitly
             // enabling snapshots for specific stories.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     decorators: [

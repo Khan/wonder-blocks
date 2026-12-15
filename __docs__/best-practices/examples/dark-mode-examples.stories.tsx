@@ -24,7 +24,12 @@ import multiColoredIcon from "./assets/multi-colored-icon.svg";
  * support that MDX page.
  */
 export default {
-    title: "Best Practices / Dark Mode / Examples",
+    // NOTE: This title is intentionally not nested under the
+    // `Best Practices / Dark Mode` docs page. Since Storybook 11, a sidebar
+    // entry with titles under it is shown as a folder (even when every story
+    // under it is hidden), which would turn the "Dark Mode" page into a
+    // "Dark Mode" folder with a "Docs" child.
+    title: "Best Practices / Dark Mode Examples",
     tags: ["!dev", "!autodocs", "!manifest"],
     parameters: {
         // These are documentation illustrations rather than component states,

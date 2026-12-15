@@ -60,7 +60,6 @@ export default {
     role: {
         control: "radio",
         options: ["dialog", "alertdialog"],
-        defaultValue: "dialog",
         table: {
             defaultValue: {summary: "dialog"},
             type: {summary: "dialog | alertdialog"},

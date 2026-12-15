@@ -48,15 +48,17 @@ import {allThemeModes} from "../../.storybook/modes";
 export default {
     title: "Packages / Styles / Focus Styles",
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling because this is already covered by the Scenarios story.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta<any>;

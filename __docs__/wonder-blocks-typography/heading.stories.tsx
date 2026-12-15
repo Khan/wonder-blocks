@@ -74,12 +74,14 @@ export default {
     title: "Packages / Typography / Heading (New)",
     component: Heading,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     argTypes: TypographyArgTypes,
 } as Meta<typeof Heading>;

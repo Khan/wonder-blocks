@@ -27,7 +27,6 @@ export default {
 
     closeButtonVisible: {
         control: {type: "boolean"},
-        defaultValue: true,
         table: {
             defaultValue: {summary: "true"},
             type: {summary: "boolean"},
@@ -36,7 +35,6 @@ export default {
 
     role: {
         control: {type: "select"},
-        defaultValue: "dialog",
         options: ["dialog", "alertdialog"],
         table: {
             defaultValue: {summary: "dialog"},
