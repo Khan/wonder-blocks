@@ -67,7 +67,7 @@ const DEPRECATED_EXPORTS: ReadonlyArray<DeprecatedExport> = [
         source: "@khanacademy/wonder-blocks-layout",
         exportName: "Strut",
         replacement:
-            "Use the CSS `gap` property on the parent instead. The parent also needs to use flex layout.",
+            "Use the CSS `gap` property on a parent with a flex layout instead.",
         experimental: true,
     },
     {
