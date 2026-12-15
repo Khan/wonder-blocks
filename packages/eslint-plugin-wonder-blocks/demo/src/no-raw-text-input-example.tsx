@@ -17,7 +17,7 @@ export function ValidTextFieldExample() {
 
 // ✅ Valid: input types TextField doesn't replace aren't flagged
 export function ValidHiddenInputExample() {
-    return <input type="hidden" name="courseId" value="course-123" />;
+    return <input type="hidden" name="hiddenField" value="value" />;
 }
 
 // ❌ Invalid: raw <input> without a type is a text input

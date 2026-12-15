@@ -83,7 +83,7 @@ import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 Input types that `TextField` doesn't replace are allowed:
 
 ```tsx
-<input type="hidden" name="courseId" value={courseId} />
+<input type="hidden" name="hiddenField" value={value} />
 ```
 
 ```tsx

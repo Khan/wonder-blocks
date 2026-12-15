@@ -18,7 +18,7 @@ ruleTester.run(ruleName, rule, {
         {code: `<input type="search" />`},
         {code: `<input type="checkbox" />`},
         {code: `<input type="radio" />`},
-        {code: `<input type="hidden" name="courseId" value={courseId} />`},
+        {code: `<input type="hidden" name="hiddenField" value={value} />`},
         {code: `<input type="file" />`},
         {code: `<input type="range" />`},
         {code: `<input type="color" />`},
