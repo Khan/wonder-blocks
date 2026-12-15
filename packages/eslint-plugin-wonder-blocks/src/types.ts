@@ -3,5 +3,5 @@
 // `createRule`.  For more info, see:
 // https://typescript-eslint.io/developers/custom-rules/#extra-rule-docs-types
 export interface WonderBlocksPluginDocs {
-    recommended: boolean;
+    recommended?: boolean;
 }

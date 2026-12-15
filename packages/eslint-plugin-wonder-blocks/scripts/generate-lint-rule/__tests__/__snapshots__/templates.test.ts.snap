@@ -77,7 +77,6 @@ export default createRule<Options, MessageIds>({
     meta: {
         docs: {
             description: "Disallow the use of foo bar.",
-            recommended: true,
         },
         messages: {
             noFooBar:
