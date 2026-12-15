@@ -8,16 +8,9 @@
 import {RuleTester} from "@typescript-eslint/rule-tester";
 
 import {rules} from "..";
+import {ruleTesterConfig} from "./rule-tester-config";
 
-const ruleTester = new RuleTester({
-    languageOptions: {
-        parserOptions: {
-            ecmaVersion: 2020,
-            ecmaFeatures: {jsx: true},
-            sourceType: "module",
-        },
-    },
-});
+const ruleTester = new RuleTester(ruleTesterConfig);
 
 const ruleName = "no-excessive-bodytext-children";
 const rule = rules[ruleName];
