@@ -10,7 +10,7 @@ This rule flags raw HTML `<textarea>` elements and components created via
 `TextArea` provides:
 
 - **Focus styles**: correct `:focus-visible` rings that meet WCAG contrast
-  requirements
+  requirements across themes
 - **Validation**: `validate`, `onValidate`, `instantValidation` and
   `required` for showing error messages
 - **States**: consistent disabled (focusable `aria-disabled`), read-only and
