@@ -38,7 +38,8 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
-Use `TextArea` wrapped in `LabeledField` for a multi-line text input with a visible label:
+Use `TextArea` wrapped in `LabeledField` for a multi-line text input with a
+visible label:
 
 ```tsx
 import {TextArea} from "@khanacademy/wonder-blocks-form";
@@ -50,7 +51,8 @@ import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 />
 ```
 
-Use `autoResize` with `maxRows` to grow the `TextArea` with its content, up to a maximum number of rows:
+Use `autoResize` with `maxRows` to grow the `TextArea` with its content, up to a
+maximum number of rows:
 
 ```tsx
 import {TextArea} from "@khanacademy/wonder-blocks-form";
