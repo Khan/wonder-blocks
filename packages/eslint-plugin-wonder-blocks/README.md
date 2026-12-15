@@ -100,6 +100,7 @@ The following shows what rules are enabled in each config:
 | [`no-invalid-token-modifications`](docs/no-invalid-token-modifications.md)|✅|✅|✅|
 | [`no-raw-button`](docs/no-raw-button.md)| |✅|✅|
 | [`no-raw-link`](docs/no-raw-link.md)| | |✅|
+| [`no-raw-search-input`](docs/no-raw-search-input.md)| | |✅|
 | [`no-raw-select`](docs/no-raw-select.md)| | |✅|
 | [`no-raw-text-input`](docs/no-raw-text-input.md)| | |✅|
 | [`prefer-semantic-color-over-graphics-palette`](docs/prefer-semantic-color-over-graphics-palette.md)|✅|✅|✅|
