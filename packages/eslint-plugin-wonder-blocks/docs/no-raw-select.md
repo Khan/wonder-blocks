@@ -13,7 +13,7 @@ Raw selects skip the behavior that Wonder Blocks `SingleSelect` and
 `MultiSelect` provide:
 
 - **Focus styles**: correct `:focus-visible` rings that meet WCAG contrast
-  requirements
+  requirements across themes
 - **Keyboard navigation**: arrow keys and type-ahead to move between options
 - **Filtering**: `isFilterable` to search long lists of options
 - **States**: consistent disabled, error and validation styles
