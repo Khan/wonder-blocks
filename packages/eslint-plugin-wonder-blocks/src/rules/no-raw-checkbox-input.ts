@@ -3,29 +3,13 @@ import {ESLintUtils} from "@typescript-eslint/utils";
 import type {TSESTree} from "@typescript-eslint/utils";
 
 import type {WonderBlocksPluginDocs} from "../types";
-import {getAttributeStringValue} from "./jsx-utils";
+import {getAttributeStringValue, hasAttribute} from "./jsx-utils";
 import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
     (name) =>
         `https://github.com/Khan/wonder-blocks/blob/main/packages/eslint-plugin-wonder-blocks/docs/${name}.md`,
 );
-
-/**
- * Returns the index of the attribute with the given name, or -1 if the
- * element doesn't have it.
- */
-function getAttributeIndex(
-    node: TSESTree.JSXOpeningElement,
-    attributeName: string,
-): number {
-    return node.attributes.findIndex(
-        (a) =>
-            a.type === "JSXAttribute" &&
-            a.name.type === "JSXIdentifier" &&
-            a.name.name === attributeName,
-    );
-}
 
 /**
  * Returns true if the element is a checkbox input that WB Checkbox can
@@ -40,7 +24,12 @@ function getAttributeIndex(
  * `switch`.
  */
 function isCheckboxInput(node: TSESTree.JSXOpeningElement): boolean {
-    const typeIndex = getAttributeIndex(node, "type");
+    const typeIndex = node.attributes.findIndex(
+        (a) =>
+            a.type === "JSXAttribute" &&
+            a.name.type === "JSXIdentifier" &&
+            a.name.name === "type",
+    );
     if (typeIndex === -1) {
         return false;
     }
@@ -54,7 +43,7 @@ function isCheckboxInput(node: TSESTree.JSXOpeningElement): boolean {
     if (type?.toLowerCase() !== "checkbox") {
         return false;
     }
-    if (getAttributeIndex(node, "role") === -1) {
+    if (!hasAttribute(node, "role")) {
         return true;
     }
     const role = getAttributeStringValue(node, "role");
