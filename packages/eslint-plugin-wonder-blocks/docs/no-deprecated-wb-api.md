@@ -15,6 +15,14 @@ It doesn't need type information, so it works where
 | `Popover`'s `autoUpdate` prop | `@khanacademy/wonder-blocks-popover` | remove it (no effect) |
 | `Popover`'s `initialFocusDelay` prop | `@khanacademy/wonder-blocks-popover` | remove it (no effect) |
 
+These APIs are only reported with the [`experimental`](#experimental) option:
+
+| API | Package | Replacement |
+| --- | --- | --- |
+| `Strut` | `@khanacademy/wonder-blocks-layout` | the CSS `gap` property on a parent with a flex layout |
+| `Spring` | `@khanacademy/wonder-blocks-layout` | CSS flexbox or grid properties on the parent |
+| `LabeledTextField` | `@khanacademy/wonder-blocks-form` | `LabeledField` with `TextField` |
+
 Deprecated exports are reported where they're imported or re-exported, and
 where they're used through a namespace import (e.g. `core.Id`). Deprecated
 props are reported on JSX elements of the component, including aliased and
@@ -23,7 +31,30 @@ namespace imports.
 Autofix removes props that no longer have any effect.
 
 To deprecate another API, add an entry to `DEPRECATED_EXPORTS` or
-`DEPRECATED_PROPS` in the rule's source.
+`DEPRECATED_PROPS` in the rule's source. Mark it `experimental: true` to
+only report it with the `experimental` option.
+
+## Options
+
+```ts
+{
+    experimental?: boolean  // default: false
+}
+```
+
+### `experimental`
+
+Also reports a wider set of deprecated components and props that haven't been
+addressed across frontend yet. The `experimental` config turns this on:
+
+```js
+rules: {
+    "@khanacademy/wonder-blocks/no-deprecated-wb-api": [
+        "error",
+        {experimental: true},
+    ],
+}
+```
 
 ## Examples
 
@@ -49,6 +80,31 @@ import {Popover} from "@khanacademy/wonder-blocks-popover";
 </Popover>;
 ```
 
+With `{experimental: true}`:
+
+```tsx
+import {StyleSheet} from "aphrodite";
+import {Strut} from "@khanacademy/wonder-blocks-layout";
+
+<View style={styles.actions}>
+    <Button>Cancel</Button>
+    <Strut size={sizing.size_080} />
+    <Button>Save</Button>
+</View>;
+
+const styles = StyleSheet.create({
+    actions: {
+        flexDirection: "row",
+    },
+});
+```
+
+```tsx
+import {LabeledTextField} from "@khanacademy/wonder-blocks-form";
+
+<LabeledTextField label="Name" value={value} onChange={setValue} />;
+```
+
 ### Correct
 
 ```tsx
@@ -66,4 +122,32 @@ const id = React.useId();
 <Popover content={content}>
     <Button>Open</Button>
 </Popover>;
+```
+
+With `{experimental: true}`:
+
+```tsx
+import {StyleSheet} from "aphrodite";
+
+<View style={styles.actions}>
+    <Button>Cancel</Button>
+    <Button>Save</Button>
+</View>;
+
+const styles = StyleSheet.create({
+    actions: {
+        flexDirection: "row",
+        gap: sizing.size_080,
+    },
+});
+```
+
+```tsx
+import {TextField} from "@khanacademy/wonder-blocks-form";
+import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
+
+<LabeledField
+    label="Name"
+    field={<TextField value={value} onChange={setValue} />}
+/>;
 ```

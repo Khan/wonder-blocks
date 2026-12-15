@@ -67,7 +67,9 @@ module.exports = {
 ### `experimental`
 
 Includes every rule in the plugin: all `strict` rules, opt-in rules, and new
-rules that aren't in `strict` or `recommended` yet. Intended for new projects
+rules that aren't in `strict` or `recommended` yet. It also turns on stricter
+rule options, like the `experimental` option of `no-deprecated-wb-api`.
+Intended for new projects
 that start with no existing code, especially ones where most of the code is
 written by AI agents.
 
@@ -99,5 +101,6 @@ The following shows what rules are enabled in each config:
 | [`no-raw-button`](docs/no-raw-button.md)| |✅|✅|
 | [`no-raw-link`](docs/no-raw-link.md)| | |✅|
 | [`no-raw-select`](docs/no-raw-select.md)| | |✅|
+| [`no-raw-text-input`](docs/no-raw-text-input.md)| | |✅|
 | [`prefer-semantic-color-over-graphics-palette`](docs/prefer-semantic-color-over-graphics-palette.md)|✅|✅|✅|
 | [`require-logical-properties-for-rtl`](docs/require-logical-properties-for-rtl.md)| opt-in | opt-in |✅|

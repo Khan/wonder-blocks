@@ -80,10 +80,7 @@ Examples of **correct** code:
             <BodyText
                 tag="span"
                 weight="bold"
-                style={{
-                    fontSize: font.heading.size.medium,
-                    lineHeight: font.heading.lineHeight.medium,
-                }}
+                style={styles.title}
             >
                 Section title
             </BodyText>
@@ -93,6 +90,18 @@ Examples of **correct** code:
 
 /* Non-heading components are fine */
 <AccordionSection header={<DetailCell title="Article item" horizontalRule="none" />} />
+
+const styles = StyleSheet.create({
+    header: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: sizing.size_080,
+    },
+    title: {
+        fontSize: font.heading.size.medium,
+        lineHeight: font.heading.lineHeight.medium,
+    },
+});
 ```
 
 ## Limitations
