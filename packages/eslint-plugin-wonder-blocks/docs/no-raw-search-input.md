@@ -20,7 +20,9 @@ behavior that Wonder Blocks `SearchField` provides:
   `semanticColor` tokens
 
 Inputs with a dynamic `type` (for example `type={inputType}`) are not
-flagged in this rule, since the type can't be known.
+flagged in this rule, since the type can't be known. Neither are inputs with
+spread props (for example `{...props}`) after the `type`, since the spread
+might override it.
 
 ### Examples of **incorrect** code
 

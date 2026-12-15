@@ -14,9 +14,25 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
 /**
  * Returns true if the element has `type="search"`. Inputs with a dynamic
  * `type` (e.g. `type={inputType}`) aren't reported, since the type can't be
- * known.
+ * known. Neither are inputs with spread props (e.g. `{...props}`) after the
+ * `type`, since the spread might override it.
  */
 function isSearchInput(node: TSESTree.JSXOpeningElement): boolean {
+    const typeIndex = node.attributes.findIndex(
+        (a) =>
+            a.type === "JSXAttribute" &&
+            a.name.type === "JSXIdentifier" &&
+            a.name.name === "type",
+    );
+    if (typeIndex === -1) {
+        return false;
+    }
+    const hasSpreadAfterType = node.attributes.some(
+        (a, index) => a.type === "JSXSpreadAttribute" && index > typeIndex,
+    );
+    if (hasSpreadAfterType) {
+        return false;
+    }
     return getAttributeStringValue(node, "type")?.toLowerCase() === "search";
 }
 

@@ -23,6 +23,14 @@ ruleTester.run(ruleName, rule, {
         {code: `<input type={isSearch ? "search" : "text"} />`},
         // The type might come from spread props, but can't be known
         {code: `<input {...props} />`},
+        // A spread after the type might override it
+        {code: `<input type="search" {...props} />`},
+        {
+            code: `
+                const StyledInput = addStyle("input");
+                function C() { return <StyledInput type="search" {...rest} />; }
+            `,
+        },
         // WB components are allowed
         {code: `<SearchField value={value} onChange={setValue} />`},
         {code: `<TextField type="search" value={value} onChange={setValue} />`},
