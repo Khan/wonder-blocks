@@ -62,6 +62,19 @@ describe("configs", () => {
     });
 
     describe("strict", () => {
+        it("should not turn on the experimental option of no-deprecated-wb-api", () => {
+            // Arrange
+            const ruleId = `${PLUGIN_PREFIX}no-deprecated-wb-api`;
+
+            // Act
+            const setting = (configs.strict.rules as Record<string, unknown>)[
+                ruleId
+            ];
+
+            // Assert
+            expect(setting).toBe("error");
+        });
+
         it("should include every rule in recommended", () => {
             // Arrange
             const recommendedRules = configs.recommended.rules;
