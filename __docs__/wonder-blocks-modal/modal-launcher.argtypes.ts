@@ -20,7 +20,6 @@ export default {
 
     backdropDismissEnabled: {
         control: {type: "boolean"},
-        defaultValue: "true",
         description: "Enables the backdrop to dismiss the modal on click/tap.",
         table: {
             defaultValue: {summary: "true"},

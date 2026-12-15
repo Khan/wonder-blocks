@@ -17,15 +17,17 @@ export default {
     component: Badge,
     argTypes: {...badgeArgtypes, ...iconArgType},
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disable snapshots since they're covered by the testing snapshots
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     render: (args: Omit<PropsFor<typeof Badge>, "icon"> & {icon: string}) => {

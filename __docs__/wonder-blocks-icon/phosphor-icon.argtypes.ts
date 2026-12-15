@@ -237,7 +237,6 @@ export default {
         },
     },
     role: {
-        defaultValue: "img",
         control: {
             type: "text",
         },

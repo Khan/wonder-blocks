@@ -46,12 +46,14 @@ export default {
     component: Tabs,
     subcomponents: {Tab},
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     args: {
         tabs,
@@ -592,7 +594,6 @@ export const TabLabelRenderFunction: StoryComponentType = {
                                 />
                             }
                             key={tabProps.id}
-                            initialFocusDelay={100}
                         >
                             <Tab {...tabProps}>Tab with a Popover on it</Tab>
                         </Popover>
@@ -632,7 +633,6 @@ export const TabLabelRenderFunction: StoryComponentType = {
                             opened={true}
                             key={tabProps.id}
                             placement="top"
-                            initialFocusDelay={100}
                         >
                             <Tab {...tabProps}>Tab with an opened Popover</Tab>
                         </Popover>

@@ -16,14 +16,16 @@ export default {
     title: "Packages / DatePicker / Testing / Snapshots / DatePicker",
     tags: ["!autodocs", "!manifest"],
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             modes: allThemeModes,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta<typeof DatePicker>;

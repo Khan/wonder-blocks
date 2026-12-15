@@ -60,16 +60,18 @@ export default {
     title: "Packages / Config / WonderBlocksConfigProvider",
     component: WonderBlocksConfigProvider,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // The provider has no visuals of its own; these stories only
             // demonstrate which values are provided.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: WonderBlocksConfigProviderArgTypes,

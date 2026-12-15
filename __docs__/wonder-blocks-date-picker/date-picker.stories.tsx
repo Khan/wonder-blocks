@@ -129,15 +129,17 @@ const meta: Meta<typeof DatePicker> = {
     title: "Packages / DatePicker / DatePicker",
     component: DatePicker,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling because these stories require user interaction to open date picker
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: DatePickerArgTypes,
