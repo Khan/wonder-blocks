@@ -20,6 +20,12 @@ ruleTester.run(ruleName, rule, {
         // Links inside SVG can't use WB Link
         {code: `<svg><a href="#x"><circle /></a></svg>`},
         {code: `<svg><g><a href="/x"><rect /></a></g></svg>`},
+        {
+            code: `
+                const StyledA = addStyle("a");
+                function C() { return <svg><StyledA href="/x"><rect /></StyledA></svg>; }
+            `,
+        },
         // WB components with href are allowed
         {code: `<Link href="/courses">Courses</Link>`},
         {code: `<Button href="/signup">Sign up</Button>`},
@@ -27,6 +33,7 @@ ruleTester.run(ruleName, rule, {
             code: `<IconButton href="/settings" icon={icon} aria-label="Settings" />`,
         },
         {code: `<Link href="https://example.com" target="_blank">Docs</Link>`},
+        {code: `<Clickable href="/courses">{() => "Courses"}</Clickable>`},
         // Member expressions (e.g. namespaced components) are not flagged
         {code: `<Foo.a href="/x">x</Foo.a>`},
         // addStyle of other elements is allowed
