@@ -118,7 +118,7 @@ ruleTester.run(ruleName, rule, {
                     data: {
                         name: "Strut",
                         replacement:
-                            "Use the CSS `gap` property on the parent instead.",
+                            "Use the CSS `gap` property on the parent instead. The parent also needs to use flex layout (`display: flex`).",
                     },
                 },
                 {
