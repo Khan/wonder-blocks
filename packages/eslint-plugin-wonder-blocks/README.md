@@ -103,5 +103,6 @@ The following shows what rules are enabled in each config:
 | [`no-raw-search-input`](docs/no-raw-search-input.md)| | |✅|
 | [`no-raw-select`](docs/no-raw-select.md)| | |✅|
 | [`no-raw-text-input`](docs/no-raw-text-input.md)| | |✅|
+| [`no-raw-textarea`](docs/no-raw-textarea.md)| | |✅|
 | [`prefer-semantic-color-over-graphics-palette`](docs/prefer-semantic-color-over-graphics-palette.md)|✅|✅|✅|
 | [`require-logical-properties-for-rtl`](docs/require-logical-properties-for-rtl.md)| opt-in | opt-in |✅|

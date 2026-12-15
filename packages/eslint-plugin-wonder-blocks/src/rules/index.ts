@@ -13,6 +13,7 @@ import noRawLink from "./no-raw-link";
 import noRawSearchInput from "./no-raw-search-input";
 import noRawSelect from "./no-raw-select";
 import noRawTextInput from "./no-raw-text-input";
+import noRawTextarea from "./no-raw-textarea";
 import preferSemanticColorOverGraphicsPalette from "./prefer-semantic-color-over-graphics-palette";
 import requireLogicalPropertiesForRtl from "./require-logical-properties-for-rtl";
 
@@ -30,6 +31,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-raw-search-input": noRawSearchInput,
     "no-raw-select": noRawSelect,
     "no-raw-text-input": noRawTextInput,
+    "no-raw-textarea": noRawTextarea,
     "prefer-semantic-color-over-graphics-palette":
         preferSemanticColorOverGraphicsPalette,
     "require-logical-properties-for-rtl": requireLogicalPropertiesForRtl,
