@@ -10,6 +10,7 @@ import noInvalidBodyTextParent from "./no-invalid-bodytext-parent";
 import noInvalidTokenModifications from "./no-invalid-token-modifications";
 import noRawButton from "./no-raw-button";
 import noRawLink from "./no-raw-link";
+import noRawTextarea from "./no-raw-textarea";
 import preferSemanticColorOverGraphicsPalette from "./prefer-semantic-color-over-graphics-palette";
 import requireLogicalPropertiesForRtl from "./require-logical-properties-for-rtl";
 
@@ -24,6 +25,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-invalid-token-modifications": noInvalidTokenModifications,
     "no-raw-button": noRawButton,
     "no-raw-link": noRawLink,
+    "no-raw-textarea": noRawTextarea,
     "prefer-semantic-color-over-graphics-palette":
         preferSemanticColorOverGraphicsPalette,
     "require-logical-properties-for-rtl": requireLogicalPropertiesForRtl,
