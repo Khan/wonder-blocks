@@ -66,6 +66,7 @@ to learn more about the API.
 | `wonder-blocks-tabs` | `ResponsiveTabs`, `ResponsiveNavigationTabs` |
 | `wonder-blocks-toolbar` | `Toolbar` |
 | `wonder-blocks-tooltip` | `Tooltip`, `TooltipContent` |
+| `wonder-blocks-floating` | `Floating` (low-level, see Components) |
 | `wonder-blocks-theming` | Theme providers |
 | `wonder-blocks-styles` | Global style helpers like `focusStyles` |
 
@@ -295,6 +296,7 @@ import {Card} from "@khanacademy/wonder-blocks-card";
   - Strut, Spring
   - LabelXSmall, LabelSmall, LabelMedium, LabelLarge, HeadingXSmall, HeadingSmall, HeadingMedium, HeadingLarge, Body, BodySerif, BodySerifBlock, BodyMonospace, Tagline, Title, Caption, Footnote
   - LabeledTextField
+- Don't use `Floating` (`wonder-blocks-floating`) directly for tooltips, popovers, menus or selects. Use `Tooltip`, `Popover`, or `SingleSelect` / `MultiSelect` / `ActionMenu` / `Combobox` from `wonder-blocks-dropdown` instead: they already handle positioning, focus, keyboard and ARIA wiring. `Floating` is the low-level building block those components use. Only reach for it when none of them fit, and prompt the user to check with the #wonder-blocks team first.
 - When using Wonder Blocks components, prioritize using props rather than using custom styles to override behaviours. Custom styles for layout purposes such as `margin`, `padding` or `gap` are acceptable.
 - If there is something that the Wonder Blocks component does not currently support, pause and prompt the user to reach out to the #wonder-blocks team to let them know of this limitation. Do this instead of implementing a custom component by default.
 
