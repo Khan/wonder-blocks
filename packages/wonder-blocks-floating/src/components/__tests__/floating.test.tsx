@@ -1,5 +1,5 @@
 import * as React from "react";
-import {render, screen, waitFor} from "@testing-library/react";
+import {render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Floating from "../floating";
@@ -675,6 +675,316 @@ describe("Floating", () => {
                     "data-testid",
                     "floating-content-id",
                 );
+            });
+        });
+
+        describe("id", () => {
+            it("should add the id to the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        id="floating-id"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const content = screen.getByText("Floating content");
+
+                // Assert
+                expect(content).toHaveAttribute("id", "floating-id");
+            });
+        });
+
+        describe("role", () => {
+            it("should add the role to the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const floating = screen.getByRole("tooltip");
+
+                // Assert
+                expect(floating).toHaveTextContent("Floating content");
+            });
+
+            it("should include the arrow in the element with the role", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                        testId="floating"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const floating = screen.getByRole("tooltip");
+
+                // Assert
+                expect(
+                    within(floating).getByTestId("floating-arrow"),
+                ).toBeInTheDocument();
+            });
+        });
+
+        describe("role wiring", () => {
+            it("should describe the trigger with the tooltip while it is open", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAccessibleDescription("Floating content");
+            });
+
+            it("should point the trigger's aria-describedby at a custom id", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                        id="floating-id"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute(
+                    "aria-describedby",
+                    "floating-id",
+                );
+            });
+
+            it("should not describe the trigger while the tooltip is closed", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).not.toHaveAttribute("aria-describedby");
+            });
+
+            it("should mark the trigger as controlling the open dialog", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="dialog"
+                        id="floating-id"
+                        aria-label="Floating dialog"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute("aria-controls", "floating-id");
+            });
+
+            it.each([
+                [true, "true"],
+                [false, "false"],
+            ])(
+                "should set aria-expanded on the trigger when open is %s",
+                (open, expected) => {
+                    // Arrange
+                    render(
+                        <Floating
+                            content="Floating content"
+                            open={open}
+                            role="dialog"
+                            aria-label="Floating dialog"
+                        >
+                            <button>Trigger</button>
+                        </Floating>,
+                    );
+
+                    // Act
+                    const trigger = screen.getByRole("button", {
+                        name: "Trigger",
+                    });
+
+                    // Assert
+                    expect(trigger).toHaveAttribute("aria-expanded", expected);
+                },
+            );
+
+            it("should mark the trigger as opening a dialog", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="dialog"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+            });
+
+            it("should not set aria-controls while the dialog is closed", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="dialog"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).not.toHaveAttribute("aria-controls");
+            });
+
+            it("should label the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content={<h2 id="floating-title">Floating title</h2>}
+                        open={true}
+                        role="dialog"
+                        aria-labelledby="floating-title"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const dialog = screen.getByRole("dialog");
+
+                // Assert
+                expect(dialog).toHaveAccessibleName("Floating title");
+            });
+
+            it("should keep the trigger's own aria-describedby while the tooltip is closed", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="tooltip"
+                    >
+                        <button aria-describedby="help-id">Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute("aria-describedby", "help-id");
+            });
+
+            it("should add the tooltip to the trigger's own aria-describedby while it is open", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                        id="floating-id"
+                    >
+                        <button aria-describedby="help-id">Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute(
+                    "aria-describedby",
+                    "help-id floating-id",
+                );
+            });
+
+            it("should label a menu by its trigger when no label is provided", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="menu"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const menu = screen.getByRole("menu");
+
+                // Assert
+                expect(menu).toHaveAccessibleName("Trigger");
+            });
+
+            it("should not add ARIA attributes to the trigger without a role", () => {
+                // Arrange
+                render(
+                    <Floating content="Floating content" open={true}>
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).not.toHaveAttribute("aria-expanded");
             });
         });
 

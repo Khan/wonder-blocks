@@ -15,12 +15,14 @@ export default {
     title: "Packages / Form / RadioGroup",
     component: RadioGroup,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
 } as Meta<typeof RadioGroup>;
 

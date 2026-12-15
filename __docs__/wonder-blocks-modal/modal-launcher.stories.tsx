@@ -65,12 +65,6 @@ export default {
         ),
     ],
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         docs: {
             description: {
                 component: `A component that enables you to launch a modal, covering the screen.
@@ -103,6 +97,12 @@ import {BodyText} from "@khanacademy/wonder-blocks-typography";
                 // See https://github.com/storybookjs/storybook/issues/12596
                 excludeDecorators: true,
             },
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
         chromatic: {
             // All the examples for ModalLauncher are behavior based, not visual.

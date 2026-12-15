@@ -21,16 +21,18 @@ export default {
     title: "Packages / Layout / ScrollableView",
     component: ScrollableView,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // Disabling snapshots by default; explicitly enabling them for
             // the stories that show the fades.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: ScrollableViewArgTypes,

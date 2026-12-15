@@ -47,10 +47,14 @@ type Props = {
      * The styles to use for the arrow.
      */
     style?: ArrowStyles;
+    /**
+     * The test ID to use for the arrow.
+     */
+    testId?: string;
 };
 
 export const Arrow = React.forwardRef(function Arrow(
-    {context, style}: Props,
+    {context, style, testId}: Props,
     ref: React.ForwardedRef<SVGSVGElement>,
 ) {
     // Only apply the drop shadow to the top placement, that way the shadow
@@ -71,6 +75,7 @@ export const Arrow = React.forwardRef(function Arrow(
             width={style?.width ?? ARROW_SIZE_INLINE}
             height={style?.height ?? ARROW_SIZE_BLOCK}
             style={shadowStyle}
+            data-testid={testId}
         />
     );
 });

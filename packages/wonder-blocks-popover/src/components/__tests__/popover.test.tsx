@@ -976,13 +976,118 @@ describe("Popover", () => {
             ).toBeInTheDocument();
         });
 
-        it("should correctly describe the popover content core's aria label", async () => {
+        it("should mark the anchor as opening a dialog", async () => {
             // Arrange
             render(
                 <Popover
                     onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-haspopup", "dialog");
+        });
+
+        it("should keep the anchor's own aria-haspopup", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button aria-haspopup="grid">Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-haspopup", "grid");
+        });
+
+        it("should mark the anchor as collapsed while the popover is closed", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("should point the anchor's aria-controls at the open dialog", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Act
+            await userEvent.click(anchor);
+            const dialog = await screen.findByRole("dialog");
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-controls", dialog.id);
+        });
+
+        it("should include the tail in the element with the dialog role", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    opened={true}
+                    testId="popover"
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const dialog = await screen.findByRole("dialog");
+
+            // Assert
+            expect(
+                within(dialog).getByTestId("popover-arrow"),
+            ).toBeInTheDocument();
+        });
+
+        it("should only name the popover once when its content fits", async () => {
+            // Arrange
+            render(
+                <Popover
+                    aria-label="Popover name"
+                    onClose={rs.fn()}
                     content={
-                        <PopoverContentCore aria-label="Popover Content Core">
+                        <PopoverContentCore>
                             <button data-close-button onClick={close}>
                                 Close Popover
                             </button>
@@ -994,17 +1099,45 @@ describe("Popover", () => {
             );
 
             // Act
-            // Open the popover
-            const openButton = await screen.findByRole("button", {
-                name: "Open default popover",
-            });
+            await userEvent.click(
+                await screen.findByRole("button", {
+                    name: "Open default popover",
+                }),
+            );
+            await screen.findByRole("dialog");
 
-            await userEvent.click(openButton);
-            const popover = await screen.findByRole("dialog");
+            // Assert
+            expect(screen.getAllByLabelText("Popover name")).toHaveLength(1);
+        });
+
+        it("should name the dialog with its aria-label when its content fits", async () => {
+            // Arrange
+            render(
+                <Popover
+                    aria-label="Popover name"
+                    onClose={rs.fn()}
+                    content={
+                        <PopoverContentCore>
+                            <button data-close-button onClick={close}>
+                                Close Popover
+                            </button>
+                        </PopoverContentCore>
+                    }
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {
+                    name: "Open default popover",
+                }),
+            );
 
             // Assert
             expect(
-                within(popover).getByLabelText("Popover Content Core"),
+                await screen.findByRole("dialog", {name: "Popover name"}),
             ).toBeInTheDocument();
         });
     });

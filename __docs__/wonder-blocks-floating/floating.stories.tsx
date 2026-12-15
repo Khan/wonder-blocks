@@ -25,16 +25,18 @@ export default {
     component: Floating,
     argTypes: floatingArgtypes,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // See floating-testing-snapshots.stories.tsx for the snapshot
             // stories for the different middlewares.
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     decorators: [

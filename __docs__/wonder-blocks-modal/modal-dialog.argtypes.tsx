@@ -29,7 +29,6 @@ const argTypes: ArgTypes = {
     },
     role: {
         control: {type: "select"},
-        defaultValue: "dialog",
         description: `When set, overrides the default role value. Default
             role is "dialog" Roles other than dialog and alertdialog aren't
             appropriate for this component`,

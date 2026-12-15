@@ -50,7 +50,6 @@ export default {
             language), and "end" means it’s on the right of a left-to-right
             language (and on the left of a right-to-left language).
             Defaults to "end".`,
-        defaultValue: "end",
         table: {
             category: "Visual style",
             defaultValue: {summary: "end"},
@@ -69,7 +68,6 @@ export default {
             \`rounded\` - the overall container's corners are rounded.
             \`rounded-per-section\` - each section's corners are rounded, and
             there is white space between each section.`,
-        defaultValue: "rounded",
         table: {
             category: "Visual style",
             defaultValue: {summary: "rounded"},
@@ -86,7 +84,6 @@ export default {
         description: `Whether the section is collapsible or not. If false,
             the header will not be clickable, and the section will always
             be expanded. Defaults to true.`,
-        defaultValue: true,
         table: {
             category: "State",
             defaultValue: {summary: "true"},

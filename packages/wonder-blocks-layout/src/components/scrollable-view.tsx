@@ -12,7 +12,10 @@ type Props = Omit<AriaProps, "aria-label" | "aria-labelledby"> & {
      * focusable while its content overflows, give it a name that describes
      * its content, so screen readers can announce it when it's focused.
      *
-     * While the content overflows, a labeled view is exposed as a `region`.
+     * The name is only applied while the view is focusable (its content
+     * overflows) or when it has a `role`, so a view whose content fits
+     * doesn't repeat the name of the element around it. While the content
+     * overflows, a labeled view is exposed as a `region`.
      */
     "aria-label"?: string;
     /**
@@ -70,7 +73,15 @@ type Props = Omit<AriaProps, "aria-label" | "aria-labelledby"> & {
  */
 const ScrollableView = React.forwardRef<HTMLElement, Props>(
     function ScrollableView(
-        {children, role, style, testId, ...ariaProps}: Props,
+        {
+            children,
+            role,
+            style,
+            testId,
+            "aria-label": ariaLabel,
+            "aria-labelledby": ariaLabelledBy,
+            ...ariaProps
+        }: Props,
         forwardedRef,
     ) {
         // Store the element in state (instead of a ref) so the overflow
@@ -103,6 +114,15 @@ const ScrollableView = React.forwardRef<HTMLElement, Props>(
         // The view is only keyboard focusable (and needs a name) while its
         // content overflows, or while it has focus.
         const isFocusable = isOverflowingVertically || isFocused;
+        const isLabeled = !!(ariaLabel || ariaLabelledBy);
+        // Only name the view while it can be focused (or when it has an
+        // explicit role). Otherwise it's a plain container, and its name
+        // would only repeat the name of what's around it (e.g. a popover's
+        // dialog).
+        const labelProps =
+            isFocusable || role
+                ? {"aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy}
+                : undefined;
 
         React.useLayoutEffect(() => {
             element?.style.setProperty(
@@ -118,18 +138,13 @@ const ScrollableView = React.forwardRef<HTMLElement, Props>(
         return (
             <View
                 {...ariaProps}
+                {...labelProps}
                 // Expose a labeled view as a region while it's focusable, so
                 // screen readers announce its name when it's focused (an
                 // `aria-label` on an element without a role isn't reliably
                 // announced). When its content fits, it isn't a tab stop, so
                 // it doesn't add an extra landmark either.
-                role={
-                    role ??
-                    (isFocusable &&
-                    (ariaProps["aria-label"] || ariaProps["aria-labelledby"])
-                        ? "region"
-                        : undefined)
-                }
+                role={role ?? (isFocusable && isLabeled ? "region" : undefined)}
                 ref={handleRef}
                 testId={testId}
                 style={[
