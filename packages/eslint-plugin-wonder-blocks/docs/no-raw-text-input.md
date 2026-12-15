@@ -18,7 +18,7 @@ This rule flags raw HTML `<input>` elements, and components created via
 Raw text inputs skip the behavior that Wonder Blocks `TextField` provides:
 
 - **Focus styles**: correct `:focus-visible` rings that meet WCAG contrast
-  requirements
+  requirements across themes
 - **Validation**: `validate`, `onValidate` and `instantValidation` for
   showing error messages
 - **States**: consistent disabled (focusable `aria-disabled`), read-only and
