@@ -1,5 +1,12 @@
 # @khanacademy/wonder-blocks-styles
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [d06a5e6]
+    - @khanacademy/wonder-blocks-tokens@18.4.0
+
 ## 1.0.0
 
 ### Major Changes

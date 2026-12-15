@@ -699,6 +699,45 @@ export const semanticColor = mergeTheme(thunderblocksSemanticColor, {
             },
         },
     },
+    /**
+     * Colors used in data visualizations.
+     */
+    dataVisualization: {
+        heatmap: {
+            /**
+             * Colors for a heatmap that shows mastery levels, where each band
+             * covers a range of mastery percentages (e.g. `band_010` for 10%).
+             */
+            mastery: {
+                background: {
+                    band_000: color.red_30,
+                    band_010: color.red_20,
+                    band_020: color.orange_20,
+                    band_030: color.orange_30,
+                    band_040: color.yellow_30,
+                    band_050: color.yellow_20,
+                    band_060: color.yellow_10,
+                    band_070: color.green_10,
+                    band_080: color.green_20,
+                    band_090: color.green_30,
+                    band_100: color.green_40,
+                },
+                foreground: {
+                    band_000: color.white_100,
+                    band_010: color.white_100,
+                    band_020: color.white_100,
+                    band_030: color.black_100,
+                    band_040: color.black_100,
+                    band_050: color.black_100,
+                    band_060: color.white_100,
+                    band_070: color.white_100,
+                    band_080: color.white_100,
+                    band_090: color.black_100,
+                    band_100: color.black_100,
+                },
+            },
+        },
+    },
     learning: {
         math: {
             foreground: {

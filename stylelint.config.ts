@@ -46,6 +46,19 @@ const isNegatedVarValue = (value: string): boolean =>
 const NEGATED_VAR_MESSAGE =
     "`-var(…)` is invalid CSS, so browsers drop the whole declaration. Negate a token with `calc(-1 * var(--wb-…))` instead.";
 
+// Anything written right after `var(…)` is invalid CSS too, e.g. a unit
+// (`var(--wb-sizing-size_080)px`) or a hex alpha
+// (`var(--wb-semanticColor-…)80`). Browsers drop the whole declaration. The
+// `no-invalid-token-modifications` ESLint rule reports the same mistakes in
+// JS.
+const VAR_SUFFIX_PATTERN = /var\([^)]*\)[a-zA-Z0-9%]/;
+
+const isVarSuffixValue = (value: string): boolean =>
+    VAR_SUFFIX_PATTERN.test(value);
+
+const VAR_SUFFIX_MESSAGE =
+    "Text right after `var(…)` (e.g. `var(--wb-sizing-size_080)px`) is invalid CSS, so browsers drop the whole declaration. Tokens already include their unit; use `calc()` for math and `color-mix()` to change a color's opacity.";
+
 const VAR_FALLBACK_MESSAGE =
     "Avoid var() fallbacks — reference --wb-* tokens directly so typos are caught by csstools/value-no-unknown-custom-properties.";
 
@@ -180,8 +193,9 @@ const config: Config = {
         // validated against the token set above.
         //
         // Also forbids `graphicsPalette` colors (see
-        // `GRAPHICS_PALETTE_CSS_VAR_PREFIX`) and negated tokens written as
-        // `-var(…)` (see `NEGATED_VAR_PATTERN`). A rule can only be
+        // `GRAPHICS_PALETTE_CSS_VAR_PREFIX`), negated tokens written as
+        // `-var(…)` (see `NEGATED_VAR_PATTERN`) and text right after a token,
+        // e.g. `var(…)px` (see `VAR_SUFFIX_PATTERN`). A rule can only be
         // configured once, so the message is picked from the value being
         // reported.
         "declaration-property-value-disallowed-list": [
@@ -190,6 +204,7 @@ const config: Config = {
                     "/var\\([^,)]+,[^)]+\\)/",
                     `/${GRAPHICS_PALETTE_CSS_VAR_PREFIX}/`,
                     NEGATED_VAR_PATTERN,
+                    VAR_SUFFIX_PATTERN,
                 ],
             },
             {
@@ -199,6 +214,9 @@ const config: Config = {
                     }
                     if (isNegatedVarValue(value)) {
                         return NEGATED_VAR_MESSAGE;
+                    }
+                    if (isVarSuffixValue(value)) {
+                        return VAR_SUFFIX_MESSAGE;
                     }
                     return VAR_FALLBACK_MESSAGE;
                 },

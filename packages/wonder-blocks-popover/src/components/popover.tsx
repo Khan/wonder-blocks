@@ -311,14 +311,7 @@ function Popover(props: Props) {
     const ariaLabelledBy = ariaLabel ? undefined : `${uniqueId}-title`;
 
     const dialog = (
-        <PopoverDialog
-            ref={handleDialogRef}
-            id={uniqueId}
-            placement={placement}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-            aria-describedby={describedBy}
-        >
+        <PopoverDialog ref={handleDialogRef} placement={placement}>
             {renderContent()}
         </PopoverDialog>
     );
@@ -355,11 +348,19 @@ function Popover(props: Props) {
                 initialFocusRef={initialFocusId ? initialFocusRef : undefined}
                 returnFocus={closedFocusId ? returnFocusRef : true}
                 testId={testId}
+                // The dialog role and its labels go on the `Floating` root,
+                // so the element exposed as the dialog covers the whole
+                // popover (including its tail). `Floating` also gives the
+                // anchor `aria-expanded`, `aria-haspopup` and (while the
+                // popover is open) `aria-controls`, pointing at this id.
+                id={uniqueId}
+                role="dialog"
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
+                aria-describedby={describedBy}
             >
                 <PopoverAnchor
                     id={`${uniqueId}-anchor`}
-                    aria-controls={uniqueId}
-                    aria-expanded={opened ? "true" : "false"}
                     onClick={handleAnchorClick}
                 >
                     {children}

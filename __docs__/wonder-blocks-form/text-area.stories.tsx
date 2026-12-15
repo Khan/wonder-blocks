@@ -36,12 +36,6 @@ export default {
     title: "Packages / Form / TextArea",
     component: TextArea,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         a11y: {
             config: {
                 rules: [
@@ -57,6 +51,14 @@ export default {
         chromatic: {
             // Disabling snapshots because this is covered by the testing snapshots
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
     argTypes: TextAreaArgTypes,
@@ -655,6 +657,7 @@ export const ResizeType: StoryComponentType = {
     args: {},
     render(args) {
         return (
+            /* eslint-disable @khanacademy/wonder-blocks/no-deprecated-wb-api -- This story documents the deprecated resizeType prop */
             <div>
                 <LabeledField
                     label="Resize Type: both"
@@ -682,6 +685,7 @@ export const ResizeType: StoryComponentType = {
                 />
             </div>
         );
+        /* eslint-enable @khanacademy/wonder-blocks/no-deprecated-wb-api */
     },
 };
 

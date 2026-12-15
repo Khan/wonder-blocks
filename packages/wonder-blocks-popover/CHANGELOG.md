@@ -1,5 +1,43 @@
 # @khanacademy/wonder-blocks-popover
 
+## 8.0.3
+
+### Patch Changes
+
+- 5a7d5f6: Put `role="dialog"`, its id and its labels on the floating element itself (so the dialog covers the whole popover, including its tail), and let `Floating` set the anchor's ARIA attributes. The anchor now also gets `aria-haspopup="dialog"`, and only gets `aria-controls` while the popover is open.
+- Updated dependencies [01c03e0]
+- Updated dependencies [5a7d5f6]
+- Updated dependencies [f8c5ca4]
+    - @khanacademy/wonder-blocks-floating@1.2.0
+    - @khanacademy/wonder-blocks-layout@5.0.3
+
+## 8.0.2
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+    - @khanacademy/wonder-blocks-icon-button@13.0.2
+    - @khanacademy/wonder-blocks-floating@1.1.1
+    - @khanacademy/wonder-blocks-layout@5.0.2
+    - @khanacademy/wonder-blocks-typography@6.0.2
+
+## 8.0.1
+
+### Patch Changes
+
+- Updated dependencies [194944d]
+- Updated dependencies [e3d0f64]
+- Updated dependencies [107031d]
+- Updated dependencies [d06a5e6]
+    - @khanacademy/wonder-blocks-floating@1.1.0
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-tokens@18.4.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.1
+    - @khanacademy/wonder-blocks-layout@5.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+    - @khanacademy/wonder-blocks-styles@1.0.1
+
 ## 8.0.0
 
 ### Major Changes

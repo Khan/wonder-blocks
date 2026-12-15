@@ -1,5 +1,38 @@
 # @khanacademy/wonder-blocks-floating
 
+## 1.2.0
+
+### Minor Changes
+
+- 5a7d5f6: Add `id`, `role`, `aria-label`, `aria-labelledby` and `aria-describedby` props, applied to the floating element (the root element that renders the background, border and arrow). Setting `role` also wires up the reference element's ARIA attributes with floating-ui's `useRole` (`aria-describedby` for tooltips; `aria-haspopup`, `aria-expanded` and `aria-controls` for dialogs), kept in sync with the floating element's id and open state.
+
+### Patch Changes
+
+- 01c03e0: Document that `Tooltip`, `Popover` and the Dropdown components should be used before reaching for `Floating` directly.
+
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+
+## 1.1.0
+
+### Minor Changes
+
+- 194944d: - Add `onMouseEnter` and `onMouseLeave` props, called when the pointer enters or leaves the floating element (including its border and arrow).
+    - Keep the floating element visible when the reference element is hidden if the floating and reference elements together are taller than the viewport (e.g. on very small screens, at 400% zoom or when pinch-zoomed), so it doesn't disappear while users scroll through it. For `left`/`right` placements, which put the elements side by side, only the taller of the two has to exceed the viewport.
+
+### Patch Changes
+
+- e3d0f64: `Floating` now anchors to the element that receives the `FloatingReferenceAttributeName` attribute when there is one, and only falls back to the element its injected ref is attached to. This lets components whose ref points at an inner element (e.g. `Switch` and `Checkbox`, whose ref points at their `<input>`) anchor a `Popover` to their whole root element. Triggers that pass both to the same element are unaffected.
+- 107031d: Export `FloatingReferenceAttributeName` from `wonder-blocks-core`, the attribute floating components (e.g. `Tooltip`, `Popover`) inject into the element they are anchored to. `wonder-blocks-floating` re-exports it from there, so components that don't depend on Floating can pass it to their root element. It also exports the `FloatingReferenceProps` type, for typing that attribute in a component's props.
+- Updated dependencies [107031d]
+- Updated dependencies [d06a5e6]
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-tokens@18.4.0
+
 ## 1.0.0
 
 ### Major Changes

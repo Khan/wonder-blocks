@@ -57,6 +57,10 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - Use the breakpoint custom media queries from `@khanacademy/wonder-blocks-tokens` (e.g. `@media (--wb-breakpoint-mediaQuery-mdOrLarger)`), not hard-coded widths
 - See [Styling Wonder Blocks Components](__docs__/styling-wonder-blocks-components.mdx) for the full conventions (class names, shared style mixins, generated types and checks). Stylelint (`pnpm lint:css`) enforces most of them
 
+### Adding Tokens
+
+- When adding or renaming tokens in `@khanacademy/wonder-blocks-tokens`, follow `.agents/skills/wonder-blocks/references/adding-tokens.md`
+
 ### Wonder Blocks Usage
 
 - Use `View` from `@khanacademy/wonder-blocks-core` for layout containers instead of plain divs
@@ -64,6 +68,7 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - Use `Heading` and `BodyText` from `@khanacademy/wonder-blocks-typography` for text
 - Import Phosphor icons from `@phosphor-icons/core` (e.g., `import plusIcon from "@phosphor-icons/core/regular/plus.svg"`) and use `PhosphorIcon` from `@khanacademy/wonder-blocks-icon`
 - **Avoid deprecated components** like `Strut`
+- Prefer the higher-level floating components (`Tooltip`, `Popover`, and `SingleSelect`, `MultiSelect`, `ActionMenu` or `Combobox` from `wonder-blocks-dropdown`) over using `Floating` from `@khanacademy/wonder-blocks-floating` directly. They already handle positioning, focus, keyboard and ARIA wiring. Only reach for `Floating` when none of them fit, and check with the Wonder Blocks team first
 
 ### Imports
 
@@ -284,35 +289,26 @@ Don't hesitate to bump major or minor versions when appropriate—following semv
 
 ---
 
-# Cross-Platform Rule Synchronization
+# Pull Requests
 
-**CRITICAL: Keep AI assistant rules in sync across platforms.**
+- **Draft PRs**: If a pull request isn't ready for review, open it as a draft from the start (`gh pr create --draft`, or `draft: true` in the API). Don't open it as ready and convert it to a draft afterwards: `CODEOWNERS` requests a review from `@Khan/wonder-blocks` as soon as a non-draft PR is opened, and converting it later doesn't undo the notification.
 
-This project maintains rules for multiple AI assistants. When updating this file, also update the corresponding files for other platforms:
+---
 
-| Claude File | Cursor File | Copilot File | Agent Skills File |
-|-------------|-------------|--------------|-------------------|
-| `CLAUDE.md` | `.cursor/rules/general.mdc` | `.github/instructions/frontend-rules.instructions.md` | *(use `CLAUDE.md`)* |
-| `CLAUDE.md` (Storybook section) | *(not used — skills file is canonical)* | `.github/instructions/storybook.instructions.md` | `.agents/skills/storybook/SKILL.md` |
-| `CLAUDE.md` (Jest section) | *(not used — skills file is canonical)* | `.github/instructions/unit-tests.instructions.md` | `.agents/skills/unit-tests/SKILL.md` |
+# Rule Synchronization
 
-**When making rule changes:**
+**Keep `CLAUDE.md` and the agent skills in sync.**
 
-1. Make the change in this `CLAUDE.md` file
-2. Apply the same change to `.cursor/rules/general.mdc` for general project rules
-3. Apply the same change to the corresponding `.github/instructions/*.instructions.md` file for Copilot
-4. Apply the same change to `.agents/skills/storybook/SKILL.md` or `.agents/skills/unit-tests/SKILL.md` if the change is in those sections
+The Storybook and Jest sections of this file point to agent skills (`.agents/skills/`, also available as `.claude/skills/`), which are the canonical source for those rules:
 
-**Keep content semantically equivalent:**
+| `CLAUDE.md` section | Agent Skills File |
+|---------------------|-------------------|
+| Storybook | `.agents/skills/storybook/SKILL.md` |
+| Jest | `.agents/skills/unit-tests/SKILL.md` |
 
-- The exact formatting may differ between platforms
-- The core rules and guidance should remain consistent
-- Cursor uses `general.mdc` for project-wide rules; Storybook and Jest rules are handled by agent skills instead
-- Copilot instructions use standard Markdown in `.github/instructions/`
-- Agent skills (`.agents/skills/`) exist for Wonder Blocks, Storybook, Jest and the component spec → implementation workflow — general conventions live in `CLAUDE.md`
-- This `CLAUDE.md` is a consolidated file with all major rules
-
-**Never update only one platform's rules** - this causes inconsistent behavior between AI assistants.
+- General conventions live in this `CLAUDE.md`
+- Agent skills exist for Wonder Blocks, Storybook, Jest and the component spec → implementation workflow
+- When a rule changes in one place, update the other so they don't contradict each other
 
 ---
 
