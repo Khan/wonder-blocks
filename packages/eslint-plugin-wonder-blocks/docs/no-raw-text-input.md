@@ -60,6 +60,8 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
+Use `TextField` wrapped in `LabeledField` for a text input with a visible label:
+
 ```tsx
 import {TextField} from "@khanacademy/wonder-blocks-form";
 import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
@@ -69,6 +71,8 @@ import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
     field={<TextField value={name} onChange={setName} />}
 />
 ```
+
+Set `type` on `TextField` for other text input types, such as `email`:
 
 ```tsx
 import {TextField} from "@khanacademy/wonder-blocks-form";
@@ -80,11 +84,13 @@ import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 />
 ```
 
-Input types that `TextField` doesn't replace are allowed:
+Input types that `TextField` doesn't replace are allowed. For example, hidden fields:
 
 ```tsx
 <input type="hidden" name="hiddenField" value={value} />
 ```
+
+And file inputs:
 
 ```tsx
 <input type="file" accept="image/*" onChange={handleFileChange} />
