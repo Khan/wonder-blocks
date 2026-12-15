@@ -31,7 +31,7 @@ export default {
                     name={packageConfig.name}
                     version={packageConfig.version}
                 />
-            ) as any,
+            ),
         },
         chromatic: {
             // Disable snapshots for this component because it is covered by StateSheet snapshots

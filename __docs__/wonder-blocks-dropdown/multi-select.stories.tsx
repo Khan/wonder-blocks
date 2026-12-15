@@ -93,7 +93,7 @@ export default {
                     name={packageConfig.name}
                     version={packageConfig.version}
                 />
-            ) as any,
+            ),
         },
     },
 } as Meta<typeof MultiSelect>;
