@@ -972,6 +972,110 @@ describe("Popover", () => {
             ).toBeInTheDocument();
         });
 
+        it("should mark the anchor as opening a dialog", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={jest.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-haspopup", "dialog");
+        });
+
+        it("should keep the anchor's own aria-haspopup", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={jest.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button aria-haspopup="grid">Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-haspopup", "grid");
+        });
+
+        it("should mark the anchor as collapsed while the popover is closed", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={jest.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("should point the anchor's aria-controls at the open dialog", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={jest.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Act
+            await userEvent.click(anchor);
+            const dialog = await screen.findByRole("dialog");
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-controls", dialog.id);
+        });
+
+        it("should include the tail in the element with the dialog role", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={jest.fn()}
+                    opened={true}
+                    testId="popover"
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const dialog = await screen.findByRole("dialog");
+
+            // Assert
+            expect(
+                within(dialog).getByTestId("popover-arrow"),
+            ).toBeInTheDocument();
+        });
+
         it("should correctly describe the popover content core's aria label", async () => {
             // Arrange
             render(
