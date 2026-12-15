@@ -14,6 +14,7 @@ import noRawLink from "./no-raw-link";
 import noRawRadioInput from "./no-raw-radio-input";
 import noRawSearchInput from "./no-raw-search-input";
 import noRawSelect from "./no-raw-select";
+import noRawSwitchInput from "./no-raw-switch-input";
 import noRawTextInput from "./no-raw-text-input";
 import noRawTextarea from "./no-raw-textarea";
 import preferSemanticColorOverGraphicsPalette from "./prefer-semantic-color-over-graphics-palette";
@@ -34,6 +35,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-raw-radio-input": noRawRadioInput,
     "no-raw-search-input": noRawSearchInput,
     "no-raw-select": noRawSelect,
+    "no-raw-switch-input": noRawSwitchInput,
     "no-raw-text-input": noRawTextInput,
     "no-raw-textarea": noRawTextarea,
     "prefer-semantic-color-over-graphics-palette":
