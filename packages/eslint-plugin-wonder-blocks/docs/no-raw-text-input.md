@@ -84,7 +84,8 @@ import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 />
 ```
 
-Input types that `TextField` doesn't replace are allowed. For example, hidden fields:
+Input types that `TextField` doesn't replace are allowed. For example, hidden
+fields:
 
 ```tsx
 <input type="hidden" name="hiddenField" value={value} />
