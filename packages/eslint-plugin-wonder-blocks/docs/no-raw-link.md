@@ -18,7 +18,9 @@ behavior that Wonder Blocks components provide:
   `semanticColor` tokens
 
 Anchors without an `href` (for example `<a id="section">` anchor targets)
-aren't links, so they are not flagged.
+aren't links, so they are not flagged. Links inside an `<svg>` are SVG links,
+which WB `Link` can't replace, so they are not flagged either (unless they're
+inside a `<foreignObject>`).
 
 ### Examples of **incorrect** code
 
@@ -73,8 +75,16 @@ import gearIcon from "@phosphor-icons/core/regular/gear.svg";
 <IconButton href="/settings" icon={gearIcon} aria-label="Settings" />
 ```
 
-Anchor targets without `href` are allowed:
+Anchor targets without `href` and SVG links are allowed:
 
 ```tsx
 <a id="section-1" />
+```
+
+```tsx
+<svg>
+    <a href="/courses">
+        <circle cx="5" cy="5" r="5" />
+    </a>
+</svg>
 ```

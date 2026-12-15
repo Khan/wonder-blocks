@@ -2,18 +2,9 @@ import {RuleTester} from "@typescript-eslint/rule-tester";
 import {ESLintUtils} from "@typescript-eslint/utils";
 
 import {createRawElementListeners} from "../raw-element-utils";
+import {ruleTesterConfig} from "./rule-tester-config";
 
-const ruleTester = new RuleTester({
-    languageOptions: {
-        parserOptions: {
-            ecmaVersion: 6,
-            sourceType: "module",
-            ecmaFeatures: {
-                jsx: true,
-            },
-        },
-    },
-});
+const ruleTester = new RuleTester(ruleTesterConfig);
 
 // A rule that reports every raw element the helper finds, with its tag and
 // display name, so the tests can check what the helper passes to rules.

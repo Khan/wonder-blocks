@@ -1,18 +1,9 @@
 import {RuleTester} from "@typescript-eslint/rule-tester";
 
 import {rules} from "..";
+import {ruleTesterConfig} from "./rule-tester-config";
 
-const ruleTester = new RuleTester({
-    languageOptions: {
-        parserOptions: {
-            ecmaVersion: 6,
-            sourceType: "module",
-            ecmaFeatures: {
-                jsx: true,
-            },
-        },
-    },
-});
+const ruleTester = new RuleTester(ruleTesterConfig);
 
 const ruleName = "no-raw-link";
 const rule = rules[ruleName];
@@ -26,6 +17,9 @@ ruleTester.run(ruleName, rule, {
         // Anchors without href are anchor targets, not links
         {code: `<a id="section-1" />`},
         {code: `<a name="top">Top</a>`},
+        // Links inside SVG can't use WB Link
+        {code: `<svg><a href="#x"><circle /></a></svg>`},
+        {code: `<svg><g><a href="/x"><rect /></a></g></svg>`},
         // WB components with href are allowed
         {code: `<Link href="/courses">Courses</Link>`},
         {code: `<Button href="/signup">Sign up</Button>`},
@@ -69,6 +63,11 @@ ruleTester.run(ruleName, rule, {
         },
         {
             code: `<a href="mailto:help@example.com" />`,
+            errors: [{messageId: "noRawLink", data: {element: "<a>"}}],
+        },
+        // HTML inside <foreignObject> is reported, even within an SVG
+        {
+            code: `<svg><foreignObject><a href="/x">x</a></foreignObject></svg>`,
             errors: [{messageId: "noRawLink", data: {element: "<a>"}}],
         },
         {
