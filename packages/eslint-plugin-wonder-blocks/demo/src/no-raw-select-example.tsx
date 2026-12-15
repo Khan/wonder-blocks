@@ -7,7 +7,11 @@
 import * as React from "react";
 
 import {addStyle} from "@khanacademy/wonder-blocks-core";
-import {OptionItem, SingleSelect} from "@khanacademy/wonder-blocks-dropdown";
+import {
+    MultiSelect,
+    OptionItem,
+    SingleSelect,
+} from "@khanacademy/wonder-blocks-dropdown";
 
 // ✅ Valid: WB SingleSelect handles focus styles, keyboard navigation, and theming
 export function ValidSingleSelectExample() {
@@ -21,6 +25,21 @@ export function ValidSingleSelectExample() {
             <OptionItem label="Pear" value="pear" />
             <OptionItem label="Mango" value="mango" />
         </SingleSelect>
+    );
+}
+
+// ✅ Valid: WB MultiSelect handles focus styles, keyboard navigation, and theming
+export function ValidMultiSelectExample() {
+    const [values, setValues] = React.useState<Array<string>>([]);
+    return (
+        <MultiSelect
+            aria-label="Fruits"
+            selectedValues={values}
+            onChange={setValues}
+        >
+            <OptionItem label="Pear" value="pear" />
+            <OptionItem label="Mango" value="mango" />
+        </MultiSelect>
     );
 }
 
