@@ -15,5 +15,6 @@ export default {
         "@khanacademy/wonder-blocks/require-logical-properties-for-rtl":
             "error",
         "@khanacademy/wonder-blocks/no-raw-link": "error",
+        "@khanacademy/wonder-blocks/no-raw-select": "error",
     },
 };

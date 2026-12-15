@@ -98,5 +98,6 @@ The following shows what rules are enabled in each config:
 | [`no-invalid-token-modifications`](docs/no-invalid-token-modifications.md)|✅|✅|✅|
 | [`no-raw-button`](docs/no-raw-button.md)| |✅|✅|
 | [`no-raw-link`](docs/no-raw-link.md)| | |✅|
+| [`no-raw-select`](docs/no-raw-select.md)| | |✅|
 | [`prefer-semantic-color-over-graphics-palette`](docs/prefer-semantic-color-over-graphics-palette.md)|✅|✅|✅|
 | [`require-logical-properties-for-rtl`](docs/require-logical-properties-for-rtl.md)| opt-in | opt-in |✅|
