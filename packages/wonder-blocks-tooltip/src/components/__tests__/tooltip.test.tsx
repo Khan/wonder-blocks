@@ -154,11 +154,9 @@ describe("Tooltip", () => {
             );
 
             // Act
-            const tooltipContent = await screen.findByRole("tooltip");
-            // The background is applied to the floating element that wraps
-            // the tooltip.
-            // eslint-disable-next-line testing-library/no-node-access
-            const floatingElement = tooltipContent.parentElement;
+            // The tooltip role is on the floating element, which renders the
+            // background.
+            const floatingElement = await screen.findByRole("tooltip");
 
             // Assert
             expect(floatingElement).toHaveStyle(
@@ -175,9 +173,7 @@ describe("Tooltip", () => {
             );
 
             // Act
-            const tooltipContent = await screen.findByRole("tooltip");
-            // eslint-disable-next-line testing-library/no-node-access
-            const floatingElement = tooltipContent.parentElement;
+            const floatingElement = await screen.findByRole("tooltip");
 
             // Assert
             expect(floatingElement).toHaveStyle({
@@ -196,9 +192,7 @@ describe("Tooltip", () => {
             );
 
             // Act
-            const tooltipContent = await screen.findByRole("tooltip");
-            // eslint-disable-next-line testing-library/no-node-access
-            const floatingElement = tooltipContent.parentElement;
+            const floatingElement = await screen.findByRole("tooltip");
 
             // Assert
             expect(floatingElement).toHaveStyle({position: "fixed"});
@@ -213,9 +207,9 @@ describe("Tooltip", () => {
             );
 
             // Act
-            const tooltipContent = await screen.findByRole("tooltip");
+            const tooltip = await screen.findByRole("tooltip");
             // eslint-disable-next-line testing-library/no-node-access
-            const tail = tooltipContent.parentElement?.querySelector("svg");
+            const tail = tooltip.querySelector("svg");
 
             // Assert
             expect(tail).toBeInTheDocument();
@@ -230,11 +224,9 @@ describe("Tooltip", () => {
             const anchor = await screen.findByText("Anchor");
             await ue.hover(anchor);
             await act(() => rs.runOnlyPendingTimersAsync());
-            const tooltip = await screen.findByRole("tooltip");
-            // The floating element wraps the tooltip content and also renders
-            // the tail.
-            // eslint-disable-next-line testing-library/no-node-access
-            const floatingElement = tooltip.parentElement as HTMLElement;
+            // The tooltip role is on the floating element, which also renders
+            // the border and the tail.
+            const floatingElement = await screen.findByRole("tooltip");
 
             // Act
             await ue.hover(floatingElement);
@@ -653,6 +645,84 @@ describe("Tooltip", () => {
                 // Assert
                 expect(result).toHaveAttribute("aria-describedby", tooltip.id);
             });
+        });
+
+        describe("anchor with its own aria-describedby", () => {
+            test("adds the bubble id to the anchor's own ids while the bubble is visible", async () => {
+                // Arrange
+                const ue = userEvent.setup({
+                    advanceTimers: rs.advanceTimersByTimeAsync,
+                });
+                render(
+                    <View>
+                        <span id="hint-id">Hint</span>
+                        <Tooltip content="Content">
+                            <input
+                                aria-label="Anchor"
+                                aria-describedby="hint-id"
+                            />
+                        </Tooltip>
+                    </View>,
+                );
+
+                // Act
+                const anchor = screen.getByRole("textbox", {name: "Anchor"});
+                await ue.hover(anchor);
+                await act(() => rs.runOnlyPendingTimersAsync());
+                const tooltip = await screen.findByRole("tooltip");
+
+                // Assert
+                expect(anchor).toHaveAttribute(
+                    "aria-describedby",
+                    `hint-id ${tooltip.id}`,
+                );
+            });
+
+            test("keeps only the anchor's own ids once the bubble is hidden", async () => {
+                // Arrange
+                const ue = userEvent.setup({
+                    advanceTimers: rs.advanceTimersByTimeAsync,
+                });
+                render(
+                    <View>
+                        <span id="hint-id">Hint</span>
+                        <Tooltip content="Content">
+                            <input
+                                aria-label="Anchor"
+                                aria-describedby="hint-id"
+                            />
+                        </Tooltip>
+                    </View>,
+                );
+                const anchor = screen.getByRole("textbox", {name: "Anchor"});
+                await ue.hover(anchor);
+                await act(() => rs.runOnlyPendingTimersAsync());
+                await screen.findByRole("tooltip");
+
+                // Act
+                await ue.unhover(anchor);
+                await act(() => rs.runOnlyPendingTimersAsync());
+
+                // Assert
+                expect(anchor).toHaveAttribute("aria-describedby", "hint-id");
+            });
+        });
+
+        test("exposes the whole bubble, including its tail, as the tooltip", async () => {
+            // Arrange
+            render(
+                <Tooltip content="Content" opened={true}>
+                    Anchor
+                </Tooltip>,
+            );
+
+            // Act
+            const tooltip = await screen.findByRole("tooltip");
+
+            // Assert
+            // The tail is rendered by `Floating` as an SVG inside its root.
+            // eslint-disable-next-line testing-library/no-node-access
+            expect(tooltip.querySelector("svg")).toBeInTheDocument();
         });
     });
 

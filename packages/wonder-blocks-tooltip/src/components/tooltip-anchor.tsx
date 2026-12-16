@@ -55,15 +55,15 @@ type Props = {
      */
     onActiveChanged: (active: boolean) => unknown;
     /**
-     * Required aria-describedby id.
-     * This ID will reference the text in the tooltip bubble.
-     * It should only be set to `undefined` when the tooltip bubble
-     * is not visible.
+     * The id of the tooltip bubble, while it is visible.
+     *
+     * `Floating` passes it (through `useRole`, since `Tooltip` gives it
+     * `role="tooltip"`) to the element it wraps, which is this component.
      *
      * It is added to the anchored content's own `aria-describedby` (if any),
      * rather than replacing it.
      */
-    "aria-describedby": string | undefined;
+    "aria-describedby"?: string;
 };
 
 const TRACKER = new ActiveTracker();

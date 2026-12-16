@@ -12,8 +12,9 @@
  *             and draws its borders, background, shadow and tail)
  *   - TooltipAnchor (provides hover/focus behaviors on anchored content)
  * --------------------------- [PORTAL BOUNDARY] ------------------------------
- *   - View (exposes the callout as a tooltip; `Floating` reports when it is
- *           hovered, so the tooltip stays open while hovered)
+ *   (the `Floating` root is exposed as the tooltip, and reports when it is
+ *   hovered, so the tooltip stays open while hovered)
+ *   - View (keeps the content's layout)
  *     - TooltipContent (renders the callout content; the actual information)
  */
 import * as React from "react";
@@ -271,13 +272,18 @@ export default function Tooltip(props: Props) {
             // tail) is hovered.
             onMouseEnter={handleBubbleMouseEnter}
             onMouseLeave={handleBubbleMouseLeave}
+            // The role goes on the `Floating` root, so the element exposed as
+            // the tooltip covers the whole bubble (padding, border and tail),
+            // not just its content. `Floating` also points the anchor's
+            // `aria-describedby` at this id while the tooltip is open (keeping
+            // the anchor's own ids), so the anchor doesn't need it from us.
+            id={ariaContentId}
+            role="tooltip"
             content={
                 // The bubble chrome (background, border, shadow) and the tail
-                // are rendered by `Floating`, so this only exposes the content
-                // as a tooltip.
-                <View id={ariaContentId} role="tooltip">
-                    {renderBubbleContent()}
-                </View>
+                // are rendered by `Floating`. The `View` keeps the content's
+                // flex layout.
+                <View>{renderBubbleContent()}</View>
             }
             styles={{
                 root: [
@@ -300,7 +306,6 @@ export default function Tooltip(props: Props) {
             <TooltipAnchor
                 forceAnchorFocusivity={forceAnchorFocusivity}
                 onActiveChanged={setAnchorActive}
-                aria-describedby={isVisible ? ariaContentId : undefined}
             >
                 {children}
             </TooltipAnchor>
