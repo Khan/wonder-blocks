@@ -49,6 +49,10 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
+Use `Switch` for a setting that turns on or off right away. Give it an
+accessible name with `aria-label`, or with `aria-labelledby` when there's a
+visible label:
+
 ```tsx
 import Switch from "@khanacademy/wonder-blocks-switch";
 
