@@ -215,6 +215,26 @@ export function hasAttribute(
 }
 
 /**
+ * Returns true if spread props (e.g. `{...props}`) come after the attribute,
+ * so they might override it. If the element doesn't have the attribute, any
+ * spread props might set it, so this returns true if there are any.
+ */
+export function hasSpreadAfterAttribute(
+    openingElement: TSESTree.JSXOpeningElement,
+    attributeName: string,
+): boolean {
+    const attributeIndex = openingElement.attributes.findIndex(
+        (a) =>
+            a.type === "JSXAttribute" &&
+            a.name.type === "JSXIdentifier" &&
+            a.name.name === attributeName,
+    );
+    return openingElement.attributes.some(
+        (a, index) => a.type === "JSXSpreadAttribute" && index > attributeIndex,
+    );
+}
+
+/**
  * Returns the string value of a JSX attribute if it is a simple string
  * literal, otherwise null. Returns null for dynamic expressions.
  */
