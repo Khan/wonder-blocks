@@ -75,8 +75,13 @@ const config: StorybookConfig = {
                 "Foundations",
                 "Best Practices",
                 "Packages",
-                // Each package's "Overview" page goes first.
-                ["*", ["Overview", "*"]],
+                // In each package (and in its sub-groups, e.g. "Testing /
+                // Mocking" or "Styles / Action Styles"), the "Overview" page
+                // goes first and the "Testing" group goes last.
+                [
+                    "*",
+                    ["Overview", "*", ["Overview", "*", "Testing"], "Testing"],
+                ],
                 "Tools",
                 "Catalog",
                 "Components",
