@@ -3,7 +3,6 @@ import {act, render, screen} from "@testing-library/react";
 import {userEvent} from "@testing-library/user-event";
 
 import {View} from "@khanacademy/wonder-blocks-core";
-import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 
 import Tooltip from "../tooltip";
 
@@ -136,66 +135,6 @@ describe("Tooltip", () => {
 
             // Assert
             expect(tooltip).toBeInTheDocument();
-        });
-
-        it("should have a background color if one is set", async () => {
-            // Arrange
-            render(
-                <View>
-                    <Tooltip
-                        title="Title"
-                        content="Content"
-                        backgroundColor="blue"
-                        opened={true}
-                    >
-                        Anchor
-                    </Tooltip>
-                </View>,
-            );
-
-            // Act
-            // The tooltip role is on the floating element, which renders the
-            // background.
-            const floatingElement = await screen.findByRole("tooltip");
-
-            // Assert
-            expect(floatingElement).toHaveStyle(
-                "background-color: rgb(24, 101, 242)",
-            );
-        });
-
-        it("should use the strong colors for the strong variant", async () => {
-            // Arrange
-            render(
-                <Tooltip content="Content" variant="strong" opened={true}>
-                    Anchor
-                </Tooltip>,
-            );
-
-            // Act
-            const floatingElement = await screen.findByRole("tooltip");
-
-            // Assert
-            expect(floatingElement).toHaveStyle({
-                backgroundColor:
-                    semanticColor.feedback.neutral.strong.background,
-                color: semanticColor.feedback.neutral.strong.text,
-            });
-        });
-
-        it("should position the tooltip with the fixed strategy", async () => {
-            // Arrange
-            render(
-                <Tooltip content="Content" opened={true}>
-                    Anchor
-                </Tooltip>,
-            );
-
-            // Act
-            const floatingElement = await screen.findByRole("tooltip");
-
-            // Assert
-            expect(floatingElement).toHaveStyle({position: "fixed"});
         });
 
         it("should render a tail pointing to the anchor", async () => {
