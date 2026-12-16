@@ -22,7 +22,7 @@ import * as React from "react";
 import {Floating} from "@khanacademy/wonder-blocks-floating";
 import type {Typography} from "@khanacademy/wonder-blocks-typography";
 import {View, type AriaProps} from "@khanacademy/wonder-blocks-core";
-import {color, semanticColor} from "@khanacademy/wonder-blocks-tokens";
+import {color} from "@khanacademy/wonder-blocks-tokens";
 
 import TooltipAnchor from "./tooltip-anchor";
 import TooltipContent from "./tooltip-content";
@@ -294,13 +294,10 @@ export default function Tooltip(props: Props) {
                     },
                     isStrong && styles.strong,
                 ],
-                arrow: isStrong
-                    ? {
-                          fill: semanticColor.feedback.neutral.strong
-                              .background,
-                          stroke: semanticColor.feedback.neutral.strong.border,
-                      }
-                    : {fill: customBackgroundColor},
+                // The strong variant colors the tail in
+                // `tooltip.module.css`. The custom background color is only
+                // known at runtime, so it stays here.
+                arrow: isStrong ? undefined : {fill: customBackgroundColor},
             }}
         >
             <TooltipAnchor
