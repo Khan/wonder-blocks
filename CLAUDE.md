@@ -10,7 +10,7 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - **State Management**: Local state (`useState`) and React Context API (`useContext`)
 - **Data Fetching**: There should be no data fetching in the design system UI components
 - **Routing**: Design system components with link functionality should also support React-Router routes
-- **Testing**: Jest, React Testing Library (RTL), `@testing-library/user-event`, Storybook
+- **Testing**: rstest (Jest-compatible API, `rs.*` instead of `jest.*`), React Testing Library (RTL), `@testing-library/user-event`, Storybook
 - **Package Manager**: pnpm
 
 ## Coding Conventions
@@ -236,9 +236,9 @@ packages/wonder-blocks-*/
 
 ---
 
-# Jest Testing Best Practices
+# Unit Testing Best Practices (rstest)
 
-> Follow guidance on unit testing with Jest: `.agents/skills/unit-tests/SKILL.md`
+> Follow guidance on unit testing with rstest: `.agents/skills/unit-tests/SKILL.md`
 
 ---
 
@@ -251,7 +251,9 @@ packages/wonder-blocks-*/
 | `pnpm build` | Build all packages |
 | `pnpm lint` | Lint check |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Run tests |
+| `pnpm test` | Run unit tests, then build, lint, typecheck |
+| `pnpm test:unit` | Run unit tests (rstest) |
+| `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm build:storybook` | Build Storybook |
 | `pnpm test:storybook` | Run Storybook tests with a11y checks |
 | `pnpm changeset` | Create a changeset |
@@ -299,15 +301,15 @@ Don't hesitate to bump major or minor versions when appropriate—following semv
 
 **Keep `CLAUDE.md` and the agent skills in sync.**
 
-The Storybook and Jest sections of this file point to agent skills (`.agents/skills/`, also available as `.claude/skills/`), which are the canonical source for those rules:
+The Storybook and unit testing sections of this file point to agent skills (`.agents/skills/`, also available as `.claude/skills/`), which are the canonical source for those rules:
 
 | `CLAUDE.md` section | Agent Skills File |
 |---------------------|-------------------|
 | Storybook | `.agents/skills/storybook/SKILL.md` |
-| Jest | `.agents/skills/unit-tests/SKILL.md` |
+| Unit testing (rstest) | `.agents/skills/unit-tests/SKILL.md` |
 
 - General conventions live in this `CLAUDE.md`
-- Agent skills exist for Wonder Blocks, Storybook, Jest and the component spec → implementation workflow
+- Agent skills exist for Wonder Blocks, Storybook, unit tests and the component spec → implementation workflow
 - When a rule changes in one place, update the other so they don't contradict each other
 
 ---
@@ -322,5 +324,5 @@ The Storybook and Jest sections of this file point to agent skills (`.agents/ski
 6. **Props**: Follow common patterns (`id`, `testId`, `disabled`, `onChange`, etc.)
 7. **States**: Use CSS pseudo-classes for hover/focus/active styling
 8. **Documentation**: JSDoc comments for props, Storybook stories for examples
-9. **Testing**: Jest + RTL for behavior, Storybook for visual regression
+9. **Testing**: rstest + RTL for behavior, Storybook for visual regression
 10. **Tokens**: Use `semanticColor`, `font`, and `sizing` tokens from `@khanacademy/wonder-blocks-tokens` (as `var(--wb-…)` in CSS)

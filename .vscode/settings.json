@@ -23,7 +23,6 @@
     "js/ts.inlayHints.propertyDeclarationTypes.enabled": true,
     "js/ts.inlayHints.variableTypes.enabled": true,
 
-    "jest.jestCommandLine": "pnpm jest",
     // CSS Variable Autocomplete (`vunguyentuan.vscode-css-variables`). Points
     // at the merged token CSS so authors get autocomplete + hover docs for
     // every `--wb-*` custom property defined by
