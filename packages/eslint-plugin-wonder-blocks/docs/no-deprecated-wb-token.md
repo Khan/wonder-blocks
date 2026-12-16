@@ -64,6 +64,8 @@ const styles = StyleSheet.create({
 
 ### Correct
 
+Use `semanticColor` tokens for colors and `sizing` tokens for spacing:
+
 ```tsx
 import {StyleSheet} from "aphrodite";
 import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
@@ -76,6 +78,9 @@ const styles = StyleSheet.create({
 });
 ```
 
+Use the native CSS `color-mix()` function instead of `fade` or `mix` to make a
+color partly transparent or to blend two colors:
+
 ```tsx
 import {StyleSheet} from "aphrodite";
 import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
@@ -86,6 +91,9 @@ const styles = StyleSheet.create({
     },
 });
 ```
+
+Use `semanticColor.feedback` tokens instead of `semanticColor.status` for
+status colors like errors and warnings:
 
 ```tsx
 import {StyleSheet} from "aphrodite";
