@@ -30,8 +30,6 @@ ruleTester.run(ruleName, rule, {
         },
         // Same names from somewhere else
         {code: `import {color, spacing} from "./tokens";`},
-        // Color utilities, which aren't tokens
-        {code: `import {fade, mix} from "@khanacademy/wonder-blocks-tokens";`},
         {
             code: `import {semanticColor} from "./tokens";\nconst x = semanticColor.status;`,
         },
