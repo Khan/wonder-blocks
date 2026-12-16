@@ -1,13 +1,12 @@
 import * as React from "react";
 import {type AriaProps, type StyleType} from "@khanacademy/wonder-blocks-core";
-import {Placement} from "@popperjs/core";
 import DropdownOpener from "./dropdown-opener";
 import ActionItem from "./action-item";
 import OptionItem from "./option-item";
 import DropdownCore from "./dropdown-core";
 
 import ActionMenuOpenerCore from "./action-menu-opener-core";
-import type {Item, DropdownItem, OpenerProps} from "../util/types";
+import type {Item, DropdownItem, OpenerProps, Placement} from "../util/types";
 
 import styles from "./action-menu.module.css";
 
@@ -43,7 +42,7 @@ type Props = AriaProps &
         /**
          * The alignment of the menu component in relation to the opener
          * component. Defaults to "left", which is below the opener and left
-         * aligned. Any valid Popper placement is also supported.
+         * aligned. Any valid placement (e.g. `"top-start"`) is also supported.
          */
         alignment?: "left" | "right" | Placement;
         /**

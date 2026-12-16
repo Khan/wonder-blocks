@@ -1,0 +1,19 @@
+/**
+ * DropdownFloating styles
+ *
+ * The dropdown menu has its own visual treatment (background, border, shadow),
+ * so we reset the ones that `Floating` applies to its root element.
+ *
+ * The published bundle can load this stylesheet *before* the
+ * `wonder-blocks-floating` one, so the selector is doubled to win by
+ * specificity rather than load order. The build wraps every rule in
+ * `@layer shared { … }`.
+ */
+
+.floating.floating {
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    min-block-size: auto;
+}

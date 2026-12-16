@@ -163,16 +163,9 @@
             var(--wb-semanticColor-core-border-neutral-subtle);
         box-shadow: var(--wb-c-dropdown-listbox-shadow-default);
 
-        /* We use a custom property to set the max height of the dropdown.
-         * This comes from the maxHeight custom modifier.
-         * @see ../util/popper-max-height-modifier.ts */
-        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties -- set at runtime by the popper modifier, not a token */
-        max-block-size: var(--popper-max-height);
+        /* NOTE: The max height comes from `DropdownFloating`, which constrains
+         * the floating element to the available space. The menu shrinks to fit
+         * in it (it's a flex item), and the list scrolls. */
         overflow-y: auto;
-    }
-
-    &.hidden {
-        pointer-events: none;
-        visibility: hidden;
     }
 }

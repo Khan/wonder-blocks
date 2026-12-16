@@ -467,6 +467,92 @@ describe("Floating", () => {
         });
     });
 
+    describe("reference prop", () => {
+        it("should render the floating content anchored to an element rendered elsewhere", async () => {
+            // Arrange
+            const ExternalReference = () => {
+                const [reference, setReference] =
+                    React.useState<HTMLElement | null>(null);
+
+                return (
+                    <>
+                        <button ref={setReference}>External trigger</button>
+                        <Floating
+                            content="Floating content"
+                            open={true}
+                            reference={reference}
+                            testId="floating"
+                        />
+                    </>
+                );
+            };
+
+            // Act
+            render(<ExternalReference />);
+
+            // Assert
+            expect(
+                await screen.findByText("Floating content"),
+            ).toBeInTheDocument();
+        });
+
+        it("should not render the floating content until the reference element is set", () => {
+            // Arrange
+
+            // Act
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    reference={null}
+                />,
+            );
+
+            // Assert
+            expect(
+                screen.queryByText("Floating content"),
+            ).not.toBeInTheDocument();
+        });
+
+        it("should not warn while the reference element is not set", () => {
+            // Arrange
+            const warnSpy = jest
+                .spyOn(console, "warn")
+                .mockImplementation(() => {});
+
+            // Act
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    reference={null}
+                />,
+            );
+
+            // Assert
+            expect(warnSpy).not.toHaveBeenCalled();
+        });
+
+        it("should not render anything in place of a trigger", () => {
+            // Arrange
+            const reference = document.createElement("button");
+            document.body.appendChild(reference);
+
+            // Act
+            const {container} = render(
+                <Floating
+                    content="Floating content"
+                    open={false}
+                    reference={reference}
+                />,
+            );
+
+            // Assert
+            expect(container).toBeEmptyDOMElement();
+            reference.remove();
+        });
+    });
+
     describe("Props", () => {
         it("should call onMouseEnter when the pointer enters the floating element", async () => {
             // Arrange

@@ -1023,6 +1023,9 @@ importers:
       '@khanacademy/wonder-blocks-core':
         specifier: workspace:*
         version: link:../wonder-blocks-core
+      '@khanacademy/wonder-blocks-floating':
+        specifier: workspace:*
+        version: link:../wonder-blocks-floating
       '@khanacademy/wonder-blocks-form':
         specifier: workspace:*
         version: link:../wonder-blocks-form
@@ -1032,9 +1035,6 @@ importers:
       '@khanacademy/wonder-blocks-icon-button':
         specifier: workspace:*
         version: link:../wonder-blocks-icon-button
-      '@khanacademy/wonder-blocks-modal':
-        specifier: workspace:*
-        version: link:../wonder-blocks-modal
       '@khanacademy/wonder-blocks-search-field':
         specifier: workspace:*
         version: link:../wonder-blocks-search-field
@@ -1053,18 +1053,12 @@ importers:
       '@phosphor-icons/core':
         specifier: 'catalog:'
         version: 2.1.1
-      '@popperjs/core':
-        specifier: 'catalog:'
-        version: 2.11.8
       react:
         specifier: 'catalog:'
         version: 18.2.0
       react-dom:
         specifier: 'catalog:'
         version: 18.2.0(react@18.2.0)
-      react-popper:
-        specifier: 'catalog:'
-        version: 2.3.0(@popperjs/core@2.11.8)(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
       react-router:
         specifier: 'catalog:'
         version: 5.3.4(react@18.2.0)

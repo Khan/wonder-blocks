@@ -1,7 +1,7 @@
 /**
  * DropdownCore styles
  *
- * The menu is portaled out of the wrapper by `DropdownPopper`, so its rules
+ * The menu is portaled out of the wrapper by `DropdownFloating`, so its rules
  * nest under `.menu` — a marker class on the menu container itself, which
  * carries no declarations of its own. The container and the list are `View`s,
  * the empty state a `BodyText` and the filter a `SearchField`; all of them
@@ -34,16 +34,9 @@
             var(--wb-semanticColor-core-border-neutral-subtle);
         box-shadow: var(--wb-c-dropdown-listbox-shadow-default);
 
-        /* We use a custom property to set the max height of the dropdown.
-         * This comes from the maxHeight custom modifier.
-         * @see ../util/popper-max-height-modifier.ts */
-        /* stylelint-disable-next-line csstools/value-no-unknown-custom-properties -- set at runtime by the popper modifier, not a token */
-        max-block-size: var(--popper-max-height);
-    }
-
-    &.hidden {
-        pointer-events: none;
-        visibility: hidden;
+        /* NOTE: The max height comes from `DropdownFloating`, which constrains
+         * the floating element to the available space. The menu shrinks to fit
+         * in it (it's a flex item), and the list scrolls. */
     }
 
     & .listboxOrMenu {
