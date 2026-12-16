@@ -564,6 +564,9 @@ importers:
       '@khanacademy/wonder-blocks-icon-button':
         specifier: workspace:*
         version: link:../../wonder-blocks-icon-button
+      '@khanacademy/wonder-blocks-labeled-field':
+        specifier: workspace:*
+        version: link:../../wonder-blocks-labeled-field
       '@khanacademy/wonder-blocks-link':
         specifier: workspace:*
         version: link:../../wonder-blocks-link

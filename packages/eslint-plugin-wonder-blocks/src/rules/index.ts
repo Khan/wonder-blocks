@@ -11,6 +11,7 @@ import noInvalidTokenModifications from "./no-invalid-token-modifications";
 import noRawButton from "./no-raw-button";
 import noRawLink from "./no-raw-link";
 import noRawSearchInput from "./no-raw-search-input";
+import noRawSelect from "./no-raw-select";
 import noRawTextInput from "./no-raw-text-input";
 import noRawTextarea from "./no-raw-textarea";
 import preferSemanticColorOverGraphicsPalette from "./prefer-semantic-color-over-graphics-palette";
@@ -28,6 +29,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-raw-button": noRawButton,
     "no-raw-link": noRawLink,
     "no-raw-search-input": noRawSearchInput,
+    "no-raw-select": noRawSelect,
     "no-raw-text-input": noRawTextInput,
     "no-raw-textarea": noRawTextarea,
     "prefer-semantic-color-over-graphics-palette":
