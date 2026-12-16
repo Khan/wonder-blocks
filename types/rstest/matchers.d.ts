@@ -6,8 +6,7 @@ import type {TestingLibraryMatchers} from "@testing-library/jest-dom/matchers";
 
 declare module "@rstest/core" {
     interface Assertion<T = any>
-        extends TestingLibraryMatchers<any, void>,
-            JestExtendedMatchers<void> {
+        extends TestingLibraryMatchers<any, void>, JestExtendedMatchers<void> {
         /**
          * Check that the element has no accessibility violations, using axe.
          *
@@ -17,6 +16,5 @@ declare module "@rstest/core" {
     }
 
     interface AsymmetricMatchersContaining
-        extends TestingLibraryMatchers<any, any>,
-            JestExtendedMatchers<any> {}
+        extends TestingLibraryMatchers<any, any>, JestExtendedMatchers<any> {}
 }

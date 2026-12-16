@@ -35,7 +35,9 @@ export function InvalidExampleWithWBComponents() {
     return (
         <>
             <Button role="tab">Tab 1</Button>
-            <Link href="#" role="tab">Tab 1</Link>
+            <Link href="#" role="tab">
+                Tab 1
+            </Link>
             <Clickable role="tab">{() => "Tab 1"}</Clickable>
             <View role="tab">Tab 1</View>
         </>
