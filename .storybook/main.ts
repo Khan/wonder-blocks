@@ -64,6 +64,22 @@ const config: StorybookConfig = {
     // props that have the @ignore tag in the docs, so we no longer need the
     // `react-docgen-typescript` `propFilter` we used to configure here.
     storySorts: [
+        // Show a component's "Accessibility" group right after its "Docs"
+        // page, before its stories (e.g. "Checkbox / Docs", then
+        // "Checkbox / Accessibility", then the Checkbox stories).
+        (a, b) => {
+            const isAccessibilityOf = (child: string, parent: string) =>
+                child === `${parent} / Accessibility` ||
+                child.startsWith(`${parent} / Accessibility / `);
+
+            if (isAccessibilityOf(b.title, a.title)) {
+                return a.type === "docs" ? -1 : 1;
+            }
+            if (isAccessibilityOf(a.title, b.title)) {
+                return b.type === "docs" ? 1 : -1;
+            }
+            return 0;
+        },
         // Allowing stories to be sorted alphabetically. This means that we will
         // display the stories (or examples first), then we will display all the
         // mdx pages under __docs__.
