@@ -28,5 +28,6 @@ export default {
         "@khanacademy/wonder-blocks/no-raw-checkbox-input": "error",
         "@khanacademy/wonder-blocks/no-raw-radio-input": "error",
         "@khanacademy/wonder-blocks/no-raw-switch": "error",
+        "@khanacademy/wonder-blocks/prefer-announcer": "error",
     },
 };

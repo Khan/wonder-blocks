@@ -543,6 +543,9 @@ importers:
 
   packages/eslint-plugin-wonder-blocks/demo:
     dependencies:
+      '@khanacademy/wonder-blocks-announcer':
+        specifier: workspace:*
+        version: link:../../wonder-blocks-announcer
       '@khanacademy/wonder-blocks-button':
         specifier: workspace:*
         version: link:../../wonder-blocks-button
