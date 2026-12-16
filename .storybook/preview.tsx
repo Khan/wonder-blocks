@@ -427,11 +427,9 @@ const preview: Preview = {
         // (`pnpm test:storybook`) can be run once per theme. Each run
         // re-renders every story under the given theme so axe's
         // color-contrast and any theme-specific markup are audited correctly.
-        // When unset (local runs and the Storybook UI), no initial theme is
-        // set, which is equivalent to the "default" theme.
-        ...(import.meta.env.VITE_WB_THEME
-            ? {theme: import.meta.env.VITE_WB_THEME}
-            : {}),
+        // When unset (local runs and the Storybook UI), the site uses the
+        // "thunderblocks" theme by default.
+        theme: import.meta.env.VITE_WB_THEME || "thunderblocks",
     },
 };
 
