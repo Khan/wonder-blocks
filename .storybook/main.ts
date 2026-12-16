@@ -68,12 +68,15 @@ const config: StorybookConfig = {
         // display the stories (or examples first), then we will display all the
         // mdx pages under __docs__.
         {
+            method: "alphabetical",
             order: [
                 "Get Started",
                 ["Overview", "CSS setup"],
                 "Foundations",
                 "Best Practices",
                 "Packages",
+                // Each package's "Overview" page goes first.
+                ["*", ["Overview", "*"]],
                 "Tools",
                 "Catalog",
                 "Components",
