@@ -2,13 +2,13 @@
 name: verify
 description: >
   Verify that changes to Wonder Blocks are correct before declaring work done,
-  committing, or opening a PR. Runs lint, typecheck, related unit tests (rstest), type
+  committing, or opening a PR. Runs ESLint, stylelint, typecheck, related unit tests (rstest), type
   tests, a changeset check, affected Storybook tests (with a11y checks), and a
   visual check of affected stories when rendering code changed. Use after
   modifying files under `packages/` or `__docs__/`, or when the user runs
   `/verify`. Accepts `--full`, `--no-visual` and `--base <ref>`.
 context: fork
-allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm build), Bash(pnpm lint:ci:*), Bash(pnpm typecheck), Bash(pnpm test:unit:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
+allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm build), Bash(pnpm lint:ci:*), Bash(pnpm stylelint:*), Bash(pnpm typecheck), Bash(pnpm test:unit:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
 ---
 
 # Verify
@@ -51,7 +51,7 @@ node .agents/skills/verify/scripts/affected.mjs
 | Field | Use |
 |---|---|
 | `build.missing` | Build output the checks need that isn't there |
-| `lintFiles`, `unitFiles`, `typetestTargets`, `stories` | Inputs for each check |
+| `lintFiles`, `cssFiles`, `unitFiles`, `typetestTargets`, `stories` | Inputs for each check |
 | `visual.needed` | Whether the visual check runs |
 | `changeset.status` | `present`, `not-needed`, `missing` or `missing-empty` |
 | `notes` | Pass these on as warnings |
@@ -67,8 +67,9 @@ the evidence.
 ## Step 2: Prerequisites
 
 If `build.needed` is true, run `pnpm build` once before any check. ESLint
-loads the repo's own plugin from its `dist/`, and Storybook imports the
-generated token CSS, so without the build both fail before checking anything.
+loads the repo's own plugin from its `dist/`, and stylelint and Storybook
+read the generated token CSS, so without the build they fail before checking
+anything.
 The output is git-ignored and an incremental build is quick. If the build
 itself fails, carry on: the checks that depend on it become ⚠️ env, with the
 build error.
@@ -84,8 +85,20 @@ pnpm lint:ci <lintFiles...>
 ```
 
 ```bash
+pnpm stylelint --max-warnings 0 <cssFiles...>
+```
+
+Components are moving to CSS Modules (`*.module.css`), so a visual change
+often lives in CSS rather than TSX. The repo's stylelint config enforces
+design-token usage, logical properties and so on; CI runs it with
+`--max-warnings 0`, so any warning is a ❌.
+
+```bash
 pnpm typecheck
 ```
+
+(`pnpm typecheck` first regenerates the CSS Module type declarations, so a
+class name used in TSX but missing from the CSS shows up here.)
 
 ```bash
 pnpm test:unit --related --passWithNoTests <unitFiles...>
@@ -174,6 +187,7 @@ Base: <base> · Packages: <packages>
 | Intent | `git diff` | ✅ matches description |
 | Build | `pnpm build` | ✅ (was missing ESLint plugin dist) |
 | Lint | `pnpm lint:ci …` | ✅ |
+| Stylelint | `pnpm stylelint …` | ✅ |
 | Types | `pnpm typecheck` | ❌ 1 error |
 | Unit tests | `pnpm test:unit --related …` | ✅ 16 passed |
 | Changeset | — (plan) | ❌ missing for wonder-blocks-timing |
@@ -202,6 +216,6 @@ Overall result:
 
 ## `--full` mode
 
-Run Step 1 and Step 2, then `pnpm test` (unit tests, build, lint, typecheck, alex),
+Run Step 1 and Step 2, then `pnpm test` (unit tests, build, lint, typecheck, alex), `pnpm lint:css`,
 `pnpm typetest`, the changeset check, `pnpm test:storybook:ci`, and the
 visual check from the plan. Report in the same shape.

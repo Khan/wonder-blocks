@@ -74,12 +74,18 @@ const lintFiles = existing.filter(
     (f) => SOURCE.test(f) && !IGNORED.test(f) && !f.startsWith("."),
 );
 
+// Stylelint: changed CSS (CSS Modules and shared stylesheets).
+const cssFiles = existing.filter(
+    (f) => /\.css$/.test(f) && !IGNORED.test(f) && !f.startsWith("."),
+);
+
 // Unit tests (rstest): `--related` takes source and test files alike and
-// runs every test file that imports them, directly or indirectly.
+// runs every test file that imports them, directly or indirectly. CSS
+// Modules count too: tests that import the component pick them up.
 const unitFiles = existing.filter(
     (f) =>
         f.startsWith("packages/") &&
-        SOURCE.test(f) &&
+        (SOURCE.test(f) || /\.css$/.test(f)) &&
         !IGNORED.test(f) &&
         !TYPETEST.test(f),
 );
@@ -151,8 +157,10 @@ const prerequisites = [
     },
     {
         file: "packages/wonder-blocks-tokens/dist/css/index.css",
-        neededFor: "Storybook (the preview imports the generated token CSS)",
-        needed: stories.size > 0 || visualTriggers.length > 0,
+        neededFor:
+            "stylelint and Storybook (both read the generated token CSS)",
+        needed:
+            cssFiles.length > 0 || stories.size > 0 || visualTriggers.length > 0,
     },
 ]
     .filter((p) => p.needed && !fs.existsSync(p.file))
@@ -182,6 +190,7 @@ console.log(
                 missing: prerequisites,
             },
             lintFiles,
+            cssFiles,
             unitFiles,
             typetestTargets,
             stories: [...stories].sort(),
