@@ -5,6 +5,7 @@ import {
     getAttributeStringValue,
     bodyTextRendersAsParagraph,
     hasAttribute,
+    hasSpreadAfterAttribute,
 } from "../jsx-utils";
 
 /**
@@ -68,6 +69,63 @@ describe("hasAttribute", () => {
 
         // Act
         const result = hasAttribute(node, "href");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+});
+
+describe("hasSpreadAfterAttribute", () => {
+    it("returns true when a spread comes after the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type="text" {...props} />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it("returns false when the spread comes before the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input {...props} type="text" />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+
+    it("returns true when the attribute is missing and there is a spread", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input {...props} />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it("returns false when there are no spreads", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type="text" name="x" />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+
+    it("returns false when the attribute is missing and there are no spreads", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input name="x" />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
 
         // Assert
         expect(result).toBe(false);
