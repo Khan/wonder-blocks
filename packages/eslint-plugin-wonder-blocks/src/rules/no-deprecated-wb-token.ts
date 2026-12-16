@@ -139,8 +139,17 @@ export default createRule<Options, MessageIds>({
             );
 
             // import {spacing} from "@khanacademy/wonder-blocks-tokens";
-            // Report the import once, not each use.
+            // Report the import once, not each use. Skip imports that are
+            // only used as types, e.g. `keyof typeof spacing`.
             for (const variable of binding.named) {
+                if (
+                    variable.references.length > 0 &&
+                    variable.references.every((reference) =>
+                        isInTypeQuery(reference.identifier),
+                    )
+                ) {
+                    continue;
+                }
                 for (const def of variable.defs) {
                     report(def.node, entry.exportName, entry.replacement);
                 }
@@ -217,6 +226,46 @@ export default createRule<Options, MessageIds>({
         }
 
         /**
+         * Follow an export destructured from a namespace import, e.g.
+         * `const {semanticColor} = tokens;`, and check its uses.
+         */
+        function checkDestructuredExport(
+            identifier: TSESTree.Node,
+            entry: DeprecatedPath,
+        ) {
+            const parent = identifier.parent;
+            if (
+                parent?.type !== "VariableDeclarator" ||
+                parent.init !== identifier ||
+                parent.id.type !== "ObjectPattern"
+            ) {
+                return;
+            }
+            const declared = sourceCode.getDeclaredVariables(parent);
+            for (const property of parent.id.properties) {
+                if (
+                    property.type !== "Property" ||
+                    getStaticKeyName(property) !== entry.exportName
+                ) {
+                    continue;
+                }
+                const value =
+                    property.value.type === "AssignmentPattern"
+                        ? property.value.left
+                        : property.value;
+                if (value.type !== "Identifier") {
+                    continue;
+                }
+                const variable = declared.find((v) => v.name === value.name);
+                for (const reference of variable?.references ?? []) {
+                    if (!isInTypeQuery(reference.identifier)) {
+                        checkPathUse(reference.identifier, entry);
+                    }
+                }
+            }
+        }
+
+        /**
          * Check the variables bound to the export a deprecated group is in.
          */
         function checkPath(entry: DeprecatedPath) {
@@ -241,6 +290,11 @@ export default createRule<Options, MessageIds>({
                         );
                         if (use) {
                             checkPathUse(use, entry);
+                        } else if (viaNamespace) {
+                            checkDestructuredExport(
+                                reference.identifier,
+                                entry,
+                            );
                         }
                     }
                 }

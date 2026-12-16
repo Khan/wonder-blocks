@@ -48,8 +48,40 @@ ruleTester.run(ruleName, rule, {
         {
             code: `${importTokens}type Size = keyof typeof tokens.spacing;`,
         },
+        {
+            code: `import {spacing} from "@khanacademy/wonder-blocks-tokens";\ntype Size = keyof typeof spacing;`,
+        },
+        // Other groups of semanticColor destructured from a namespace import
+        {
+            code: `${importTokens}const {semanticColor} = tokens;\nconst x = semanticColor.feedback;`,
+        },
     ],
     invalid: [
+        // semanticColor destructured from a namespace import
+        {
+            code: `${importTokens}const {semanticColor} = tokens;\nconst x = semanticColor.status;`,
+            errors: [
+                {
+                    messageId: "deprecatedToken",
+                    data: {
+                        name: "semanticColor.status",
+                        replacement: statusReplacement,
+                    },
+                },
+            ],
+        },
+        {
+            code: `${importTokens}const {semanticColor: sc} = tokens;\nconst {status} = sc;`,
+            errors: [
+                {
+                    messageId: "deprecatedToken",
+                    data: {
+                        name: "semanticColor.status",
+                        replacement: statusReplacement,
+                    },
+                },
+            ],
+        },
         // Deprecated exports
         {
             code: `import {color} from "@khanacademy/wonder-blocks-tokens";`,
