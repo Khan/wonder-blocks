@@ -7,7 +7,7 @@ describe("ErrorBoundary.adapter", () => {
     describe("when rendering components", () => {
         it("should render the children when no error is thrown", () => {
             // Arrange
-            const onError = jest.fn();
+            const onError = rs.fn();
 
             // Act
             const {container} = render(
@@ -20,7 +20,7 @@ describe("ErrorBoundary.adapter", () => {
 
         it("should not call the onError callback when no error is thrown during rendering", () => {
             // Arrange
-            const onError = jest.fn();
+            const onError = rs.fn();
             const Component = () => <>SUCCESS</>;
 
             // Act
@@ -32,8 +32,8 @@ describe("ErrorBoundary.adapter", () => {
 
         it("should call the onError callback when an error is thrown during rendering", () => {
             // Arrange
-            jest.spyOn(console, "error").mockImplementation(() => {});
-            const onError = jest.fn();
+            rs.spyOn(console, "error").mockImplementation(() => {});
+            const onError = rs.fn();
             const error = new Error("ErrorComponent");
             const ErrorComponent = () => {
                 throw error;
@@ -48,8 +48,8 @@ describe("ErrorBoundary.adapter", () => {
 
         it("should render the error message returned by onError", () => {
             // Arrange
-            jest.spyOn(console, "error").mockImplementation(() => {});
-            const onError = jest.fn(() => "ERROR");
+            rs.spyOn(console, "error").mockImplementation(() => {});
+            const onError = rs.fn(() => "ERROR");
             const error = new Error("ErrorComponent");
             const ErrorComponent = () => {
                 throw error;
@@ -66,8 +66,8 @@ describe("ErrorBoundary.adapter", () => {
 
         it("should render a default error message if onError does not return anything", () => {
             // Arrange
-            jest.spyOn(console, "error").mockImplementation(() => {});
-            const onError = jest.fn();
+            rs.spyOn(console, "error").mockImplementation(() => {});
+            const onError = rs.fn();
             const error = new Error("ErrorComponent");
             const ErrorComponent = () => {
                 throw error;
@@ -86,8 +86,8 @@ describe("ErrorBoundary.adapter", () => {
     describe("when rendering hooks", () => {
         it("should call the onError callback when an error is thrown during rendering", () => {
             // Arrange
-            jest.spyOn(console, "error").mockImplementation(() => {});
-            const onError = jest.fn();
+            rs.spyOn(console, "error").mockImplementation(() => {});
+            const onError = rs.fn();
             const error = new Error("ErrorHook");
             const hook = () => {
                 throw error;
@@ -104,7 +104,7 @@ describe("ErrorBoundary.adapter", () => {
 
         it("should not call the onError callback when no error is thrown during rendering", () => {
             // Arrange
-            const onError = jest.fn();
+            const onError = rs.fn();
             const hook = () => "SUCCESS";
             const Component = ({children}: any) =>
                 ErrorBoundary.adapter(children, onError);

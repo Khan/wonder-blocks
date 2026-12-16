@@ -10,7 +10,7 @@ import * as ts from "typescript";
  *
  * This pin is required because TypeScript 6.0 changed the default `types` value
  * to `[]`, so the composite `build:types` step no longer auto-includes the
- * `@types/*` global type packages (`@types/node`, `@types/jest`, ...).
+ * `@types/*` global type packages (`@types/node`, `@types/react`, ...).
  *
  * `pnpm typecheck` (the root `tsconfig.json`) does NOT extend
  * `tsconfig-shared.json` and still auto-resolves every `@types/*` package, so a
@@ -54,6 +54,15 @@ const getTypesPackageNames = (): Array<string> => {
         .map((name) => name.slice("@types/".length));
 };
 
+/**
+ * Entries in the pinned list that aren't `@types/*` packages.
+ */
+const NON_TYPES_PACKAGE_ENTRIES = [
+    // Our own type package in `types/rstest/`: the test globals (`describe`,
+    // `it`, `expect`, `rs`, ...) and our custom matchers.
+    "rstest",
+];
+
 describe("packages/tsconfig-shared.json `types`", () => {
     it("lists exactly the repo's `@types/*` dependencies", () => {
         // Arrange
@@ -62,7 +71,9 @@ describe("packages/tsconfig-shared.json `types`", () => {
         // Act
         const actual = readPinnedTypes(
             path.join(repoRoot, "packages", "tsconfig-shared.json"),
-        ).sort();
+        )
+            .filter((name) => !NON_TYPES_PACKAGE_ENTRIES.includes(name))
+            .sort();
 
         // Assert
         // If this fails, add the missing `@types/*` package(s) to the `types`

@@ -124,7 +124,7 @@ describe("DismissButton", () => {
     describe("Event handling", () => {
         it("should call onClick when button is clicked", async () => {
             // Arrange
-            const mockOnClick = jest.fn();
+            const mockOnClick = rs.fn();
             render(<DismissButton onClick={mockOnClick} aria-label="Close" />);
 
             // Act
@@ -137,7 +137,7 @@ describe("DismissButton", () => {
 
         it("should call onClick with event parameter", async () => {
             // Arrange
-            const mockOnClick = jest.fn();
+            const mockOnClick = rs.fn();
             render(<DismissButton onClick={mockOnClick} aria-label="Close" />);
 
             // Act
@@ -163,7 +163,7 @@ describe("DismissButton", () => {
 
         it("should support keyboard activation with Enter", async () => {
             // Arrange
-            const mockOnClick = jest.fn();
+            const mockOnClick = rs.fn();
             render(<DismissButton onClick={mockOnClick} aria-label="Close" />);
 
             // Act
@@ -177,7 +177,7 @@ describe("DismissButton", () => {
 
         it("should support keyboard activation with Space", async () => {
             // Arrange
-            const mockOnClick = jest.fn();
+            const mockOnClick = rs.fn();
             render(<DismissButton onClick={mockOnClick} aria-label="Close" />);
 
             // Act

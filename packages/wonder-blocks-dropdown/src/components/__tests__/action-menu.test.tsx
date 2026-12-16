@@ -11,9 +11,9 @@ import SeparatorItem from "../separator-item";
 import ActionMenu from "../action-menu";
 
 describe("ActionMenu", () => {
-    const onClick = jest.fn();
-    const onToggle = jest.fn();
-    const onChange = jest.fn();
+    const onClick = rs.fn();
+    const onToggle = rs.fn();
+    const onChange = rs.fn();
 
     it("opens the menu on mouse click", async () => {
         // Arrange
@@ -144,7 +144,7 @@ describe("ActionMenu", () => {
 
     it("triggers actions", async () => {
         // Arrange
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         render(
             <ActionMenu
                 menuText={"Action menu!"}
@@ -173,7 +173,7 @@ describe("ActionMenu", () => {
 
     it("toggles select items", async () => {
         // Arrange
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         render(
             <ActionMenu
                 menuText={"Action menu!"}
@@ -200,7 +200,7 @@ describe("ActionMenu", () => {
 
     it("deselects selected OptionItems", async () => {
         // Arrange
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         render(
             <ActionMenu
                 menuText={"Action menu!"}
@@ -254,7 +254,7 @@ describe("ActionMenu", () => {
 
     it("works with extra selected values", async () => {
         // Arrange
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         render(
             <ActionMenu
                 menuText={"Action menu!"}
@@ -375,7 +375,7 @@ describe("ActionMenu", () => {
 
         it("opens the menu when the parent updates its state", async () => {
             // Arrange
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             render(<ControlledComponent onToggle={onToggleMock} />);
 
             // Act
@@ -386,7 +386,7 @@ describe("ActionMenu", () => {
         });
 
         it("closes the menu when the parent updates its state", async () => {
-            const onToggleMock = jest.fn();
+            const onToggleMock = rs.fn();
             render(<ControlledComponent onToggle={onToggleMock} />);
 
             // Act
@@ -432,7 +432,7 @@ describe("ActionMenu", () => {
                     onChange={onChange}
                     selectedValues={[]}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <ActionItem label="Action" onClick={onClick} />
@@ -462,7 +462,7 @@ describe("ActionMenu", () => {
                             <IconButton
                                 aria-label="Search"
                                 icon={magnifyingGlassIcon}
-                                onClick={jest.fn()}
+                                onClick={rs.fn()}
                             />
                         )}
                     >
@@ -494,7 +494,7 @@ describe("ActionMenu", () => {
                         <IconButton
                             aria-label="Search"
                             icon={magnifyingGlassIcon}
-                            onClick={jest.fn()}
+                            onClick={rs.fn()}
                         />
                     )}
                 >
@@ -515,7 +515,7 @@ describe("ActionMenu", () => {
 
         it("calls the custom onClick handler", async () => {
             // Arrange
-            const onClickMock = jest.fn();
+            const onClickMock = rs.fn();
 
             render(
                 <ActionMenu
@@ -593,7 +593,7 @@ describe("ActionMenu", () => {
                     onChange={onChange}
                     selectedValues={[]}
                     opener={({text}: any) => (
-                        <button onClick={jest.fn()} data-testid="custom-opener">
+                        <button onClick={rs.fn()} data-testid="custom-opener">
                             {text}
                         </button>
                     )}
@@ -1191,7 +1191,7 @@ describe("ActionMenu", () => {
                     menuText={"Action menu!"}
                     dropdownId={dropdownId}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <ActionItem label="Action" onClick={onClick} />
@@ -1214,7 +1214,7 @@ describe("ActionMenu", () => {
                 <ActionMenu
                     menuText={"Action menu!"}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <ActionItem label="Action" onClick={onClick} />
@@ -1255,7 +1255,7 @@ describe("ActionMenu", () => {
                     menuText={"Action menu!"}
                     onChange={onChange}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <ActionItem label="Action" onClick={onClick} />
@@ -1309,7 +1309,7 @@ describe("ActionMenu", () => {
                     menuText={"Action menu!"}
                     onChange={onChange}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <ActionItem label="Action" onClick={onClick} />
@@ -1330,7 +1330,7 @@ describe("ActionMenu", () => {
                     menuText={"Action menu!"}
                     onChange={onChange}
                     opener={() => (
-                        <button aria-label="Search" onClick={jest.fn()} />
+                        <button aria-label="Search" onClick={rs.fn()} />
                     )}
                 >
                     <ActionItem label="Action" onClick={onClick} />

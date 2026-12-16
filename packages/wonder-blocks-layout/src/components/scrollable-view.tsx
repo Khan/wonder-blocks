@@ -1,12 +1,10 @@
 import * as React from "react";
-import {StyleSheet} from "aphrodite";
 
 import type {AriaProps, StyleType} from "@khanacademy/wonder-blocks-core";
 import {View} from "@khanacademy/wonder-blocks-core";
-import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
-import {focusStyles} from "@khanacademy/wonder-blocks-styles";
 
 import {useScrollOverflow} from "../hooks/use-scroll-overflow";
+import styles from "./scrollable-view.module.css";
 
 type Props = Omit<AriaProps, "aria-label" | "aria-labelledby"> & {
     /**
@@ -14,7 +12,10 @@ type Props = Omit<AriaProps, "aria-label" | "aria-labelledby"> & {
      * focusable while its content overflows, give it a name that describes
      * its content, so screen readers can announce it when it's focused.
      *
-     * While the content overflows, a labeled view is exposed as a `region`.
+     * The name is only applied while the view is focusable (its content
+     * overflows) or when it has a `role`, so a view whose content fits
+     * doesn't repeat the name of the element around it. While the content
+     * overflows, a labeled view is exposed as a `region`.
      */
     "aria-label"?: string;
     /**
@@ -72,7 +73,15 @@ type Props = Omit<AriaProps, "aria-label" | "aria-labelledby"> & {
  */
 const ScrollableView = React.forwardRef<HTMLElement, Props>(
     function ScrollableView(
-        {children, role, style, testId, ...ariaProps}: Props,
+        {
+            children,
+            role,
+            style,
+            testId,
+            "aria-label": ariaLabel,
+            "aria-labelledby": ariaLabelledBy,
+            ...ariaProps
+        }: Props,
         forwardedRef,
     ) {
         // Store the element in state (instead of a ref) so the overflow
@@ -105,6 +114,15 @@ const ScrollableView = React.forwardRef<HTMLElement, Props>(
         // The view is only keyboard focusable (and needs a name) while its
         // content overflows, or while it has focus.
         const isFocusable = isOverflowingVertically || isFocused;
+        const isLabeled = !!(ariaLabel || ariaLabelledBy);
+        // Only name the view while it can be focused (or when it has an
+        // explicit role). Otherwise it's a plain container, and its name
+        // would only repeat the name of what's around it (e.g. a popover's
+        // dialog).
+        const labelProps =
+            isFocusable || role
+                ? {"aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy}
+                : undefined;
 
         React.useLayoutEffect(() => {
             element?.style.setProperty(
@@ -120,18 +138,13 @@ const ScrollableView = React.forwardRef<HTMLElement, Props>(
         return (
             <View
                 {...ariaProps}
+                {...labelProps}
                 // Expose a labeled view as a region while it's focusable, so
                 // screen readers announce its name when it's focused (an
                 // `aria-label` on an element without a role isn't reliably
                 // announced). When its content fits, it isn't a tab stop, so
                 // it doesn't add an extra landmark either.
-                role={
-                    role ??
-                    (isFocusable &&
-                    (ariaProps["aria-label"] || ariaProps["aria-labelledby"])
-                        ? "region"
-                        : undefined)
-                }
+                role={role ?? (isFocusable && isLabeled ? "region" : undefined)}
                 ref={handleRef}
                 testId={testId}
                 style={[
@@ -168,68 +181,7 @@ ScrollableView.displayName = "ScrollableView";
 
 export default ScrollableView;
 
-// CSS custom properties used to show/hide each fade.
+// CSS custom properties used to show/hide each fade. Keep these in sync with
+// the names read in `scrollable-view.module.css`.
 const FADE_TOP_OPACITY = "--wb-scrollable-view-fade-top-opacity";
 const FADE_BOTTOM_OPACITY = "--wb-scrollable-view-fade-bottom-opacity";
-
-// The fades blend the content into the background.
-const fadeColor = semanticColor.core.background.base.default;
-const fadeSize = sizing.size_480;
-
-/**
- * A fade overlay that sticks to the top or bottom edge of the scrollable
- * view. It's drawn with a pseudo-element that doesn't take up space (its
- * negative margin cancels out its size) and doesn't capture clicks.
- */
-const fadeOverlay = {
-    content: "''",
-    display: "block",
-    position: "sticky",
-    flexShrink: 0,
-    blockSize: fadeSize,
-    pointerEvents: "none",
-    // Render the fade above the content.
-    zIndex: 1,
-} as const;
-
-const styles = StyleSheet.create({
-    scrollableView: {
-        // Scroll the content when it doesn't fit in the available space
-        // (e.g. on small screens or at high zoom levels).
-        overflowY: "auto",
-        // Don't let the browser adjust the scroll position when the content
-        // changes (e.g. when the fades are rendered).
-        overflowAnchor: "none",
-        // Keep focused elements (and anything scrolled into view) clear of the
-        // fades, so they aren't hidden under them.
-        scrollPaddingBlock: fadeSize,
-        ...focusStyles.focus,
-    },
-    /**
-     * Fades at the top and bottom edges that hint that there's more content
-     * to scroll to. Each fade is only visible (via its opacity custom
-     * property) when there's content past that edge.
-     */
-    fades: {
-        "::before": {
-            ...fadeOverlay,
-            insetBlockStart: 0,
-            marginBlockEnd: `calc(-1 * ${fadeSize})`,
-            background: `linear-gradient(to bottom, ${fadeColor}, transparent)`,
-            // Match the view's rounded corners (if any).
-            borderStartStartRadius: "inherit",
-            borderStartEndRadius: "inherit",
-            opacity: `var(${FADE_TOP_OPACITY}, 0)`,
-        },
-        "::after": {
-            ...fadeOverlay,
-            insetBlockEnd: 0,
-            marginBlockStart: `calc(-1 * ${fadeSize})`,
-            background: `linear-gradient(to top, ${fadeColor}, transparent)`,
-            // Match the view's rounded corners (if any).
-            borderEndStartRadius: "inherit",
-            borderEndEndRadius: "inherit",
-            opacity: `var(${FADE_BOTTOM_OPACITY}, 0)`,
-        },
-    },
-});

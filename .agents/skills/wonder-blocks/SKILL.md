@@ -4,7 +4,8 @@ description: >
   Implements user interfaces using the Wonder Blocks (WB) design system — Khan Academy's
   React component library. Use this skill whenever the user asks you to build, modify,
   or review UI components; wants to use or map WB tokens for colors/spacing/typography
-  (including translating Figma designs to WB components and tokens); or asks how
+  (including translating Figma designs to WB components and tokens, or adding new
+  tokens to `wonder-blocks-tokens`); or asks how
   to do something "the Wonder Blocks way". If the user is building any kind of
   form, layout, modal, button, dropdown, or typography treatment in a WB-enabled
   codebase, this skill applies — even if they don't explicitly say "Wonder Blocks".
@@ -15,8 +16,9 @@ description: >
 # Wonder Blocks UI Implementation
 
 Wonder Blocks is Khan Academy's React component library (`@khanacademy/wonder-blocks-*`).
-All components are TypeScript-friendly, use aphrodite for styling, and follow WAI-ARIA
-accessibility patterns.
+All components are TypeScript-friendly, ship their own CSS, accept aphrodite styles
+through their `style` props (kept temporarily, until consumers are converted to CSS
+Modules), and follow WAI-ARIA accessibility patterns.
 
 ## Implementation workflow
 
@@ -29,8 +31,8 @@ If the Figma MCP or WB Storybook MCP is used, use each for its purpose:
 If the WB Storybook MCP is not available, refer to the type definitions for WB components
 to learn more about the API.
 
-> **IMPORTANT:** This skill is required even when similar patterns already exist in the
-> codebase. Do not skip it because you found a nearby file to copy from.
+> Follow this skill even when nearby code shows a different pattern: existing code
+> can predate current conventions (deprecated components or tokens, for example).
 
 ---
 
@@ -64,12 +66,35 @@ to learn more about the API.
 | `wonder-blocks-tabs` | `ResponsiveTabs`, `ResponsiveNavigationTabs` |
 | `wonder-blocks-toolbar` | `Toolbar` |
 | `wonder-blocks-tooltip` | `Tooltip`, `TooltipContent` |
+| `wonder-blocks-floating` | `Floating` (low-level, see Components) |
 | `wonder-blocks-theming` | Theme providers |
 | `wonder-blocks-styles` | Global style helpers like `focusStyles` |
 
+## Loading Wonder Blocks CSS
+
+WB components are styled with CSS Modules. Each package's JS entry imports its own
+stylesheet (`import "./index.css"`), so the app has to load that CSS:
+
+- The bundler must handle `.css` imported from `node_modules` (e.g. `css-loader` in
+  rspack/webpack; Vite handles it out of the box).
+- The page must declare the cascade layer order (including `shared`, where all WB
+  rules live) before any WB CSS loads.
+- Test runners must map `.css` imports to a no-op mock. Class names don't change.
+
+WB rules are in `@layer shared`, so unlayered app styles (including aphrodite styles
+passed through `style`) always win over WB styles, in every state (hover, press,
+focus). See the
+[CSS setup](https://khan.github.io/wonder-blocks/?path=/docs/get-started-css-setup--docs)
+guide for the full setup.
+
 ## Styling with aphrodite
 
-WB uses aphrodite for scoped CSS. Never use inline style objects for complex styles —
+This section is about styling app code. Inside the Wonder Blocks repo, component styles
+are written as CSS Modules instead (see `__docs__/styling-wonder-blocks-components.mdx`). Apps keep
+using aphrodite for now: it's supported temporarily, until consumers are converted to
+CSS Modules.
+
+App code uses aphrodite for scoped CSS. Never use inline style objects for complex styles —
 define them with `StyleSheet.create` so they're type-safe and mergeable.
 
 ```tsx
@@ -119,6 +144,11 @@ const Example = () => (
 ## Design tokens
 
 Always reach for tokens rather than hardcoded values. The two main namespaces:
+
+> When adding or renaming tokens in the Wonder Blocks repo (e.g. new
+> `semanticColor` tokens from Figma), read `./references/adding-tokens.md` for
+> working with design, naming, where values go across themes, and the docs
+> checklist.
 
 **`semanticColor`** — the right choice for most UI work. Tokens like
 `semanticColor.core.background.base.default`, `semanticColor.core.foreground.neutral.strong`,
@@ -266,6 +296,7 @@ import {Card} from "@khanacademy/wonder-blocks-card";
   - Strut, Spring
   - LabelXSmall, LabelSmall, LabelMedium, LabelLarge, HeadingXSmall, HeadingSmall, HeadingMedium, HeadingLarge, Body, BodySerif, BodySerifBlock, BodyMonospace, Tagline, Title, Caption, Footnote
   - LabeledTextField
+- Don't use `Floating` (`wonder-blocks-floating`) directly for tooltips, popovers, menus or selects. Use `Tooltip`, `Popover`, or `SingleSelect` / `MultiSelect` / `ActionMenu` / `Combobox` from `wonder-blocks-dropdown` instead: they already handle positioning, focus, keyboard and ARIA wiring. `Floating` is the low-level building block those components use. Only reach for it when none of them fit, and prompt the user to check with the #wonder-blocks team first.
 - When using Wonder Blocks components, prioritize using props rather than using custom styles to override behaviours. Custom styles for layout purposes such as `margin`, `padding` or `gap` are acceptable.
 - If there is something that the Wonder Blocks component does not currently support, pause and prompt the user to reach out to the #wonder-blocks team to let them know of this limitation. Do this instead of implementing a custom component by default.
 

@@ -3,6 +3,7 @@ import {render, screen} from "@testing-library/react";
 import * as ReactRouterDOM from "react-router-dom";
 import * as ReactRouterDOMV5Compat from "react-router-dom-v5-compat";
 
+import {FloatingReferenceAttributeName} from "@khanacademy/wonder-blocks-core";
 import {Heading} from "@khanacademy/wonder-blocks-typography";
 import {PhosphorIcon} from "@khanacademy/wonder-blocks-icon";
 
@@ -11,13 +12,32 @@ import ActionItem from "../action-item";
 import OptionItem from "../option-item";
 import SeparatorItem from "../separator-item";
 
-jest.mock("react-router-dom", () => ({
+rs.mock("react-router-dom", () => ({
     __esModule: true,
-    ...jest.requireActual("react-router-dom"),
-    Link: jest.fn().mockReturnValue(<a href="/link">some link</a>),
+    ...rs.requireActual("react-router-dom"),
+    Link: rs.fn().mockReturnValue(<a href="/link">some link</a>),
 }));
 
 describe("ActionItem", () => {
+    it("should apply the floating reference attribute to its root element", () => {
+        // Arrange
+
+        // Act
+        render(
+            <ActionItem
+                label="Example"
+                onClick={() => {}}
+                {...{[FloatingReferenceAttributeName]: "anchor-id"}}
+            />,
+        );
+
+        // Assert
+        expect(screen.getByRole("menuitem")).toHaveAttribute(
+            FloatingReferenceAttributeName,
+            "anchor-id",
+        );
+    });
+
     it("should render with disabled styles", () => {
         // Arrange
 
@@ -46,7 +66,7 @@ describe("ActionItem", () => {
     // appears to not be mockable, it's an object instead of a function.
     it.skip("should render a Link if there's a router", () => {
         // Arrange
-        const linkSpy = jest.spyOn(ReactRouterDOMV5Compat, "Link");
+        const linkSpy = rs.spyOn(ReactRouterDOMV5Compat, "Link");
 
         // Act
         render(
@@ -96,6 +116,35 @@ describe("ActionItem", () => {
         expect(screen.getByRole("heading")).toBeInTheDocument();
     });
 
+    it("should allow passing a DOM element as a custom label", () => {
+        // Arrange
+
+        // Act
+        render(<ActionItem label={<span>A span as an item</span>} />);
+
+        // Assert
+        expect(screen.getByText("A span as an item")).toBeInTheDocument();
+    });
+
+    it("should apply the label styles to a DOM element label as a class", () => {
+        // Arrange
+
+        // Act
+        render(
+            <ActionItem
+                label={<span className="custom">A span as an item</span>}
+            />,
+        );
+
+        // Assert
+        // CSS Module class names aren't hashed in unit tests, so the label
+        // class from `action-item.module.css` is `label`.
+        expect(screen.getByText("A span as an item")).toHaveClass(
+            "label",
+            "custom",
+        );
+    });
+
     it("should apply aria-current if active is true", () => {
         // Arrange
 
@@ -136,7 +185,7 @@ describe("ActionItem", () => {
             <ActionItem
                 label="ActionItem"
                 aria-label="ActionItem aria-label"
-                onClick={jest.fn()}
+                onClick={rs.fn()}
             />,
         );
 

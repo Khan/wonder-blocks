@@ -8,8 +8,8 @@ import ScrollableView from "../scrollable-view";
  * overflows (or not).
  */
 const mockOverflow = (element: HTMLElement, overflowing: boolean) => {
-    jest.spyOn(element, "clientHeight", "get").mockReturnValue(100);
-    jest.spyOn(element, "scrollHeight", "get").mockReturnValue(
+    rs.spyOn(element, "clientHeight", "get").mockReturnValue(100);
+    rs.spyOn(element, "scrollHeight", "get").mockReturnValue(
         overflowing ? 200 : 100,
     );
 };
@@ -19,12 +19,12 @@ describe("ScrollableView", () => {
 
     beforeEach(() => {
         resizeCallback = undefined;
-        window.ResizeObserver = jest.fn().mockImplementation((callback) => {
+        window.ResizeObserver = rs.fn().mockImplementation((callback) => {
             resizeCallback = callback;
             return {
-                observe: jest.fn(),
-                unobserve: jest.fn(),
-                disconnect: jest.fn(),
+                observe: rs.fn(),
+                unobserve: rs.fn(),
+                disconnect: rs.fn(),
             };
         });
     });
@@ -129,18 +129,83 @@ describe("ScrollableView", () => {
     it("should apply the ARIA props to the scrollable element", () => {
         // Arrange
         render(
-            <ScrollableView aria-label="Terms and conditions">
+            <ScrollableView
+                aria-label="Terms and conditions"
+                aria-describedby="terms-description"
+                testId="scrollable-view"
+            >
+                <span>Some content</span>
+            </ScrollableView>,
+        );
+        mockOverflow(screen.getByTestId("scrollable-view"), true);
+
+        // Act
+        triggerResize();
+
+        // Assert
+        expect(screen.getByLabelText("Terms and conditions")).toHaveAttribute(
+            "aria-describedby",
+            "terms-description",
+        );
+    });
+
+    it("should not apply the name when the content fits", () => {
+        // Arrange
+        render(
+            <ScrollableView
+                aria-label="Terms and conditions"
+                testId="scrollable-view"
+            >
+                <span>Some content</span>
+            </ScrollableView>,
+        );
+        mockOverflow(screen.getByTestId("scrollable-view"), false);
+
+        // Act
+        triggerResize();
+
+        // Assert
+        expect(screen.getByTestId("scrollable-view")).not.toHaveAttribute(
+            "aria-label",
+        );
+    });
+
+    it("should not apply aria-labelledby when the content fits", () => {
+        // Arrange
+        render(
+            <ScrollableView
+                aria-labelledby="terms-title"
+                testId="scrollable-view"
+            >
+                <span>Some content</span>
+            </ScrollableView>,
+        );
+        mockOverflow(screen.getByTestId("scrollable-view"), false);
+
+        // Act
+        triggerResize();
+
+        // Assert
+        expect(screen.getByTestId("scrollable-view")).not.toHaveAttribute(
+            "aria-labelledby",
+        );
+    });
+
+    it("should apply the name when it has a role, even if the content fits", () => {
+        // Arrange
+        render(
+            <ScrollableView role="group" aria-label="Terms and conditions">
                 <span>Some content</span>
             </ScrollableView>,
         );
 
         // Act
-        const scrollableView = screen.getByLabelText("Terms and conditions");
+        const group = screen.getByRole("group", {
+            name: "Terms and conditions",
+        });
 
         // Assert
-        expect(scrollableView).toContainElement(
-            screen.getByText("Some content"),
-        );
+        expect(group).toContainElement(screen.getByText("Some content"));
     });
     it("should be exposed as a region when it's labeled and the content overflows", () => {
         // Arrange

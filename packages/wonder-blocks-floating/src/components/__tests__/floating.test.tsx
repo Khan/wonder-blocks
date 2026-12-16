@@ -1,5 +1,5 @@
 import * as React from "react";
-import {render, screen, waitFor} from "@testing-library/react";
+import {render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import Floating from "../floating";
@@ -35,6 +35,10 @@ const ForwardRefTrigger = React.forwardRef<
 });
 
 describe("Floating", () => {
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
     describe("rendering", () => {
         it("should render the trigger element", () => {
             // Arrange
@@ -226,7 +230,7 @@ describe("Floating", () => {
 
         it("should not inject a ref into a trigger that can't receive one", () => {
             // Arrange
-            const consoleErrorSpy = jest
+            const consoleErrorSpy = rs
                 .spyOn(console, "error")
                 .mockImplementation(() => {});
 
@@ -266,7 +270,7 @@ describe("Floating", () => {
 
         it("should warn when the trigger doesn't spread the props it is given", () => {
             // Arrange
-            const consoleWarnSpy = jest
+            const consoleWarnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
             // Without the injected props there is no way to find the trigger's
@@ -323,6 +327,71 @@ describe("Floating", () => {
             expect(
                 screen.getByRole("button", {name: "Trigger"}),
             ).toHaveAttribute("data-wb-floating-reference");
+        });
+
+        it("should prefer the element the props are spread onto over the element the ref is attached to", async () => {
+            // Arrange
+            const rootTop = 100;
+            const innerInputTop = 400;
+            const height = 20;
+            const SwitchLikeTrigger = React.forwardRef<
+                HTMLInputElement,
+                {children?: React.ReactNode}
+            >((props, ref) => (
+                <div {...props} data-testid="root">
+                    <input ref={ref} aria-label="Inner input" />
+                </div>
+            ));
+            rs.spyOn(
+                Element.prototype,
+                "getBoundingClientRect",
+            ).mockImplementation(function (this: Element) {
+                const top =
+                    this.getAttribute("data-testid") === "root"
+                        ? rootTop
+                        : this.tagName === "INPUT"
+                          ? innerInputTop
+                          : 0;
+                return {
+                    x: 0,
+                    y: top,
+                    top,
+                    left: 0,
+                    right: 100,
+                    bottom: top + height,
+                    width: 100,
+                    height,
+                    toJSON: () => {},
+                };
+            });
+
+            // Act
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    placement="bottom"
+                    offset={0}
+                    flip={false}
+                    shift={false}
+                    hide={false}
+                    showArrow={false}
+                    testId="floating"
+                >
+                    <SwitchLikeTrigger />
+                </Floating>,
+            );
+
+            // Assert
+            // The root gets the attribute and the inner input gets the ref, so
+            // checking for the attribute wouldn't tell which one Floating
+            // anchors to. Its position does: it's placed below the root
+            // (rootTop), not below the inner input (innerInputTop).
+            await waitFor(() => {
+                expect(screen.getByTestId("floating").style.transform).toBe(
+                    `translate(50px, ${rootTop + height}px)`,
+                );
+            });
         });
 
         it("should keep the reference element of each instance independent when multiple are open", async () => {
@@ -399,10 +468,56 @@ describe("Floating", () => {
     });
 
     describe("Props", () => {
+        it("should call onMouseEnter when the pointer enters the floating element", async () => {
+            // Arrange
+            const onMouseEnter = rs.fn();
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    focusManagerEnabled={false}
+                    onMouseEnter={onMouseEnter}
+                    testId="floating"
+                >
+                    <button>Trigger</button>
+                </Floating>,
+            );
+
+            // Act
+            await userEvent.hover(await screen.findByTestId("floating"));
+
+            // Assert
+            expect(onMouseEnter).toHaveBeenCalledTimes(1);
+        });
+
+        it("should call onMouseLeave when the pointer leaves the floating element", async () => {
+            // Arrange
+            const onMouseLeave = rs.fn();
+            render(
+                <Floating
+                    content="Floating content"
+                    open={true}
+                    focusManagerEnabled={false}
+                    onMouseLeave={onMouseLeave}
+                    testId="floating"
+                >
+                    <button>Trigger</button>
+                </Floating>,
+            );
+            const floating = await screen.findByTestId("floating");
+            await userEvent.hover(floating);
+
+            // Act
+            await userEvent.unhover(floating);
+
+            // Assert
+            expect(onMouseLeave).toHaveBeenCalledTimes(1);
+        });
+
         describe("onOpenChange", () => {
             it("should call onOpenChange when open prop changes", async () => {
                 // Arrange
-                const onOpenChange = jest.fn();
+                const onOpenChange = rs.fn();
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(false);
                     return (
@@ -432,7 +547,7 @@ describe("Floating", () => {
 
             it("should call onOpenChange with false when the floating content is closed", async () => {
                 // Arrange
-                const onOpenChange = jest.fn();
+                const onOpenChange = rs.fn();
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(false);
                     return (
@@ -563,6 +678,316 @@ describe("Floating", () => {
             });
         });
 
+        describe("id", () => {
+            it("should add the id to the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        id="floating-id"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const content = screen.getByText("Floating content");
+
+                // Assert
+                expect(content).toHaveAttribute("id", "floating-id");
+            });
+        });
+
+        describe("role", () => {
+            it("should add the role to the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const floating = screen.getByRole("tooltip");
+
+                // Assert
+                expect(floating).toHaveTextContent("Floating content");
+            });
+
+            it("should include the arrow in the element with the role", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                        testId="floating"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const floating = screen.getByRole("tooltip");
+
+                // Assert
+                expect(
+                    within(floating).getByTestId("floating-arrow"),
+                ).toBeInTheDocument();
+            });
+        });
+
+        describe("role wiring", () => {
+            it("should describe the trigger with the tooltip while it is open", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAccessibleDescription("Floating content");
+            });
+
+            it("should point the trigger's aria-describedby at a custom id", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                        id="floating-id"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute(
+                    "aria-describedby",
+                    "floating-id",
+                );
+            });
+
+            it("should not describe the trigger while the tooltip is closed", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="tooltip"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).not.toHaveAttribute("aria-describedby");
+            });
+
+            it("should mark the trigger as controlling the open dialog", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="dialog"
+                        id="floating-id"
+                        aria-label="Floating dialog"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute("aria-controls", "floating-id");
+            });
+
+            it.each([
+                [true, "true"],
+                [false, "false"],
+            ])(
+                "should set aria-expanded on the trigger when open is %s",
+                (open, expected) => {
+                    // Arrange
+                    render(
+                        <Floating
+                            content="Floating content"
+                            open={open}
+                            role="dialog"
+                            aria-label="Floating dialog"
+                        >
+                            <button>Trigger</button>
+                        </Floating>,
+                    );
+
+                    // Act
+                    const trigger = screen.getByRole("button", {
+                        name: "Trigger",
+                    });
+
+                    // Assert
+                    expect(trigger).toHaveAttribute("aria-expanded", expected);
+                },
+            );
+
+            it("should mark the trigger as opening a dialog", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="dialog"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute("aria-haspopup", "dialog");
+            });
+
+            it("should not set aria-controls while the dialog is closed", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="dialog"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).not.toHaveAttribute("aria-controls");
+            });
+
+            it("should label the floating element", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content={<h2 id="floating-title">Floating title</h2>}
+                        open={true}
+                        role="dialog"
+                        aria-labelledby="floating-title"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const dialog = screen.getByRole("dialog");
+
+                // Assert
+                expect(dialog).toHaveAccessibleName("Floating title");
+            });
+
+            it("should keep the trigger's own aria-describedby while the tooltip is closed", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={false}
+                        role="tooltip"
+                    >
+                        <button aria-describedby="help-id">Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute("aria-describedby", "help-id");
+            });
+
+            it("should add the tooltip to the trigger's own aria-describedby while it is open", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="tooltip"
+                        id="floating-id"
+                    >
+                        <button aria-describedby="help-id">Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).toHaveAttribute(
+                    "aria-describedby",
+                    "help-id floating-id",
+                );
+            });
+
+            it("should label a menu by its trigger when no label is provided", () => {
+                // Arrange
+                render(
+                    <Floating
+                        content="Floating content"
+                        open={true}
+                        role="menu"
+                    >
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const menu = screen.getByRole("menu");
+
+                // Assert
+                expect(menu).toHaveAccessibleName("Trigger");
+            });
+
+            it("should not add ARIA attributes to the trigger without a role", () => {
+                // Arrange
+                render(
+                    <Floating content="Floating content" open={true}>
+                        <button>Trigger</button>
+                    </Floating>,
+                );
+
+                // Act
+                const trigger = screen.getByRole("button", {name: "Trigger"});
+
+                // Assert
+                expect(trigger).not.toHaveAttribute("aria-expanded");
+            });
+        });
+
         describe("focusManagerEnabled", () => {
             it("should not move focus to the floating element when it is opened and focusManagerEnabled is false", () => {
                 // Arrange
@@ -678,7 +1103,7 @@ describe("Floating", () => {
         describe("dismissEnabled", () => {
             it("should not dismiss the floating element when dismissEnabled is false", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const {container} = render(
                     <Floating
@@ -707,7 +1132,7 @@ describe("Floating", () => {
 
             it("should dismiss the floating element when dismissEnabled is true", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
@@ -745,7 +1170,7 @@ describe("Floating", () => {
 
             it("should dismiss the floating element when the escape key is pressed", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
@@ -783,7 +1208,7 @@ describe("Floating", () => {
 
             it("should not dismiss the floating element when the escape key is pressed and dismissEnabled is false", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
 
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
@@ -822,7 +1247,7 @@ describe("Floating", () => {
         describe("onPlacementChange", () => {
             it("should call onPlacementChange with the resolved placement", async () => {
                 // Arrange
-                const onPlacementChange = jest.fn();
+                const onPlacementChange = rs.fn();
 
                 // Act
                 render(
@@ -850,7 +1275,7 @@ describe("Floating", () => {
             // Popover test suite, which consumes this prop.
             it("should not close the floating element when focus leaves it and closeOnFocusOut is false", async () => {
                 // Arrange
-                const onOpenChangeMock = jest.fn();
+                const onOpenChangeMock = rs.fn();
                 const ControlledFloating = () => {
                     const [open, setOpen] = React.useState(true);
                     return (

@@ -5,7 +5,7 @@ import {StyleSheet} from "aphrodite";
 import {Floating} from "@khanacademy/wonder-blocks-floating";
 import {border, semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {ScenariosLayout} from "../components/scenarios-layout";
-import {longText} from "../components/text-for-testing";
+import {longText, reallyLongText} from "../components/text-for-testing";
 import {View} from "@khanacademy/wonder-blocks-core";
 import {ScrollableView} from "@khanacademy/wonder-blocks-layout";
 import {Heading} from "@khanacademy/wonder-blocks-typography";
@@ -33,6 +33,11 @@ const styles = StyleSheet.create({
         // Keep the content at its natural size so it overflows (and scrolls)
         // instead of being squashed.
         flexShrink: 0,
+    },
+    // Content that is taller than the viewport, regardless of its size.
+    tallContent: {
+        padding: sizing.size_080,
+        minBlockSize: "100vh",
     },
     reference: {
         display: "inline-flex",
@@ -169,6 +174,30 @@ export const Scenarios: Story = {
                     floating: {
                         hide: true,
                         placement: "bottom",
+                        testId: "floating-hide-enabled",
+                    },
+                    scrollable: {
+                        y: 400,
+                        height: 600,
+                    },
+                },
+            },
+            {
+                // The floating element stays visible when it and the
+                // reference element together are taller than the viewport
+                // (not the scrolling container), so users can scroll through
+                // it (e.g. at high zoom levels).
+                name: "hide enabled and taller than the viewport",
+                props: {
+                    floating: {
+                        hide: true,
+                        placement: "bottom",
+                        content: (
+                            <View style={styles.tallContent}>
+                                {reallyLongText}
+                            </View>
+                        ),
+                        testId: "floating-taller-than-viewport",
                     },
                     scrollable: {
                         y: 400,
@@ -311,6 +340,23 @@ export const Scenarios: Story = {
             canvas.getByTestId("floating-size-enabled").offsetHeight,
         ).toBeLessThan(
             canvas.getByTestId("floating-size-disabled").offsetHeight,
+        );
+
+        // The `hide` middleware hides the floating element when the reference
+        // element is scrolled out of view. Waiting for it also ensures that
+        // positioning has run before checking the next scenario.
+        await waitFor(() =>
+            expect(canvas.getByTestId("floating-hide-enabled")).toHaveStyle({
+                visibility: "hidden",
+            }),
+        );
+
+        // Unless the floating and reference elements are taller than the
+        // viewport together.
+        await waitFor(() =>
+            expect(
+                canvas.getByTestId("floating-taller-than-viewport"),
+            ).toHaveStyle({visibility: "visible"}),
         );
     },
 };

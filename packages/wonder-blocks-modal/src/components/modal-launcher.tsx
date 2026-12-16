@@ -1,6 +1,5 @@
 import * as React from "react";
 import * as ReactDOM from "react-dom";
-import {StyleSheet} from "aphrodite";
 
 import {
     withActionScheduler,
@@ -8,14 +7,23 @@ import {
     SchedulePolicy,
     ClearPolicy,
 } from "@khanacademy/wonder-blocks-timing";
-import type {StyleType} from "@khanacademy/wonder-blocks-core";
+import {FloatingReferenceAttributeName} from "@khanacademy/wonder-blocks-core";
+import type {
+    FloatingReferenceProps,
+    StyleType,
+} from "@khanacademy/wonder-blocks-core";
 
 import FocusTrap from "./focus-trap";
 import ModalBackdrop from "./modal-backdrop";
 import ScrollDisabler from "./scroll-disabler";
 import type {ModalElement} from "../util/types";
+import {isFocusLost} from "../util/is-focus-lost";
 import ModalContext from "./modal-context";
+import styles from "./modal-launcher.module.css";
 
+// `FloatingReferenceProps` are applied to the element rendered by `children`
+// (the opener), so that the opener is the anchor of floating components (e.g.
+// `Tooltip`).
 type Props = Readonly<{
     /**
      * The modal to render.
@@ -29,6 +37,13 @@ type Props = Readonly<{
      *
      * Note: Don't call `closeModal` while rendering! It should be used to
      * respond to user intearction, like `onClick`.
+     *
+     * Note: When the modal changes while it's open (e.g. the steps of a
+     * multi-step flow), focus moves into the new dialog when its component
+     * type or `key` changes. If the steps use the same dialog component, give
+     * each step a different `key` (e.g. `<OnePaneDialog key="step-2" ... />`).
+     * Otherwise, React keeps the same dialog, and if the focused element is
+     * removed, focus is lost.
      */
     modal: ModalElement | ((props: {closeModal: () => void}) => ModalElement);
     /**
@@ -66,6 +81,10 @@ type Props = Readonly<{
      * when using this prop.  `onClose` should always be used and `children`
      * should never be used with this prop.  Not doing so will result in an
      * error being thrown.
+     *
+     * When `opened` changes from `true` to `false`, focus returns to
+     * `closedFocusId` or to the element that opened the modal. If focus has
+     * already moved to another element by then, it's left there.
      */
     opened?: boolean;
 
@@ -88,7 +107,8 @@ type Props = Readonly<{
      */
     children?: (arg1: {openModal: () => unknown}) => React.ReactNode;
 }> &
-    WithActionSchedulerProps;
+    WithActionSchedulerProps &
+    FloatingReferenceProps;
 
 /**
  * This component enables you to launch a modal, covering the screen.
@@ -118,6 +138,7 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
         schedule,
         styles: stylesProp,
         testId,
+        [FloatingReferenceAttributeName]: floatingReferenceId,
     } = props;
 
     const lastElementFocusedOutsideModalRef = React.useRef<HTMLElement | null>(
@@ -160,13 +181,21 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
         setOpened(true);
     }, [saveLastElementFocused]);
 
+    // Returns the element with the `closedFocusId` id, if there is one.
+    const getClosedFocusElement = React.useCallback((): HTMLElement | null => {
+        if (!closedFocusId) {
+            return null;
+        }
+        // eslint-disable-next-line import/no-deprecated
+        return ReactDOM.findDOMNode(
+            document.getElementById(closedFocusId),
+        ) as HTMLElement | null;
+    }, [closedFocusId]);
+
     const returnFocus = React.useCallback(() => {
         // Focus on the specified element after closing the modal.
         if (closedFocusId) {
-            // eslint-disable-next-line import/no-deprecated
-            const focusElement = ReactDOM.findDOMNode(
-                document.getElementById(closedFocusId),
-            ) as any;
+            const focusElement = getClosedFocusElement();
             if (focusElement) {
                 // Wait for the modal to leave the DOM before trying
                 // to focus on the specified element.
@@ -186,13 +215,38 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
                 lastElement.focus();
             });
         }
-    }, [closedFocusId, schedule]);
+    }, [closedFocusId, getClosedFocusElement, schedule]);
 
     const handleCloseModal = React.useCallback(() => {
         setOpened(false);
         onClose?.();
         returnFocus();
     }, [onClose, returnFocus]);
+
+    // Also return focus when the parent closes a controlled modal by setting
+    // `opened` to `false` without calling `closeModal`. Only do it if focus
+    // was lost, so we don't take focus away from an element that was focused
+    // in the meantime.
+    const prevControlledOpenedRef = React.useRef(controlledOpened);
+    React.useEffect(() => {
+        const wasOpened = prevControlledOpenedRef.current;
+        prevControlledOpenedRef.current = controlledOpened;
+        if (wasOpened === true && controlledOpened === false) {
+            // Wait for the modal to leave the DOM, and for anything else that
+            // moves focus at the same time, before checking whether focus was
+            // lost. Check and focus in the same frame, so nothing can move
+            // focus in between.
+            schedule.animationFrame(() => {
+                if (!isFocusLost()) {
+                    return;
+                }
+                const focusElement =
+                    getClosedFocusElement() ??
+                    lastElementFocusedOutsideModalRef.current;
+                focusElement?.focus();
+            });
+        }
+    }, [controlledOpened, getClosedFocusElement, schedule]);
 
     const renderModal = React.useCallback((): ModalElement => {
         if (typeof modal === "function") {
@@ -204,11 +258,19 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
         }
     }, [modal, handleCloseModal]);
 
-    const renderedChildren = children
+    const opener = children
         ? children({
               openModal,
           })
         : null;
+    // Pass the attribute that identifies a floating element's anchor along to
+    // the opener (when there's a single element to pass it to).
+    const renderedChildren =
+        floatingReferenceId && React.isValidElement(opener)
+            ? React.cloneElement(opener, {
+                  [FloatingReferenceAttributeName]: floatingReferenceId,
+              })
+            : opener;
 
     const {body} = document;
     if (!body) {
@@ -222,7 +284,7 @@ const ModalLauncher = (props: Props): React.ReactElement | null => {
                 ReactDOM.createPortal(
                     /* We need the container View that FocusTrap creates to be at the
                        correct z-index so that it'll be above the global nav in webapp. */
-                    <FocusTrap style={styles.container}>
+                    <FocusTrap style={[styles.root, styles.container]}>
                         <ModalBackdrop
                             initialFocusId={initialFocusId}
                             testId={testId}
@@ -281,16 +343,5 @@ const ModalLauncherKeypressListener = ({
 
     return null;
 };
-
-const styles = StyleSheet.create({
-    container: {
-        // This z-index is copied from the Khan Academy webapp.
-        //
-        // TODO(mdr): Should we keep this in a constants file somewhere? Or
-        //     not hardcode it at all, and provide it to Wonder Blocks via
-        //     configuration?
-        zIndex: 1080,
-    },
-});
 
 export default withActionScheduler(ModalLauncher);

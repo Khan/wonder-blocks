@@ -4,10 +4,10 @@ import {clearMessages} from "../clear-messages";
 
 describe("Announcer.clearMessages", () => {
     beforeAll(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
     afterAll(() => {
-        jest.useRealTimers();
+        rs.useRealTimers();
     });
     test("empties a targeted live region element by IDREF", async () => {
         // ARRANGE
@@ -20,14 +20,14 @@ describe("Announcer.clearMessages", () => {
             initialTimeout: 0,
             debounceThreshold: 0,
         });
-        jest.advanceTimersByTime(0);
+        rs.advanceTimersByTime(0);
         await Promise.resolve();
 
         const region1 = screen.getByTestId("wbARegion-polite1");
 
         const announcement1Id = await announcement1IdPromise;
 
-        jest.advanceTimersByTime(0);
+        rs.advanceTimersByTime(0);
         await Promise.resolve();
 
         expect(region1).toHaveTextContent(message1);
@@ -41,7 +41,7 @@ describe("Announcer.clearMessages", () => {
 
         const region2 = screen.getByTestId("wbARegion-polite0");
 
-        jest.advanceTimersByTime(0);
+        rs.advanceTimersByTime(0);
 
         // ASSERT
         await waitFor(() => {
@@ -62,7 +62,7 @@ describe("Announcer.clearMessages", () => {
             debounceThreshold: 0,
         });
 
-        jest.advanceTimersByTime(250);
+        rs.advanceTimersByTime(250);
 
         const region1 = screen.queryByTestId("wbARegion-polite1");
         expect(region1).toHaveTextContent(message1);
@@ -72,7 +72,7 @@ describe("Announcer.clearMessages", () => {
             initialTimeout: 0,
             debounceThreshold: 0,
         });
-        jest.advanceTimersByTime(250);
+        rs.advanceTimersByTime(250);
         const region2 = screen.getByTestId("wbARegion-polite0");
         expect(region2).toHaveTextContent(message2);
 
@@ -82,7 +82,7 @@ describe("Announcer.clearMessages", () => {
             initialTimeout: 0,
             debounceThreshold: 0,
         });
-        jest.advanceTimersByTime(250);
+        rs.advanceTimersByTime(250);
         const region3 = screen.getByTestId("wbARegion-assertive1");
         expect(region3).toHaveTextContent(message1);
 

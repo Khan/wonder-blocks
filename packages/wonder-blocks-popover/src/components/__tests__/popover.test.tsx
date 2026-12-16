@@ -24,7 +24,7 @@ describe("Popover", () => {
         // doesn't treat the anchor as hidden. jsdom reports zero-size rects for
         // every element, which would otherwise cause the popover to render with
         // `visibility: hidden` (making role-based queries fail).
-        Element.prototype.getBoundingClientRect = jest.fn(() => ({
+        Element.prototype.getBoundingClientRect = rs.fn(() => ({
             width: 300,
             height: 50,
             top: 100,
@@ -172,23 +172,27 @@ describe("Popover", () => {
     });
 
     describe("when the content overflows", () => {
-        let scrollHeightSpy: jest.SpyInstance;
-        let clientHeightSpy: jest.SpyInstance;
+        let scrollHeightSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "scrollHeight">
+        >;
+        let clientHeightSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "clientHeight">
+        >;
 
         beforeEach(() => {
             // ResizeObserver is not available in jsdom, and it's needed to
             // track the overflow.
-            window.ResizeObserver = jest.fn().mockImplementation(() => ({
-                observe: jest.fn(),
-                unobserve: jest.fn(),
-                disconnect: jest.fn(),
+            window.ResizeObserver = rs.fn().mockImplementation(() => ({
+                observe: rs.fn(),
+                unobserve: rs.fn(),
+                disconnect: rs.fn(),
             }));
             // jsdom doesn't do layout, so make every element look like its
             // content overflows.
-            scrollHeightSpy = jest
+            scrollHeightSpy = rs
                 .spyOn(HTMLElement.prototype, "scrollHeight", "get")
                 .mockReturnValue(200);
-            clientHeightSpy = jest
+            clientHeightSpy = rs
                 .spyOn(HTMLElement.prototype, "clientHeight", "get")
                 .mockReturnValue(100);
         });
@@ -287,7 +291,7 @@ describe("Popover", () => {
 
     it("should close the popover from inside the content", async () => {
         // Arrange
-        const onCloseMock = jest.fn();
+        const onCloseMock = rs.fn();
 
         render(
             <Popover
@@ -329,7 +333,7 @@ describe("Popover", () => {
 
     it("should close the Popover using the default close button", async () => {
         // Arrange
-        const onCloseMock = jest.fn();
+        const onCloseMock = rs.fn();
 
         render(
             <Popover
@@ -436,7 +440,7 @@ describe("Popover", () => {
         render(
             <Popover
                 placement="top"
-                onClose={jest.fn()}
+                onClose={rs.fn()}
                 content={
                     <PopoverContent
                         title="Title"
@@ -446,7 +450,7 @@ describe("Popover", () => {
                     />
                 }
             >
-                <Button onClick={jest.fn()}>Open default popover</Button>
+                <Button onClick={rs.fn()}>Open default popover</Button>
             </Popover>,
         );
 
@@ -794,7 +798,7 @@ describe("Popover", () => {
             // Arrange
             render(
                 <Popover
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     content={
                         <PopoverContent
                             title="The title is read by the screen reader"
@@ -828,7 +832,7 @@ describe("Popover", () => {
             // Arrange
             render(
                 <Popover
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     id="custom-popover"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -866,7 +870,7 @@ describe("Popover", () => {
             render(
                 <Popover
                     id="test-popover"
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     aria-label="Popover Aria Label"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -903,7 +907,7 @@ describe("Popover", () => {
             render(
                 <Popover
                     id="test-popover"
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     aria-describedby="describing-popover-id"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -940,7 +944,7 @@ describe("Popover", () => {
             render(
                 <Popover
                     id="test-popover"
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
                     aria-describedby="describing-popover-id"
                     content={
                         <PopoverContentCore closeButtonVisible={true}>
@@ -972,13 +976,118 @@ describe("Popover", () => {
             ).toBeInTheDocument();
         });
 
-        it("should correctly describe the popover content core's aria label", async () => {
+        it("should mark the anchor as opening a dialog", async () => {
             // Arrange
             render(
                 <Popover
-                    onClose={jest.fn()}
+                    onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-haspopup", "dialog");
+        });
+
+        it("should keep the anchor's own aria-haspopup", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button aria-haspopup="grid">Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-haspopup", "grid");
+        });
+
+        it("should mark the anchor as collapsed while the popover is closed", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-expanded", "false");
+        });
+
+        it("should point the anchor's aria-controls at the open dialog", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+            const anchor = await screen.findByRole("button", {
+                name: "Open default popover",
+            });
+
+            // Act
+            await userEvent.click(anchor);
+            const dialog = await screen.findByRole("dialog");
+
+            // Assert
+            expect(anchor).toHaveAttribute("aria-controls", dialog.id);
+        });
+
+        it("should include the tail in the element with the dialog role", async () => {
+            // Arrange
+            render(
+                <Popover
+                    onClose={rs.fn()}
+                    opened={true}
+                    testId="popover"
+                    content={<PopoverContent title="Title" content="Content" />}
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            const dialog = await screen.findByRole("dialog");
+
+            // Assert
+            expect(
+                within(dialog).getByTestId("popover-arrow"),
+            ).toBeInTheDocument();
+        });
+
+        it("should only name the popover once when its content fits", async () => {
+            // Arrange
+            render(
+                <Popover
+                    aria-label="Popover name"
+                    onClose={rs.fn()}
                     content={
-                        <PopoverContentCore aria-label="Popover Content Core">
+                        <PopoverContentCore>
                             <button data-close-button onClick={close}>
                                 Close Popover
                             </button>
@@ -990,17 +1099,45 @@ describe("Popover", () => {
             );
 
             // Act
-            // Open the popover
-            const openButton = await screen.findByRole("button", {
-                name: "Open default popover",
-            });
+            await userEvent.click(
+                await screen.findByRole("button", {
+                    name: "Open default popover",
+                }),
+            );
+            await screen.findByRole("dialog");
 
-            await userEvent.click(openButton);
-            const popover = await screen.findByRole("dialog");
+            // Assert
+            expect(screen.getAllByLabelText("Popover name")).toHaveLength(1);
+        });
+
+        it("should name the dialog with its aria-label when its content fits", async () => {
+            // Arrange
+            render(
+                <Popover
+                    aria-label="Popover name"
+                    onClose={rs.fn()}
+                    content={
+                        <PopoverContentCore>
+                            <button data-close-button onClick={close}>
+                                Close Popover
+                            </button>
+                        </PopoverContentCore>
+                    }
+                >
+                    <Button>Open default popover</Button>
+                </Popover>,
+            );
+
+            // Act
+            await userEvent.click(
+                await screen.findByRole("button", {
+                    name: "Open default popover",
+                }),
+            );
 
             // Assert
             expect(
-                within(popover).getByLabelText("Popover Content Core"),
+                await screen.findByRole("dialog", {name: "Popover name"}),
             ).toBeInTheDocument();
         });
     });
@@ -1012,7 +1149,7 @@ describe("Popover", () => {
                 <>
                     <Button>Prev focusable element outside</Button>
                     <Popover
-                        onClose={jest.fn()}
+                        onClose={rs.fn()}
                         portal={portal}
                         content={
                             <PopoverContent

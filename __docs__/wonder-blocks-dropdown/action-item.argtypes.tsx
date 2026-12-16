@@ -82,7 +82,6 @@ export default {
         options: ["none", "inset", "full-width"],
         control: {type: "select"},
         description: "Adds a horizontal rule at the bottom of the action item.",
-        defaultValue: "none",
         table: {
             defaultValue: {summary: "none"},
             type: {summary: `"none" | "inset" | "full-width"`},

@@ -1,4 +1,3 @@
-import {describe, it, expect, jest} from "@jest/globals";
 import {renderHook} from "@testing-library/react";
 import * as React from "react";
 import {Temporal} from "temporal-polyfill";
@@ -24,7 +23,7 @@ function setup(
     const innerRef: React.RefObject<HTMLInputElement | null> = {
         current: input,
     };
-    const handleChange = jest.fn();
+    const handleChange = rs.fn();
 
     const {result, rerender} = renderHook(
         ({value: v}) =>
@@ -50,7 +49,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "Enter",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -67,7 +66,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "Enter",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -84,7 +83,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowDown",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -101,7 +100,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowDown",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -118,7 +117,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowDown",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -138,7 +137,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowDown",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -155,7 +154,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowDown",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -172,7 +171,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowDown",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -189,7 +188,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowDown",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -206,7 +205,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowUp",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -223,7 +222,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowUp",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -240,7 +239,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowUp",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -259,7 +258,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowUp",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -278,7 +277,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -295,7 +294,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -312,7 +311,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowLeft",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -329,7 +328,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -346,7 +345,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -363,7 +362,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -380,7 +379,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -397,7 +396,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -414,7 +413,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowLeft",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -431,7 +430,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowLeft",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -448,7 +447,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -465,7 +464,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -482,7 +481,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowLeft",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -502,7 +501,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowLeft",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -522,7 +521,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act
@@ -541,7 +540,7 @@ describe("useDateSegmentArrowKeys", () => {
         const e = {
             key: "ArrowRight",
             currentTarget: input,
-            preventDefault: jest.fn(),
+            preventDefault: rs.fn(),
         } as unknown as React.KeyboardEvent<HTMLInputElement>;
 
         // Act

@@ -1,5 +1,112 @@
 # @khanacademy/wonder-blocks-popover
 
+## 8.0.3
+
+### Patch Changes
+
+- 5a7d5f6: Put `role="dialog"`, its id and its labels on the floating element itself (so the dialog covers the whole popover, including its tail), and let `Floating` set the anchor's ARIA attributes. The anchor now also gets `aria-haspopup="dialog"`, and only gets `aria-controls` while the popover is open.
+- Updated dependencies [01c03e0]
+- Updated dependencies [5a7d5f6]
+- Updated dependencies [f8c5ca4]
+    - @khanacademy/wonder-blocks-floating@1.2.0
+    - @khanacademy/wonder-blocks-layout@5.0.3
+
+## 8.0.2
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+    - @khanacademy/wonder-blocks-icon-button@13.0.2
+    - @khanacademy/wonder-blocks-floating@1.1.1
+    - @khanacademy/wonder-blocks-layout@5.0.2
+    - @khanacademy/wonder-blocks-typography@6.0.2
+
+## 8.0.1
+
+### Patch Changes
+
+- Updated dependencies [194944d]
+- Updated dependencies [e3d0f64]
+- Updated dependencies [107031d]
+- Updated dependencies [d06a5e6]
+    - @khanacademy/wonder-blocks-floating@1.1.0
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-tokens@18.4.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.1
+    - @khanacademy/wonder-blocks-layout@5.0.1
+    - @khanacademy/wonder-blocks-typography@6.0.1
+    - @khanacademy/wonder-blocks-styles@1.0.1
+
+## 8.0.0
+
+### Major Changes
+
+- f52e4cd: Add an `exports` map (`.` and `./css`) and `"sideEffects": ["**/*.css"]` to the package.json. `./css` is the component stylesheet. It's conditional: `import` resolves to `dist/es/index.css` and `require` to `dist/index.css`, the same copy each JS entry already loads, so importing `./css` too doesn't duplicate the CSS.
+
+    **Breaking:** the new `exports` map blocks deep imports such as `@khanacademy/wonder-blocks-core/dist/...`. Import from the package root instead. No deep imports of these packages were found in Khan/frontend or Khan/perseus.
+
+### Minor Changes
+
+- fdc49e8: Migrate `PopoverContent` and `PopoverContentCore` from Aphrodite to CSS
+  Modules (WB-2333, CSS Modules Phase 5 / Wave E). The public component API is
+  unchanged: same props, same DOM structure, and the same `style` override.
+
+    - Styling now lives in `popover-content-core.module.css` and
+      `popover-content.module.css`.
+    - `PopoverContentCore` nests the content and close-button rules under a `.root`
+      marker class on its `ScrollableView`, and `PopoverContent` passes its own
+      `.root` marker through `PopoverContentCore`'s `style`, so their overrides of
+      `View`, typography and `IconButton` styles win on specificity rather than
+      stylesheet load order.
+    - The consumer's `style`, the close button's `actionStyles.inverse` and
+      `ScrollableView`'s own styles still go through Aphrodite, so they keep their
+      precedence.
+    - The package now ships `dist/index.css` (auto side-effect import) and declares
+      `sideEffects`. `aphrodite` is dropped from `peerDependencies`.
+
+### Patch Changes
+
+- 9652f57: Load each package's CSS after the CSS of the Wonder Blocks packages it depends
+  on. The published JS imported its own `index.css` before its dependencies, so
+  bundlers emitted, for example, Button's CSS before Typography's. Both sit in
+  `@layer shared` with single-class selectors, so the later `BodyText` rule won and
+  Button labels lost their own `font-weight`, `line-height` and `font-size`. The CSS
+  import now comes after the dependency imports, matching the source order that
+  Storybook already uses.
+- 415b002: - `wonder-blocks-styles`: Add CSS mixin counterparts to the `actionStyles` and `minTargetSizeStyles` JS exports for CSS Modules authors: `@khanacademy/wonder-blocks-styles/action-styles.css` (`--wb-action-inverse`) and `@khanacademy/wonder-blocks-styles/min-target-size-styles.css` (`--wb-min-target-size`).
+    - `wonder-blocks-popover`: `PopoverContentCore`'s light close button (`closeButtonLight`) now uses the `--wb-action-inverse` CSS mixin instead of the Aphrodite `actionStyles.inverse` style. No visual change.
+- Updated dependencies [0c6d97d]
+- Updated dependencies [185dbbc]
+- Updated dependencies [0b6c478]
+- Updated dependencies [9652f57]
+- Updated dependencies [aa5a8e1]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [c7b0d66]
+- Updated dependencies [647e025]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [b43cd7b]
+- Updated dependencies [3e08381]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [1611067]
+- Updated dependencies [378e580]
+- Updated dependencies [bcc10a1]
+- Updated dependencies [6eb8e6d]
+- Updated dependencies [ea22448]
+- Updated dependencies [ad52f4b]
+- Updated dependencies [9c09ca7]
+- Updated dependencies [a1002be]
+- Updated dependencies [e4f0a12]
+- Updated dependencies [415b002]
+    - @khanacademy/wonder-blocks-tokens@18.3.0
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-floating@1.0.0
+    - @khanacademy/wonder-blocks-icon-button@13.0.0
+    - @khanacademy/wonder-blocks-layout@5.0.0
+    - @khanacademy/wonder-blocks-typography@6.0.0
+    - @khanacademy/wonder-blocks-styles@1.0.0
+
 ## 7.1.6
 
 ### Patch Changes

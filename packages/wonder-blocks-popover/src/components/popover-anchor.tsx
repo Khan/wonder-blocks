@@ -4,6 +4,7 @@ import {
     canAcceptRef,
     FloatingReferenceAttributeName,
     getElementRef,
+    mergeAriaProps,
     useMergeRefs,
 } from "@khanacademy/wonder-blocks-floating";
 
@@ -55,6 +56,7 @@ const PopoverAnchor = React.forwardRef(function PopoverAnchor(
         onClick,
         "aria-controls": ariaControls,
         "aria-expanded": ariaExpanded,
+        "aria-haspopup": ariaHasPopup,
         [FloatingReferenceAttributeName]: floatingReferenceId,
     } = props;
 
@@ -75,8 +77,15 @@ const PopoverAnchor = React.forwardRef(function PopoverAnchor(
     // props that will be injected to both children versions
     const sharedProps = {
         id: id,
-        "aria-controls": ariaControls,
-        "aria-expanded": ariaExpanded,
+        // Injected by `Floating` (through `useRole`), so screen readers know
+        // that the anchor opens a dialog and whether it is open. They are
+        // merged with the trigger's own ARIA attributes, so those are kept
+        // (e.g. its own `aria-haspopup="grid"`).
+        ...mergeAriaProps(renderedChildren.props, {
+            "aria-controls": ariaControls,
+            "aria-expanded": ariaExpanded,
+            "aria-haspopup": ariaHasPopup,
+        }),
         // Passed along so that the `Floating` component this anchor is rendered
         // in can find the trigger's element in the DOM and position the popover
         // against it. This is why a trigger that doesn't attach the ref below

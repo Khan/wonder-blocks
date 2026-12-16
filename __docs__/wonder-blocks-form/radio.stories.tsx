@@ -21,15 +21,17 @@ export default {
         ...AriaArgTypes,
     },
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         chromatic: {
             // These stories are being tested in radio-variants.stories.tsx
             disableSnapshot: true,
+        },
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
     },
 } as Meta<typeof Radio>;

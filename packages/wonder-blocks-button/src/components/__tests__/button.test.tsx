@@ -15,7 +15,7 @@ describe("Button", () => {
         // @ts-expect-error [FEI-5019] - TS2790 - The operand of a 'delete' operator must be optional.
         delete window.location;
         // @ts-expect-error [FEI-5019] - TS2740 - Type '{ assign: Mock<any, any, any>; }' is missing the following properties from type 'Location': ancestorOrigins, hash, host, hostname, and 8 more.
-        window.location = {assign: jest.fn()};
+        window.location = {assign: rs.fn()};
     });
 
     afterAll(() => {
@@ -162,7 +162,7 @@ describe("Button", () => {
         },
     ])("$description", async ({eventName, userAction}) => {
         // Arrange
-        const mockHandler = jest.fn();
+        const mockHandler = rs.fn();
         const props = {[eventName]: mockHandler};
 
         render(<Button {...props}>Test Button</Button>);
@@ -205,7 +205,7 @@ describe("Button", () => {
 
     test("beforeNav rejection blocks calling safeWithNav", async () => {
         // Arrange
-        const safeWithNavMock = jest.fn();
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -269,7 +269,7 @@ describe("Button", () => {
 
     test("beforeNav resolution results in safeWithNav being called", async () => {
         // Arrange
-        const safeWithNavMock = jest.fn();
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -335,7 +335,7 @@ describe("Button", () => {
 
     test("safeWithNav with skipClientNav=true waits for promise resolution", async () => {
         // Arrange
-        jest.spyOn(window.location, "assign");
+        rs.spyOn(window.location, "assign");
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -369,7 +369,7 @@ describe("Button", () => {
 
     test("safeWithNav with skipClientNav=true shows spinner", async () => {
         // Arrange
-        jest.spyOn(window.location, "assign");
+        rs.spyOn(window.location, "assign");
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -402,7 +402,7 @@ describe("Button", () => {
 
     test("beforeNav resolution and safeWithNav with skipClientNav=true waits for promise resolution", async () => {
         // Arrange
-        jest.spyOn(window.location, "assign");
+        rs.spyOn(window.location, "assign");
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -438,7 +438,7 @@ describe("Button", () => {
 
     test("safeWithNav with skipClientNav=true waits for promise rejection", async () => {
         // Arrange
-        jest.spyOn(window.location, "assign");
+        rs.spyOn(window.location, "assign");
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -471,8 +471,8 @@ describe("Button", () => {
 
     test("safeWithNav with skipClientNav=false calls safeWithNav but doesn't wait to navigate", async () => {
         // Arrange
-        jest.spyOn(window.location, "assign");
-        const safeWithNavMock = jest.fn();
+        rs.spyOn(window.location, "assign");
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -504,8 +504,8 @@ describe("Button", () => {
 
     test("safeWithNav with beforeNav resolution and skipClientNav=false calls safeWithNav but doesn't wait to navigate", async () => {
         // Arrange
-        jest.spyOn(window.location, "assign");
-        const safeWithNavMock = jest.fn();
+        rs.spyOn(window.location, "assign");
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -666,7 +666,7 @@ describe("Button", () => {
 
         test("safeWithNav with skipClientNav=true waits for promise resolution", async () => {
             // Arrange
-            jest.spyOn(window.location, "assign");
+            rs.spyOn(window.location, "assign");
             render(
                 <MemoryRouter>
                     <CompatRouter>
@@ -699,7 +699,7 @@ describe("Button", () => {
 
         test("safeWithNav with skipClientNav=true waits for promise rejection", async () => {
             // Arrange
-            jest.spyOn(window.location, "assign");
+            rs.spyOn(window.location, "assign");
             render(
                 <MemoryRouter>
                     <CompatRouter>
@@ -734,8 +734,8 @@ describe("Button", () => {
 
         test("safeWithNav with skipClientNav=false calls safeWithNav but doesn't wait to navigate", async () => {
             // Arrange
-            jest.spyOn(window.location, "assign");
-            const safeWithNavMock = jest.fn();
+            rs.spyOn(window.location, "assign");
+            const safeWithNavMock = rs.fn();
             render(
                 <MemoryRouter>
                     <CompatRouter>

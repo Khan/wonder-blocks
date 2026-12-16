@@ -2,13 +2,13 @@
 name: verify
 description: >
   Verify that changes to Wonder Blocks are correct before declaring work done,
-  committing, or opening a PR. Runs lint, typecheck, related Jest tests, type
+  committing, or opening a PR. Runs lint, typecheck, related unit tests (rstest), type
   tests, a changeset check, affected Storybook tests (with a11y checks), and a
   visual check of affected stories when rendering code changed. Use after
   modifying files under `packages/` or `__docs__/`, or when the user runs
   `/verify`. Accepts `--full`, `--no-visual` and `--base <ref>`.
 context: fork
-allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm build), Bash(pnpm lint:ci:*), Bash(pnpm typecheck), Bash(pnpm jest:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
+allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm build), Bash(pnpm lint:ci:*), Bash(pnpm typecheck), Bash(pnpm test:unit:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
 ---
 
 # Verify
@@ -51,7 +51,7 @@ node .agents/skills/verify/scripts/affected.mjs
 | Field | Use |
 |---|---|
 | `build.missing` | Build output the checks need that isn't there |
-| `lintFiles`, `jestFiles`, `typetestTargets`, `stories` | Inputs for each check |
+| `lintFiles`, `unitFiles`, `typetestTargets`, `stories` | Inputs for each check |
 | `visual.needed` | Whether the visual check runs |
 | `changeset.status` | `present`, `not-needed`, `missing` or `missing-empty` |
 | `notes` | Pass these on as warnings |
@@ -88,15 +88,21 @@ pnpm typecheck
 ```
 
 ```bash
-pnpm jest --findRelatedTests <jestFiles...>
+pnpm test:unit --related --passWithNoTests <unitFiles...>
 ```
 
 ```bash
 pnpm typetest <typetestTargets...>
 ```
 
-If a Jest failure looks unrelated to the change (a timeout in another
-package, say), re-run just that test file once. Report it as ❌ if it fails
+`--related` runs every test file that imports a changed file, directly or
+indirectly, so a change to a shared package can pull in tests from many
+others. `--passWithNoTests` keeps a change with no related tests (e.g. a
+types-only file) from failing the check.
+
+If a unit test failure looks unrelated to the change (a timeout in another
+package, say), re-run just that test file once
+(`pnpm test:unit <test-file>`). Report it as ❌ if it fails
 again, or as a flaky-test warning if it passes.
 
 **Changeset** (from the plan; always evaluated, it costs nothing):
@@ -169,7 +175,7 @@ Base: <base> · Packages: <packages>
 | Build | `pnpm build` | ✅ (was missing ESLint plugin dist) |
 | Lint | `pnpm lint:ci …` | ✅ |
 | Types | `pnpm typecheck` | ❌ 1 error |
-| Jest | `pnpm jest --findRelatedTests …` | ✅ 16 passed |
+| Unit tests | `pnpm test:unit --related …` | ✅ 16 passed |
 | Changeset | — (plan) | ❌ missing for wonder-blocks-timing |
 | Storybook | — | skipped (fast checks failed) |
 | Visual | — | skipped (fast checks failed) |
@@ -196,6 +202,6 @@ Overall result:
 
 ## `--full` mode
 
-Run Step 1 and Step 2, then `pnpm test` (build, lint, typecheck, alex, Jest),
+Run Step 1 and Step 2, then `pnpm test` (unit tests, build, lint, typecheck, alex),
 `pnpm typetest`, the changeset check, `pnpm test:storybook:ci`, and the
 visual check from the plan. Report in the same shape.

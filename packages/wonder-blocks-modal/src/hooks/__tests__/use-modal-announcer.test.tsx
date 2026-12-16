@@ -14,21 +14,21 @@ const TestDialog = React.forwardRef<HTMLDivElement>(
 
 describe("useModalAnnouncer", () => {
     beforeEach(() => {
-        jest.spyOn(Announcer, "attachAnnouncerToModal").mockReturnValue(
+        rs.spyOn(Announcer, "attachAnnouncerToModal").mockReturnValue(
             undefined,
         );
-        jest.spyOn(Announcer, "detachAnnouncerFromModal").mockReturnValue(
+        rs.spyOn(Announcer, "detachAnnouncerFromModal").mockReturnValue(
             undefined,
         );
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     it("calls attachAnnouncerToModal with the dialog element on mount", () => {
         // Arrange
-        const attachSpy = jest.spyOn(Announcer, "attachAnnouncerToModal");
+        const attachSpy = rs.spyOn(Announcer, "attachAnnouncerToModal");
 
         // Act
         render(<TestDialog />);
@@ -39,7 +39,7 @@ describe("useModalAnnouncer", () => {
 
     it("calls detachAnnouncerFromModal with the dialog element on unmount", () => {
         // Arrange
-        const detachSpy = jest.spyOn(Announcer, "detachAnnouncerFromModal");
+        const detachSpy = rs.spyOn(Announcer, "detachAnnouncerFromModal");
         const {unmount} = render(<TestDialog />);
 
         // Act
@@ -53,12 +53,12 @@ describe("useModalAnnouncer", () => {
         // Arrange
         let attachedEl: HTMLElement | undefined;
         let detachedEl: HTMLElement | undefined;
-        jest.spyOn(Announcer, "attachAnnouncerToModal").mockImplementation(
+        rs.spyOn(Announcer, "attachAnnouncerToModal").mockImplementation(
             (el) => {
                 attachedEl = el;
             },
         );
-        jest.spyOn(Announcer, "detachAnnouncerFromModal").mockImplementation(
+        rs.spyOn(Announcer, "detachAnnouncerFromModal").mockImplementation(
             (el) => {
                 detachedEl = el;
             },
@@ -74,7 +74,7 @@ describe("useModalAnnouncer", () => {
 
     it("does not call attachAnnouncerToModal when no element is attached to the ref", () => {
         // Arrange
-        const attachSpy = jest.spyOn(Announcer, "attachAnnouncerToModal");
+        const attachSpy = rs.spyOn(Announcer, "attachAnnouncerToModal");
         const TestComponent = () => {
             // ariaModalRef is never applied to a DOM node
             useModalAnnouncer();
@@ -101,7 +101,7 @@ describe("useModalAnnouncer", () => {
 
     it("calls a forwarded ref callback with the dialog element", () => {
         // Arrange
-        const refCallback = jest.fn();
+        const refCallback = rs.fn();
 
         // Act
         render(<TestDialog ref={refCallback} />);

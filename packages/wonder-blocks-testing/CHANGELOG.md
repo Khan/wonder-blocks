@@ -1,5 +1,34 @@
 # @khanacademy/wonder-blocks-testing
 
+## 17.2.5
+
+### Patch Changes
+
+- Updated dependencies [8b6afd4]
+    - @khanacademy/wonder-blocks-core@13.1.1
+    - @khanacademy/wonder-blocks-data@15.1.3
+
+## 17.2.4
+
+### Patch Changes
+
+- Updated dependencies [107031d]
+    - @khanacademy/wonder-blocks-core@13.1.0
+    - @khanacademy/wonder-blocks-data@15.1.2
+
+## 17.2.3
+
+### Patch Changes
+
+- Updated dependencies [185dbbc]
+- Updated dependencies [9652f57]
+- Updated dependencies [f52e4cd]
+- Updated dependencies [b66b7b7]
+- Updated dependencies [dbb8f0f]
+- Updated dependencies [ad52f4b]
+    - @khanacademy/wonder-blocks-core@13.0.0
+    - @khanacademy/wonder-blocks-data@15.1.1
+
 ## 17.2.2
 
 ### Patch Changes

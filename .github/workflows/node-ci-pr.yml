@@ -28,8 +28,7 @@ concurrency:
 jobs:
     changeset:
         name: Check for .changeset entries for all changed files
-        if: github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        runs-on: ubuntu-latest
         steps:
             - name: Checkout repository
               uses: actions/checkout@v5
@@ -40,7 +39,6 @@ jobs:
               timeout-minutes: 5
 
             - uses: Khan/actions@check-for-changeset-v2
-              if: github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]'
               with:
                   exclude: .github/,.storybook/
                   exclude_extensions: .test.ts, .test.tsx, .stories.ts, .stories.tsx, .mdx
@@ -58,7 +56,7 @@ jobs:
 
     check_builds:
         name: Check build sizes
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v5
             - name: Secure Network

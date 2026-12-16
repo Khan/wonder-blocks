@@ -55,12 +55,14 @@ export default {
     title: "Packages / Accordion / Accordion",
     component: Accordion,
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
     },
     argTypes: AccordionArgtypes,
 } as Meta<typeof Accordion>;

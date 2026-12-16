@@ -105,4 +105,13 @@ declare module "aphrodite" {
      * Get class names from passed styles
      */
     export function css(...styles: Array<CSSProperties | Falsy>): string;
+
+    /**
+     * Test helpers that stop Aphrodite from injecting styles into the DOM,
+     * the way consumer test setups do.
+     */
+    export const StyleSheetTestUtils: {
+        suppressStyleInjection(): void;
+        clearBufferAndResumeStyleInjection(): void;
+    };
 }

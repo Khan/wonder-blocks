@@ -6,7 +6,6 @@ const argTypes: ArgTypes = {
     ...AriaArgTypes,
     alignment: {
         control: {type: "select"},
-        defaultValue: "info",
         description:
             "Whether this dropdown should be left-aligned or right-aligned with the opener component.",
         options: ["left", "right"],
@@ -23,7 +22,6 @@ const argTypes: ArgTypes = {
     },
 
     disabled: {
-        defaultValue: false,
         description:
             "Whether the dropdown is disabled. A disabled dropdown may not be opened and does not support interaction. Internally, the `aria-disabled` attribute will be set so that the element remains focusable and will be included in the tab order.",
         table: {
@@ -33,7 +31,6 @@ const argTypes: ArgTypes = {
     },
 
     readOnly: {
-        defaultValue: false,
         description: `Specifies if the dropdown is read-only. Defaults to false.`,
         table: {
             category: "States",

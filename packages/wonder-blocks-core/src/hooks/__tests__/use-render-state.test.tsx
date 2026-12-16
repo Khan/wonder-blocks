@@ -25,7 +25,7 @@ describe("useRenderState", () => {
     describe("client-side rendering", () => {
         test("first render returns RenderState.Initial", () => {
             // Arrange
-            const mockRenderState = jest.fn();
+            const mockRenderState = rs.fn();
 
             const UnderTest = () => {
                 const renderState = useRenderState();
@@ -47,7 +47,7 @@ describe("useRenderState", () => {
 
         test("second render returns RenderState.Standard", async () => {
             // Arrange
-            const mockRenderState = jest.fn();
+            const mockRenderState = rs.fn();
 
             const UnderTest = () => {
                 const renderState = useRenderState();

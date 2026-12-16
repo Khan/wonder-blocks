@@ -6,7 +6,7 @@ import {purgeCaches} from "../purge-caches";
 describe("#purgeCaches", () => {
     it("should purge the shared cache", () => {
         // Arrange
-        const spy = jest.spyOn(SharedCache, "purgeAll");
+        const spy = rs.spyOn(SharedCache, "purgeAll");
 
         // Act
         purgeCaches();
@@ -17,7 +17,7 @@ describe("#purgeCaches", () => {
 
     it("should purge the hydration cache", () => {
         // Arrange
-        const spy = jest.spyOn(HydrationCacheApi, "purgeHydrationCache");
+        const spy = rs.spyOn(HydrationCacheApi, "purgeHydrationCache");
 
         // Act
         purgeCaches();

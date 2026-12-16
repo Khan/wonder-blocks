@@ -37,7 +37,7 @@ describe("CellCore", () => {
 
         // Act
         render(
-            <CellCore onClick={jest.fn()}>
+            <CellCore onClick={rs.fn()}>
                 <div>cell core content</div>
             </CellCore>,
         );
@@ -65,7 +65,7 @@ describe("CellCore", () => {
 
         // Act
         render(
-            <CellCore onClick={jest.fn()} aria-label="some description">
+            <CellCore onClick={rs.fn()} aria-label="some description">
                 <div>cell core content</div>
             </CellCore>,
         );
@@ -81,7 +81,7 @@ describe("CellCore", () => {
 
         // Act
         render(
-            <CellCore onClick={jest.fn()} disabled={true}>
+            <CellCore onClick={rs.fn()} disabled={true}>
                 <div>cell core content</div>
             </CellCore>,
         );
@@ -114,7 +114,7 @@ describe("CellCore", () => {
 
         // Act
         render(
-            <CellCore onClick={jest.fn()} role="menuitem">
+            <CellCore onClick={rs.fn()} role="menuitem">
                 <div>cell core content</div>
             </CellCore>,
         );
@@ -129,7 +129,7 @@ describe("CellCore", () => {
         // Arrange
         // Act
         render(
-            <CellCore id="test-id" onClick={jest.fn()}>
+            <CellCore id="test-id" onClick={rs.fn()}>
                 <div>cell core content</div>
             </CellCore>,
         );
@@ -190,7 +190,7 @@ describe("CellCore", () => {
 
             // Act
             const {container} = render(
-                <CellCore aria-checked={true} onClick={jest.fn()}>
+                <CellCore aria-checked={true} onClick={rs.fn()}>
                     <div>cell core content</div>
                 </CellCore>,
             );

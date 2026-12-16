@@ -2,7 +2,7 @@ import ActiveTracker from "../active-tracker";
 import type {IActiveTrackerSubscriber} from "../active-tracker";
 
 class MockSubscriber implements IActiveTrackerSubscriber {
-    activeStateStolen = jest.fn();
+    activeStateStolen = rs.fn();
 }
 
 describe("ActiveTracker", () => {

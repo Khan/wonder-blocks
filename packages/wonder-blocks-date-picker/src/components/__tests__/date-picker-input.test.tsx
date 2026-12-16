@@ -1,5 +1,4 @@
 import React from "react";
-import {describe, it} from "@jest/globals";
 import {render, screen} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {Temporal} from "temporal-polyfill";
@@ -31,7 +30,7 @@ describe("DatePickerInput", () => {
     it("mount: does not change the selected date if it is within range", () => {
         // Arrange
         const validDate = "2021-05-13";
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         const dateFormat = "YYYY-MM-DD";
 
         // Act
@@ -74,7 +73,7 @@ describe("DatePickerInput", () => {
     it("mount: calls onChange with null if the value is empty", () => {
         // Arrange
         // Passing in an invalid day (43)
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         const minDate = Temporal.PlainDate.from("2021-05-13");
         const maxDate = Temporal.PlainDate.from("2021-05-13").add({days: 10});
         const dateFormat = "YYYY-MM-DD";
@@ -113,7 +112,7 @@ describe("DatePickerInput", () => {
         // Arrange
         // Passing in an invalid day (43)
         const invalidDate = "2021-05-43";
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         const minDate = Temporal.PlainDate.from("2021-05-13");
         const maxDate = Temporal.PlainDate.from("2021-05-13").add({days: 10});
         const dateFormat = "YYYY-MM-DD";
@@ -152,7 +151,7 @@ describe("DatePickerInput", () => {
         // Arrange
         // Passing in a date 1 day before of the valid range
         const disabledDate = "2021-05-12";
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         const minDate = Temporal.PlainDate.from("2021-05-13");
         const maxDate = Temporal.PlainDate.from("2021-05-13").add({days: 10});
         const dateFormat = "YYYY-MM-DD";
@@ -191,7 +190,7 @@ describe("DatePickerInput", () => {
     it("updates the value and calls onChange on blur if the date is valid", async () => {
         // Arrange
         const initialDate = "2021-05-12";
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         const minDate = Temporal.PlainDate.from(initialDate);
         const maxDate = Temporal.PlainDate.from(initialDate).add({days: 10});
         const dateFormat = "YYYY-MM-DD";
@@ -243,7 +242,7 @@ describe("DatePickerInput", () => {
 
     it("calls onChange when a valid date is pasted", async () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <DatePickerInput
                 dateFormat="YYYY-MM-DD"
@@ -272,7 +271,7 @@ describe("DatePickerInput", () => {
     });
 
     it("calls onToggleOverlay when the calendar button is clicked", async () => {
-        const onToggleOverlaySpy = jest.fn();
+        const onToggleOverlaySpy = rs.fn();
         render(
             <DatePickerInput
                 value="2021-05-12"
@@ -289,7 +288,7 @@ describe("DatePickerInput", () => {
     });
 
     it("does not call onToggleOverlay when the calendar button is clicked if disabled", async () => {
-        const onToggleOverlaySpy = jest.fn();
+        const onToggleOverlaySpy = rs.fn();
         render(
             <DatePickerInput
                 value="2021-05-12"
@@ -412,7 +411,7 @@ describe("DatePickerInput", () => {
     it("onBlur: reverts back to the latest valid input if the current one is invalid", async () => {
         // Arrange
         const validDate = "2021-05-15";
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         const minDate = Temporal.PlainDate.from("2021-05-13");
         const maxDate = Temporal.PlainDate.from("2021-05-13").add({days: 10});
         const dateFormat = "YYYY-MM-DD";
@@ -456,7 +455,7 @@ describe("DatePickerInput", () => {
 
     it("does not reformat input while user is typing", async () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <DatePickerInput
                 dateFormat="M/D/YYYY"
@@ -515,7 +514,7 @@ describe("DatePickerInput", () => {
 
     it("accepts ISO format input without reformatting while typing", async () => {
         // Arrange
-        const handleChange = jest.fn();
+        const handleChange = rs.fn();
         render(
             <DatePickerInput
                 value=""
@@ -544,7 +543,7 @@ describe("DatePickerInput", () => {
         render(
             <DatePickerInput
                 value=""
-                onChange={jest.fn()}
+                onChange={rs.fn()}
                 dateFormat="M/D/YYYY"
                 parseDate={TemporalLocaleUtils.parseDateToJsDate}
                 expanded={false}
@@ -567,7 +566,7 @@ describe("DatePickerInput", () => {
 
     it("keyboard navigation: Tab in, type, Tab out works properly", async () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <>
                 <button>Before</button>
@@ -605,7 +604,7 @@ describe("DatePickerInput", () => {
 
     it("validates complete dates while typing", async () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <DatePickerInput
                 dateFormat="M/D/YYYY"
@@ -637,7 +636,7 @@ describe("DatePickerInput", () => {
 
     it("strict parsing: rejects partial dates", async () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <DatePickerInput
                 dateFormat="M/D/YYYY"
@@ -663,7 +662,7 @@ describe("DatePickerInput", () => {
 
     it("strict parsing: accepts ISO format regardless of specified format", async () => {
         // Arrange
-        const onChangeSpy = jest.fn();
+        const onChangeSpy = rs.fn();
         render(
             <DatePickerInput
                 dateFormat="M/D/YYYY"

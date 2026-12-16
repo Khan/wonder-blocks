@@ -53,7 +53,7 @@ describe("TextField", () => {
 
     it("onFocus is called after textfield is focused", async () => {
         // Arrange
-        const handleOnFocus = jest.fn(() => {});
+        const handleOnFocus = rs.fn(() => {});
 
         render(
             <TextField
@@ -88,7 +88,7 @@ describe("TextField", () => {
 
     it("onBlur is called after textfield is blurred", async () => {
         // Arrange
-        const handleOnBlur = jest.fn(() => {});
+        const handleOnBlur = rs.fn(() => {});
 
         render(
             <TextField
@@ -139,7 +139,7 @@ describe("TextField", () => {
 
     it("type=whole-number ignores non-numeric characters", async () => {
         // Arrange
-        const handleChange = jest.fn();
+        const handleChange = rs.fn();
         const Controlled = () => {
             const [value, setValue] = React.useState("");
             return (
@@ -166,7 +166,7 @@ describe("TextField", () => {
 
     it("type=whole-number ignores decimals, plus/minus signs, exponential notation", async () => {
         // Arrange
-        const handleChange = jest.fn();
+        const handleChange = rs.fn();
         const Controlled = () => {
             const [value, setValue] = React.useState("");
             return (
@@ -219,7 +219,7 @@ describe("TextField", () => {
 
     it("onChange is called when value changes", async () => {
         // Arrange
-        const handleOnChange = jest.fn();
+        const handleOnChange = rs.fn();
 
         render(
             <TextField id={"tf-1"} value="Text" onChange={handleOnChange} />,
@@ -239,7 +239,7 @@ describe("TextField", () => {
 
     it("validate is called when value changes", async () => {
         // Arrange
-        const handleValidate = jest.fn((value: string) => {});
+        const handleValidate = rs.fn((value: string) => {});
 
         render(
             <TextField
@@ -264,7 +264,7 @@ describe("TextField", () => {
 
     it("validate is given a valid input", async () => {
         // Arrange
-        const handleValidate = jest.fn(
+        const handleValidate = rs.fn(
             (value: string): string | null | undefined => {
                 if (value.length < 8) {
                     return "Value is too short";
@@ -296,7 +296,7 @@ describe("TextField", () => {
     it("validate is given an invalid input", async () => {
         // Arrange
         const errorMessage = "Value is too short";
-        const handleValidate = jest.fn(
+        const handleValidate = rs.fn(
             (value: string): string | null | undefined => {
                 if (value.length < 8) {
                     return errorMessage;
@@ -327,7 +327,7 @@ describe("TextField", () => {
 
     it("aria-invalid is set true if given an invalid input", async () => {
         // Arrange
-        const handleValidate = jest.fn(
+        const handleValidate = rs.fn(
             (value: string): string | null | undefined => {
                 if (value.length < 8) {
                     return "Value is too short";
@@ -353,7 +353,7 @@ describe("TextField", () => {
 
     it("aria-invalid is set false if given a valid input", async () => {
         // Arrange
-        const handleValidate = jest.fn(
+        const handleValidate = rs.fn(
             (value: string): string | null | undefined => {
                 if (value.length < 8) {
                     return "Value is too short";
@@ -380,8 +380,8 @@ describe("TextField", () => {
     it("onValidate is called after input validate", async () => {
         // Arrange
         const errorMessage = "Value is too short";
-        const handleValidate = jest.fn((errorMessage?: string | null) => {});
-        const validate = jest.fn((value: string): string | null | undefined => {
+        const handleValidate = rs.fn((errorMessage?: string | null) => {});
+        const validate = rs.fn((value: string): string | null | undefined => {
             if (value.length < 8) {
                 return errorMessage;
             }
@@ -412,8 +412,8 @@ describe("TextField", () => {
     it("onValidate is called on input's initial value", async () => {
         // Arrange
         const errorMessage = "Value is too short";
-        const handleValidate = jest.fn((errorMessage?: string | null) => {});
-        const validate = jest.fn((value: string): string | null | undefined => {
+        const handleValidate = rs.fn((errorMessage?: string | null) => {});
+        const validate = rs.fn((value: string): string | null | undefined => {
             if (value.length < 8) {
                 return errorMessage;
             }
@@ -436,7 +436,7 @@ describe("TextField", () => {
 
     it("onKeyDown is called after keyboard key press", async () => {
         // Arrange
-        const handleOnKeyDown = jest.fn(
+        const handleOnKeyDown = rs.fn(
             (event: React.KeyboardEvent<HTMLInputElement>) => {
                 return event.key;
             },
@@ -460,7 +460,7 @@ describe("TextField", () => {
 
     it("onPaste is called when text is pasted into the input", async () => {
         // Arrange
-        const handleOnPaste = jest.fn();
+        const handleOnPaste = rs.fn();
         render(
             <TextField value="" onChange={() => {}} onPaste={handleOnPaste} />,
         );
@@ -476,7 +476,7 @@ describe("TextField", () => {
 
     it("onPaste is not called when text is pasted into the input and it is disabled", async () => {
         // Arrange
-        const handleOnPaste = jest.fn();
+        const handleOnPaste = rs.fn();
         render(
             <TextField
                 value=""
@@ -709,7 +709,7 @@ describe("TextField", () => {
 
         it("should not call the onChange prop when the input value changes and it is disabled", async () => {
             // Arrange
-            const onChangeMock = jest.fn();
+            const onChangeMock = rs.fn();
             render(
                 <TextField value="" onChange={onChangeMock} disabled={true} />,
             );
@@ -728,7 +728,7 @@ describe("TextField", () => {
 
         it("should not call the onKeyDown prop when a key is typed in the input and it is disabled", async () => {
             // Arrange
-            const handleOnKeyDown = jest.fn();
+            const handleOnKeyDown = rs.fn();
 
             render(
                 <TextField
@@ -748,7 +748,7 @@ describe("TextField", () => {
 
         it("should continue to call the onFocus prop when the input is focused and it is disabled", async () => {
             // Arrange
-            const handleOnFocus = jest.fn();
+            const handleOnFocus = rs.fn();
 
             render(
                 <TextField
@@ -768,7 +768,7 @@ describe("TextField", () => {
 
         it("should continue to call the onBlur prop when the input is blurred and it is disabled", async () => {
             // Arrange
-            const handleOnBlur = jest.fn();
+            const handleOnBlur = rs.fn();
 
             render(
                 <TextField
@@ -958,7 +958,7 @@ describe("TextField", () => {
 
             it("should call the validate function twice when it is first rendered (once on initialization, once after mount)", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 render(
@@ -975,7 +975,7 @@ describe("TextField", () => {
 
             it("should call the onValidate function only once when it is first rendered (once after mount)", async () => {
                 // Arrange
-                const onValidate = jest.fn();
+                const onValidate = rs.fn();
                 const errorMessage = "Error message";
 
                 // Act
@@ -996,7 +996,7 @@ describe("TextField", () => {
 
             it("should not call the validate function when it is first rendered if it is disabled and value is not empty", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 render(
@@ -1014,7 +1014,7 @@ describe("TextField", () => {
 
             it("should not call the validate function when it is first rendered if the value is empty", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
 
                 // Act
                 render(
@@ -1031,7 +1031,7 @@ describe("TextField", () => {
 
             it("should call the validate function when the value is updated", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const Controlled = () => {
                     const [value, setValue] = React.useState("text");
                     return (
@@ -1056,7 +1056,7 @@ describe("TextField", () => {
 
             it("should call the validate function when the value is updated to an empty string", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 const Controlled = () => {
                     const [value, setValue] = React.useState("t");
                     return (
@@ -1085,7 +1085,7 @@ describe("TextField", () => {
         describe("onValidate prop", () => {
             it("should call the onValidate prop with the error message when the input is validated", () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 const errorMsg = "error message";
 
                 // Act
@@ -1106,7 +1106,7 @@ describe("TextField", () => {
 
             it("should call the onValidate prop with null if the validate prop returns null", () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
 
                 // Act
                 render(
@@ -1124,7 +1124,7 @@ describe("TextField", () => {
 
             it("should call the onValidate prop with null if the validate prop is a void function", () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
 
                 // Act
                 render(
@@ -1217,7 +1217,7 @@ describe("TextField", () => {
 
             it("should not call onValidate on first render if the value is empty and required prop is used", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
 
                 // Act
                 render(
@@ -1235,7 +1235,7 @@ describe("TextField", () => {
 
             it("should call onValidate with no error message on first render if the value is not empty and required prop is used", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
 
                 // Act
                 render(
@@ -1253,7 +1253,7 @@ describe("TextField", () => {
 
             it("should call onValidate when the value is cleared", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextField
                         value="T"
@@ -1278,7 +1278,7 @@ describe("TextField", () => {
             it("should call onValidate with the custom error message from the required prop when it is a string", async () => {
                 // Arrange
                 const requiredErrorMsg = "Custom required error message";
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextField
                         value="T"
@@ -1304,7 +1304,7 @@ describe("TextField", () => {
 
             it("should call onValidate with a default error message if required is not a string", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 render(
                     <TextField
                         value="T"
@@ -1330,7 +1330,7 @@ describe("TextField", () => {
 
             it("should prioritize validate prop over required prop if both are provided", async () => {
                 // Arrange
-                const handleValidate = jest.fn();
+                const handleValidate = rs.fn();
                 const requiredErrorMessage = "Error because it is required";
                 const validateErrorMessage = "Error because of validation";
                 render(
@@ -1399,7 +1399,7 @@ describe("TextField", () => {
         describe("instantValidation prop", () => {
             it("should call validate each time the value changes if the instantValidation prop is not provided", async () => {
                 // Arrange
-                const validate = jest.fn();
+                const validate = rs.fn();
                 render(<ControlledTextField validate={validate} />);
 
                 // Act
@@ -1419,7 +1419,7 @@ describe("TextField", () => {
             describe("instantValidation=true", () => {
                 it("should call validate each time the value changes", async () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     render(
                         <ControlledTextField
                             validate={validate}
@@ -1443,7 +1443,7 @@ describe("TextField", () => {
 
                 it("should call onValidate with the error message each time the value changes", async () => {
                     // Arrange
-                    const onValidate = jest.fn();
+                    const onValidate = rs.fn();
                     const errorMessage = "Error";
                     render(
                         <ControlledTextField
@@ -1486,7 +1486,7 @@ describe("TextField", () => {
             describe("instantValidation=false", () => {
                 it("should call validate once the user leaves the field", async () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     render(
                         <ControlledTextField
                             validate={validate}
@@ -1505,7 +1505,7 @@ describe("TextField", () => {
 
                 it("should call onValidate once the user leaves the field", async () => {
                     // Arrange
-                    const handleValidate = jest.fn();
+                    const handleValidate = rs.fn();
                     const errorMsg = "error message";
                     render(
                         <ControlledTextField
@@ -1582,7 +1582,7 @@ describe("TextField", () => {
 
                 it("should call onValidate with null when the user changes the value after there was an error", async () => {
                     // Arrange
-                    const handleValidate = jest.fn();
+                    const handleValidate = rs.fn();
                     const errorMsg = "error message";
                     render(
                         <ControlledTextField
@@ -1608,7 +1608,7 @@ describe("TextField", () => {
 
                 it("should not call the validate prop on blur if it is disabled", async () => {
                     // Arrange
-                    const validate = jest.fn();
+                    const validate = rs.fn();
                     render(
                         <ControlledTextField
                             value="test"
@@ -1665,7 +1665,7 @@ describe("TextField", () => {
 
                     it("shound call onValidate with the required message if it is required, the value changes to an empty string, and the user tabs away", async () => {
                         // Arrange
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const requiredMessage = "Required";
                         render(
                             <ControlledTextField
@@ -1710,7 +1710,7 @@ describe("TextField", () => {
 
                     it("shound call onValidate with the required message if it is required, the value is empty, and the user tabs away", async () => {
                         // Arrange
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         const requiredMessage = "Required";
                         render(
                             <ControlledTextField
@@ -1754,7 +1754,7 @@ describe("TextField", () => {
 
                     it("should not call onValidate if it is not required, the value is empty, and the user tabs away", async () => {
                         // Arrange
-                        const onValidate = jest.fn();
+                        const onValidate = rs.fn();
                         render(
                             <ControlledTextField
                                 required={undefined}

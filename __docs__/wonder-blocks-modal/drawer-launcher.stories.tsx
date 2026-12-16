@@ -42,12 +42,6 @@ export default {
         ),
     ],
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
         docs: {
             description: {
                 component: `A drawer modal launcher intended for the \`DrawerDialog\` component.
@@ -98,6 +92,12 @@ import {BodyText} from "@khanacademy/wonder-blocks-typography";
                 // See https://github.com/storybookjs/storybook/issues/12596
                 excludeDecorators: true,
             },
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
         },
         chromatic: {
             // All the examples for DrawerLauncher are behavior based, not visual.

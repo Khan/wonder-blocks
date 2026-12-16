@@ -276,7 +276,7 @@ describe("TabPanel", () => {
 
             it("should not set tabindex=0 on the tabpanel if the children element changes from having no focusable elements to having focusable elements", async () => {
                 // Arrange
-                jest.useFakeTimers();
+                rs.useFakeTimers();
                 const ComponentWithInitialLoad = () => {
                     const [isLoading, setIsLoading] = React.useState(true);
 
@@ -324,7 +324,7 @@ describe("TabPanel", () => {
                 // Act
                 // Fast-forward until all timers have been executed
                 await act(async () => {
-                    jest.runAllTimers();
+                    rs.runAllTimers();
                 });
 
                 // Assert
@@ -333,12 +333,12 @@ describe("TabPanel", () => {
                 );
 
                 // Clean up
-                jest.useRealTimers();
+                rs.useRealTimers();
             });
 
             it("should set tabindex=0 on the tabpanel if the children element changes from having focusable elements to having no focusable elements", async () => {
                 // Arrange
-                jest.useFakeTimers();
+                rs.useFakeTimers();
                 const ComponentWithInitialLoad = () => {
                     const [isLoading, setIsLoading] = React.useState(true);
 
@@ -386,7 +386,7 @@ describe("TabPanel", () => {
                 // Act
                 // Fast-forward until all timers have been executed
                 await act(async () => {
-                    jest.runAllTimers();
+                    rs.runAllTimers();
                 });
 
                 // Assert
@@ -397,12 +397,12 @@ describe("TabPanel", () => {
                 );
 
                 // Clean up
-                jest.useRealTimers();
+                rs.useRealTimers();
             });
 
             it("should not change the tabindex of the tabpanel if children elements change and the tabpanel is not active", async () => {
                 // Arrange
-                jest.useFakeTimers();
+                rs.useFakeTimers();
                 const ComponentWithInitialLoad = () => {
                     const [isLoading, setIsLoading] = React.useState(true);
 
@@ -449,7 +449,7 @@ describe("TabPanel", () => {
                 // Act
                 // Fast-forward until all timers have been executed
                 await act(async () => {
-                    jest.runAllTimers();
+                    rs.runAllTimers();
                 });
 
                 // Assert
@@ -459,7 +459,7 @@ describe("TabPanel", () => {
                 ).toHaveAttribute("tabindex", "0");
 
                 // Clean up
-                jest.useRealTimers();
+                rs.useRealTimers();
             });
         });
     });

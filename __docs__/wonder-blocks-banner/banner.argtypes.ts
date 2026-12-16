@@ -37,7 +37,6 @@ const iconMappingsWithNone = {...IconMappings, none: "none"};
 export default {
     kind: {
         control: {type: "select"},
-        defaultValue: "info",
         options: ["info", "success", "warning", "critical"],
         table: {
             type: {summary: `"info" | "success" | "warning" | "critical"`},

@@ -74,8 +74,9 @@ const lintFiles = existing.filter(
     (f) => SOURCE.test(f) && !IGNORED.test(f) && !f.startsWith("."),
 );
 
-// Jest: `--findRelatedTests` takes source and test files alike.
-const jestFiles = existing.filter(
+// Unit tests (rstest): `--related` takes source and test files alike and
+// runs every test file that imports them, directly or indirectly.
+const unitFiles = existing.filter(
     (f) =>
         f.startsWith("packages/") &&
         SOURCE.test(f) &&
@@ -181,7 +182,7 @@ console.log(
                 missing: prerequisites,
             },
             lintFiles,
-            jestFiles,
+            unitFiles,
             typetestTargets,
             stories: [...stories].sort(),
             visual: {

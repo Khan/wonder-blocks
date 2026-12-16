@@ -11,24 +11,20 @@ import {
     Placement,
     useDismiss,
     useInteractions,
+    useRole,
     useMergeRefs,
     FloatingFocusManager,
 } from "@floating-ui/react";
-import {StyleSheet} from "aphrodite";
-import {
-    border,
-    boxShadow,
-    semanticColor,
-} from "@khanacademy/wonder-blocks-tokens";
+import type {UseRoleProps} from "@floating-ui/react";
 import {addStyle, StyleType} from "@khanacademy/wonder-blocks-core";
-import {
-    ARROW_SIZE_INLINE,
-    FloatingReferenceAttributeName,
-} from "../util/constants";
+import {FloatingReferenceAttributeName} from "../util/constants";
 import {Arrow, type ArrowStyles} from "./floating-arrow";
 import {Portal} from "./floating-portal";
 import {rtlMirror} from "../util/rtl-mirror-middleware";
+import {tallerThanViewport} from "../util/taller-than-viewport-middleware";
 import {canAcceptRef, getElementRef} from "../util/trigger-refs";
+import {mergeAriaProps} from "../util/merge-aria-props";
+import styles from "./floating.module.css";
 
 const StyledDiv = addStyle("div");
 
@@ -100,6 +96,59 @@ type FloatingProps = {
      */
     testId?: string;
 
+    /**
+     * The id of the floating element (the root element that renders the
+     * background, border and arrow).
+     *
+     * When `role` is set, the reference element's ARIA attributes (e.g.
+     * `aria-describedby` or `aria-controls`) point at this id. If it isn't
+     * provided, a unique id is generated.
+     */
+    id?: string;
+
+    /**
+     * The role of the floating element (the root element that renders the
+     * background, border and arrow), e.g. `"tooltip"` or `"dialog"`.
+     *
+     * Set it here, rather than on an element inside `content`, so that the
+     * element with the role covers the whole floating element.
+     *
+     * Setting it also wires up the reference element's ARIA attributes, and
+     * keeps them in sync with the floating element's id and open state:
+     *
+     * - `"tooltip"`: the reference element gets `aria-describedby` while the
+     *   floating element is open.
+     * - `"dialog"` (and other popup roles): the reference element gets
+     *   `aria-expanded` and `aria-haspopup`, plus `aria-controls` while the
+     *   floating element is open.
+     *
+     * The trigger has to pass these props along to its element (see
+     * `children`). The trigger's own attributes are kept: its own ids are
+     * added to the injected `aria-describedby` and `aria-controls`, and its
+     * own `aria-haspopup` takes precedence.
+     *
+     * @see https://floating-ui.com/docs/useRole
+     */
+    role?: UseRoleProps["role"];
+
+    /**
+     * The accessible name of the floating element. Only use it when there is
+     * no visible label to point at with `aria-labelledby`.
+     */
+    "aria-label"?: string;
+
+    /**
+     * The id of the element (usually inside `content`) that labels the
+     * floating element, e.g. a dialog's title.
+     */
+    "aria-labelledby"?: string;
+
+    /**
+     * The id of the element (usually inside `content`) that describes the
+     * floating element.
+     */
+    "aria-describedby"?: string;
+
     // ----- Middleware specific props -----
     /**
      * Whether to flip the floating element to the opposite side if there's not
@@ -121,6 +170,10 @@ type FloatingProps = {
      * has focus (e.g. the user is typing in it). Hiding it would make the
      * browser drop focus, which on mobile devices also closes the virtual
      * keyboard.
+     *
+     * It is also not hidden when it and the reference element together are
+     * taller than the viewport (e.g. on very small screens or at high zoom
+     * levels), so that users can scroll through it without it disappearing.
      * @default true
      */
     hide?: boolean;
@@ -234,6 +287,18 @@ type FloatingProps = {
      * @default false
      */
     closeOnFocusOut?: boolean;
+
+    /**
+     * Called when the pointer enters the floating element, including its
+     * border and arrow.
+     */
+    onMouseEnter?: (event: React.MouseEvent) => void;
+
+    /**
+     * Called when the pointer leaves the floating element, including its
+     * border and arrow.
+     */
+    onMouseLeave?: (event: React.MouseEvent) => void;
 };
 
 type FocusManagerProps =
@@ -326,6 +391,20 @@ function opensVirtualKeyboard(element: Element): boolean {
  * A component that uses the Floating UI library to position a floating element
  * relative to a reference element.
  *
+ * **NOTE:** `Floating` is a low-level building block. Before using it
+ * directly, check whether a higher-level Wonder Blocks component already
+ * covers the use case, since those handle positioning, focus, keyboard
+ * interactions and ARIA wiring for you:
+ *
+ * - Tooltips: `Tooltip` (`@khanacademy/wonder-blocks-tooltip`).
+ * - Popovers and non-modal dialogs: `Popover`
+ *   (`@khanacademy/wonder-blocks-popover`).
+ * - Menus and selects: `ActionMenu`, `SingleSelect`, `MultiSelect` or
+ *   `Combobox` (`@khanacademy/wonder-blocks-dropdown`).
+ *
+ * Only use `Floating` directly when none of them fit, and reach out to the
+ * Wonder Blocks team first.
+ *
  * Please take a look at the
  * [Accessibility](?path=/docs/packages-floating-accessibility--docs)
  * section for more information.
@@ -348,11 +427,18 @@ export default function Floating({
     portal = true,
     strategy = "absolute",
     testId,
+    id,
+    role,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
     // focus management
     focusManagerEnabled = true,
     initialFocusRef,
     returnFocus = true,
     closeOnFocusOut = false,
+    onMouseEnter,
+    onMouseLeave,
     dismissEnabled = false,
     onPlacementChange,
     // middleware specific
@@ -418,6 +504,9 @@ export default function Floating({
                 : undefined,
             showArrow ? arrow({element: arrowRef}) : undefined,
             hideProp ? hide() : undefined,
+            // Keep the floating element visible when it doesn't fit in the
+            // viewport anyway (see the `hide` prop).
+            hideProp ? tallerThanViewport() : undefined,
             // Mirror the floating element in RTL when placement is left/right
             rtlMirror(),
         ],
@@ -428,7 +517,16 @@ export default function Floating({
         enabled: dismissEnabled,
     });
 
-    const {getReferenceProps, getFloatingProps} = useInteractions([dismiss]);
+    // Adds the ARIA attributes for `role` to the reference and floating
+    // elements (e.g. `aria-describedby` for tooltips, `aria-expanded` and
+    // `aria-controls` for dialogs), and keeps them in sync with the floating
+    // element's id and open state.
+    const ariaRole = useRole(context, {enabled: !!role, role});
+
+    const {getReferenceProps, getFloatingProps} = useInteractions([
+        dismiss,
+        ariaRole,
+    ]);
 
     // call onOpenChange when the floating element is opened or closed
     React.useEffect(() => {
@@ -522,7 +620,13 @@ export default function Floating({
     // opening the virtual keyboard shrinks the visual viewport, which can push
     // the reference element out of view. Hiding the floating element then
     // would blur the focused field and close the keyboard again.
-    const isHidden = !!middlewareData.hide?.referenceHidden && !focusedField;
+    // It also stays visible when it and the reference element don't fit in
+    // the viewport together, since it would otherwise disappear while the
+    // user scrolls through it (e.g. at high zoom levels).
+    const isHidden =
+        !!middlewareData.hide?.referenceHidden &&
+        !focusedField &&
+        !middlewareData.tallerThanViewport?.isTaller;
 
     // Notify consumers of the resolved placement (after middleware such as
     // `flip` has run) so they can adapt their content accordingly.
@@ -533,32 +637,47 @@ export default function Floating({
     const {setReference} = refs;
 
     // Identifies this instance's trigger in the DOM, so that we can look up its
-    // element if the ref doesn't resolve it (see the effect below).
+    // element (see `resolveReference` below).
     // `React.useId` values are unique for every component instance, so
     // instances never resolve each other's trigger.
     const referenceId = React.useId();
 
     // The element the trigger attached the injected ref to, if any. It is kept
-    // in a ref (rather than in state) because it is only read to decide whether
-    // the DOM lookup below is needed; `setReference` already re-renders when
-    // the reference element changes.
+    // in a ref (rather than in state) because it is only read to resolve the
+    // reference element below; `setReference` already re-renders when the
+    // reference element changes.
     const referenceFromRef = React.useRef<Element | null>(null);
 
     /**
-     * Registers the element the trigger attached the injected ref to as the
-     * reference (anchor) element.
+     * Resolves the trigger's reference (anchor) element: the element that
+     * received the injected attribute (preferred), or the element the trigger
+     * attached the injected ref to.
+     *
+     * The attribute is preferred so that components whose ref points at an
+     * inner element (e.g. `Switch`, whose ref points at its `<input>`) can
+     * anchor the floating element to their root element, by passing the
+     * attribute to it.
+     */
+    const resolveReference = React.useCallback(
+        () =>
+            document.querySelector(
+                `[${FloatingReferenceAttributeName}="${referenceId}"]`,
+            ) ?? referenceFromRef.current,
+        [referenceId],
+    );
+
+    /**
+     * Registers the element the trigger attached the injected ref to.
      *
      * Triggers that forward their ref to a component instance rather than to an
      * element are ignored here, and resolved from the DOM instead.
      */
     const setReferenceFromTrigger = React.useCallback(
         (node: unknown) => {
-            const element = node instanceof Element ? node : null;
-
-            referenceFromRef.current = element;
-            setReference(element);
+            referenceFromRef.current = node instanceof Element ? node : null;
+            setReference(resolveReference());
         },
-        [setReference],
+        [resolveReference, setReference],
     );
 
     // Give the trigger's own ref (if it has one) back to its owner, so that
@@ -576,30 +695,25 @@ export default function Floating({
         return React.cloneElement(children, {
             [FloatingReferenceAttributeName]: referenceId,
             ...(canAcceptRef(children) ? {ref: triggerRef} : undefined),
-            ...getReferenceProps(),
+            // Keep the trigger's own ARIA attributes (e.g. its own
+            // `aria-describedby`) instead of replacing them with the ones
+            // `useRole` injects.
+            ...mergeAriaProps(children.props, getReferenceProps()),
         });
     }, [children, getReferenceProps, referenceId, triggerRef]);
 
-    // Resolve the reference element from the DOM for the triggers the ref above
-    // doesn't resolve: the ones that can't receive a ref, and the ones that
-    // don't attach the one they are given. Those only have to spread the props
-    // they are given (which they need to do anyway for the interaction and ARIA
-    // props) onto the element the floating element is anchored to, and we find
-    // that element by the attribute injected above.
+    // Resolve the reference element for every trigger, including the ones the
+    // ref above doesn't resolve: the ones that can't receive a ref, and the ones
+    // that don't attach the one they are given. Those only have to spread the
+    // props they are given (which they need to do anyway for the interaction
+    // and ARIA props) onto the element the floating element is anchored to, and
+    // we find that element by the attribute injected above.
     //
     // NOTE: This runs after every render (no dependency array) so that the
     // reference element stays in sync if the trigger renders a different DOM
     // element. Setting the same element again is a no-op in floating-ui.
     React.useLayoutEffect(() => {
-        // The trigger attached the injected ref, so it already registered its
-        // element (refs are attached before this effect runs).
-        if (referenceFromRef.current) {
-            return;
-        }
-
-        const node = document.querySelector(
-            `[${FloatingReferenceAttributeName}="${referenceId}"]`,
-        );
+        const node = resolveReference();
 
         if (node !== elements.reference) {
             setReference(node);
@@ -643,16 +757,43 @@ export default function Floating({
                                 constrainSize && styles.constrained,
                                 floatingStyles,
                                 stylesProp?.root,
-                                {
-                                    visibility: isHidden ? "hidden" : "visible",
-                                },
+                                // A class, not an inline style, so consumer
+                                // tests (which mock CSS) aren't affected by
+                                // jsdom always reporting the reference as
+                                // hidden. See `.hidden` in floating.module.css.
+                                isHidden && styles.hidden,
                             ]}
                             {...getFloatingProps({
+                                // Passed here (rather than as an attribute)
+                                // so that a custom `id` takes precedence over
+                                // the one `useRole` generates, and `useRole`
+                                // points the reference element at it.
+                                // NOTE: Only passed when set, since an
+                                // `undefined` value would also take
+                                // precedence and remove the generated id.
+                                ...(id ? {id} : undefined),
+                                // The role is set by `useRole` when `role` is
+                                // provided.
+                                // NOTE: Like `id`, the labels are only passed
+                                // when set, so they don't remove the ones
+                                // `useRole` generates (e.g. a menu is
+                                // labelled by its trigger).
+                                ...(ariaLabel
+                                    ? {"aria-label": ariaLabel}
+                                    : undefined),
+                                ...(ariaLabelledBy
+                                    ? {"aria-labelledby": ariaLabelledBy}
+                                    : undefined),
+                                ...(ariaDescribedBy
+                                    ? {"aria-describedby": ariaDescribedBy}
+                                    : undefined),
                                 onFocus: handleFocus,
                                 onBlur: handleBlur,
                                 onPointerDown: handlePointerDown,
                                 onPointerUp: handlePointerUp,
                                 onPointerCancel: handlePointerUp,
+                                onMouseEnter,
+                                onMouseLeave,
                             })}
                         >
                             {content}
@@ -661,6 +802,9 @@ export default function Floating({
                                     ref={arrowRef}
                                     context={context}
                                     style={stylesProp?.arrow}
+                                    testId={
+                                        testId ? `${testId}-arrow` : undefined
+                                    }
                                 />
                             )}
                         </StyledDiv>
@@ -670,26 +814,3 @@ export default function Floating({
         </>
     );
 }
-
-const styles = StyleSheet.create({
-    floating: {
-        background: semanticColor.core.background.base.default,
-        border: `solid ${border.width.thin} ${semanticColor.core.border.neutral.subtle}`,
-        borderRadius: border.radius.radius_040,
-        // Allow the floating element to be at least as tall as the arrow. We
-        // set inline size to ensure that it works with inline placements.
-        minBlockSize: ARROW_SIZE_INLINE,
-        boxShadow: boxShadow.mid,
-        justifyContent: "center",
-        // Prevent the floating element from receiving focus when it is clicked.
-        outline: "none",
-    },
-    // Lay out the content as a flex column so it can shrink (and scroll) when
-    // the `size` middleware constrains the floating element. This is only
-    // applied with `constrainSize` enabled, so other content keeps its block layout
-    // (e.g. inline text and links keep flowing on the same line).
-    constrained: {
-        display: "flex",
-        flexDirection: "column",
-    },
-});

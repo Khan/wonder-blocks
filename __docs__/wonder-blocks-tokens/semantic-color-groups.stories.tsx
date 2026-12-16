@@ -4,7 +4,7 @@ import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {ActionColorGroup, ColorGroup} from "../components/color";
 import {GraphicsPaletteGrid} from "../components/graphics-palette-grid";
 import {PropsFor, View} from "@khanacademy/wonder-blocks-core";
-import {Heading} from "@khanacademy/wonder-blocks-typography";
+import {BodyText, Heading} from "@khanacademy/wonder-blocks-typography";
 
 export default {
     title: "Packages/Tokens/Semantic Colors/Groups",
@@ -264,6 +264,69 @@ export const Mastery = () => {
     );
 };
 
+/**
+ * A preview of all the heatmap mastery bands next to each other, so the
+ * gradient between them can be seen. Each band uses its background and
+ * foreground colors together.
+ */
+export const DataVisualizationHeatmapMasteryPreview = () => {
+    const {background, foreground} =
+        semanticColor.dataVisualization.heatmap.mastery;
+
+    return (
+        <View style={styles.heatmapPreview}>
+            {Object.keys(background).map((band) => (
+                <View
+                    key={band}
+                    style={[
+                        styles.heatmapPreviewBand,
+                        {
+                            backgroundColor:
+                                background[band as keyof typeof background],
+                            color: foreground[band as keyof typeof foreground],
+                        },
+                    ]}
+                >
+                    {/* e.g. "band_010" -> "10%" */}
+                    <BodyText tag="span" size="small" style={styles.inherit}>
+                        {`${parseInt(band.replace("band_", ""), 10)}%`}
+                    </BodyText>
+                </View>
+            ))}
+        </View>
+    );
+};
+
+export const DataVisualizationHeatmapMastery = () => {
+    const {background, foreground} =
+        semanticColor.dataVisualization.heatmap.mastery;
+    // Group the tokens by band so that the background and foreground colors
+    // of each band are shown (and previewed) together.
+    const bands = Object.fromEntries(
+        Object.keys(background).map((band) => [
+            band,
+            {
+                background: background[band as keyof typeof background],
+                foreground: foreground[band as keyof typeof foreground],
+            },
+        ]),
+    );
+
+    return (
+        <View style={styles.gridCompact}>
+            <ActionColorGroup
+                category={bands}
+                group="dataVisualization.heatmap.mastery"
+                includeExample={true}
+                valuePrefix={valuePrefix}
+                getTokenPath={(band, name) =>
+                    `dataVisualization.heatmap.mastery.${name}.${band}`
+                }
+            />
+        </View>
+    );
+};
+
 export const GraphicsCharactersFlesh = () => {
     return (
         <View style={styles.groupOfColorGroupStory}>
@@ -384,6 +447,19 @@ const styles = StyleSheet.create({
         // regardless of how many are in the group (e.g. a group with 2 items
         // matches the size of a group with 3).
         gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+    },
+
+    heatmapPreview: {
+        flexDirection: "row",
+    },
+    heatmapPreviewBand: {
+        flex: 1,
+        alignItems: "center",
+        justifyContent: "center",
+        minBlockSize: sizing.size_640,
+    },
+    inherit: {
+        color: "inherit",
     },
 
     banner: {

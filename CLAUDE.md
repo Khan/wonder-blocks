@@ -6,11 +6,11 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 
 - **Language**: TypeScript (Strict mode enforced)
 - **Framework**: React (Functional Components and Hooks)
-- **Styling**: Aphrodite (`aphrodite`) for CSS-in-JS with Wonder Blocks tokens (`@khanacademy/wonder-blocks-tokens`)
+- **Styling**: CSS Modules (colocated `*.module.css` files) with Wonder Blocks tokens as CSS variables (`@khanacademy/wonder-blocks-tokens`). Aphrodite support is kept temporarily, only for consumer styles passed through `style` props, until consumers are converted to CSS Modules
 - **State Management**: Local state (`useState`) and React Context API (`useContext`)
 - **Data Fetching**: There should be no data fetching in the design system UI components
 - **Routing**: Design system components with link functionality should also support React-Router routes
-- **Testing**: Jest, React Testing Library (RTL), `@testing-library/user-event`, Storybook
+- **Testing**: rstest (Jest-compatible API, `rs.*` instead of `jest.*`), React Testing Library (RTL), `@testing-library/user-event`, Storybook
 - **Package Manager**: pnpm
 
 ## Coding Conventions
@@ -48,13 +48,18 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 
 **Class to Functional Migration**: When converting class components to functional components, if there is a `componentWillUnmount` method, the corresponding `useEffect` should either not have any dependencies or should call the `isMounted` function returned by `useIsMounted` from `@khanacademy/wonder-blocks-core`.
 
-### Styling (Aphrodite)
+### Styling (CSS Modules)
 
-- Define styles using `StyleSheet.create` from `aphrodite`. Colocate styles with the component
-- Use `addStyle` from `@khanacademy/wonder-blocks-core` to create styled HTML elements
-- Use semantic color tokens from `@khanacademy/wonder-blocks-tokens` (e.g., `semanticColor.core.background.base`)
-- Use the `focusStyles` utility from `@khanacademy/wonder-blocks-styles` for focus indicators
-- **Avoid using primitive `color` tokens**; use `semanticColor` tokens instead
+- Put component styles in a colocated `*.module.css` file (e.g. `badge.tsx` and `badge.module.css`). **Don't use `StyleSheet.create` from `aphrodite` for Wonder Blocks component styles.** Keep the `StyleType` props: Aphrodite support for consumer styles is temporary, until consumers are converted to CSS Modules
+- Use tokens as CSS variables (e.g. `var(--wb-semanticColor-core-background-base)`, `var(--wb-sizing-size_160)`), not raw values. Use `semanticColor` tokens, not primitive `color` tokens
+- Don't write `@layer shared`: the build wraps every rule in it
+- Use logical properties (`inline-size`, `margin-inline-start`, etc.) for RTL support
+- Use the breakpoint custom media queries from `@khanacademy/wonder-blocks-tokens` (e.g. `@media (--wb-breakpoint-mediaQuery-mdOrLarger)`), not hard-coded widths
+- See [Styling Wonder Blocks Components](__docs__/styling-wonder-blocks-components.mdx) for the full conventions (class names, shared style mixins, generated types and checks). Stylelint (`pnpm lint:css`) enforces most of them
+
+### Adding Tokens
+
+- When adding or renaming tokens in `@khanacademy/wonder-blocks-tokens`, follow `.agents/skills/wonder-blocks/references/adding-tokens.md`
 
 ### Wonder Blocks Usage
 
@@ -63,6 +68,7 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - Use `Heading` and `BodyText` from `@khanacademy/wonder-blocks-typography` for text
 - Import Phosphor icons from `@phosphor-icons/core` (e.g., `import plusIcon from "@phosphor-icons/core/regular/plus.svg"`) and use `PhosphorIcon` from `@khanacademy/wonder-blocks-icon`
 - **Avoid deprecated components** like `Strut`
+- Prefer the higher-level floating components (`Tooltip`, `Popover`, and `SingleSelect`, `MultiSelect`, `ActionMenu` or `Combobox` from `wonder-blocks-dropdown`) over using `Floating` from `@khanacademy/wonder-blocks-floating` directly. They already handle positioning, focus, keyboard and ARIA wiring. Only reach for `Floating` when none of them fit, and check with the Wonder Blocks team first
 
 ### Imports
 
@@ -112,6 +118,12 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 - `AriaProps` includes: `role`, `aria-label`, `aria-labelledby`, `aria-describedby`, etc.
 - Examples: `Breadcrumbs`, `TextField`
 
+**Floating Anchor Props:**
+- Add `FloatingReferenceProps` (from `@khanacademy/wonder-blocks-core`) to interactive components that can be the anchor of a `Tooltip` or `Popover`, and pass the `FloatingReferenceAttributeName` attribute along to the element floating content should anchor to (usually the root)
+- Needed when the component's ref doesn't point at that element (e.g. `Switch` and `Choice`, whose ref is the inner `<input>`). Components whose ref already points at their root (e.g. `DetailCell`, `ActionItem`) add it too, for consistency
+- Launchers pass it to the opener they render (e.g. `ModalLauncher`)
+- Don't add it to non-interactive components (e.g. `Banner`, typography, layout). Keyboard users can't focus them, so they'd never reach the tooltip; anchor it to an interactive element inside them instead
+
 **Styling Props:**
 - `style?: StyleType` - Custom styles for root element
 - `styles?: {root?, icon?}` - Custom styles for multiple elements
@@ -138,7 +150,7 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 
 **Focused State:**
 - Use `:focus-visible` instead of `:focus` for focus indicators
-- Use `focusStyles` utility from `@khanacademy/wonder-blocks-styles`
+- Use the `--wb-focus-visible` mixin from `@khanacademy/wonder-blocks-styles/focus-styles.css`
 - **Avoid using `box-shadow`** for focus indicators
 
 **Other States:**
@@ -224,9 +236,9 @@ packages/wonder-blocks-*/
 
 ---
 
-# Jest Testing Best Practices
+# Unit Testing Best Practices (rstest)
 
-> Follow guidance on unit testing with Jest: `.agents/skills/unit-tests/SKILL.md`
+> Follow guidance on unit testing with rstest: `.agents/skills/unit-tests/SKILL.md`
 
 ---
 
@@ -239,7 +251,9 @@ packages/wonder-blocks-*/
 | `pnpm build` | Build all packages |
 | `pnpm lint` | Lint check |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Run tests |
+| `pnpm test` | Run unit tests, then build, lint, typecheck |
+| `pnpm test:unit` | Run unit tests (rstest) |
+| `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm build:storybook` | Build Storybook |
 | `pnpm test:storybook` | Run Storybook tests with a11y checks |
 | `pnpm changeset` | Create a changeset |
@@ -247,7 +261,7 @@ packages/wonder-blocks-*/
 
 **Don't use `pnpx` or `npx` to run commands.**
 
-**Verifying changes:** before declaring work done, committing or opening a PR, run the `verify` skill (`/verify` in Claude Code; `.agents/skills/verify/SKILL.md`). It runs lint, typecheck, related Jest and type tests, affected Storybook tests, a changeset check (a missing changeset fails), and a visual check of affected stories when rendering code changed.
+**Verifying changes:** before declaring work done, committing or opening a PR, run the `verify` skill (`/verify` in Claude Code; `.agents/skills/verify/SKILL.md`). It runs lint, typecheck, related unit tests (rstest) and type tests, affected Storybook tests, a changeset check (a missing changeset fails), and a visual check of affected stories when rendering code changed.
 
 ---
 
@@ -256,7 +270,7 @@ packages/wonder-blocks-*/
 Wonder Blocks runs the **Storybook MCP** addon (`@storybook/addon-mcp`) so AI agents can discover components, list stories, and use docs tooling.
 
 - **MCP endpoint:** When Storybook is running (`pnpm start`), the MCP server is at **`http://localhost:6061/mcp`** (this repo uses port 6061, not the default 6006).
-- **Setup:** Start Storybook with `pnpm start` before connecting an MCP client. The addon is configured with `toolsets: { dev: true, docs: true }` and `experimentalComponentsManifest: true`.
+- **Setup:** Start Storybook with `pnpm start` before connecting an MCP client. The addon is configured with `toolsets: { dev: true, docs: true }` and `componentsManifest: true`.
 - **Agent-facing details:** See [AGENTS.md](./AGENTS.md) for connection steps, repo layout for agents, and how to keep documentation agent-friendly.
 
 When working on components or stories, prefer using the MCP tools (list components, get story details) when the client is connected to avoid guessing story IDs or structure.
@@ -279,35 +293,26 @@ Don't hesitate to bump major or minor versions when appropriate—following semv
 
 ---
 
-# Cross-Platform Rule Synchronization
+# Pull Requests
 
-**CRITICAL: Keep AI assistant rules in sync across platforms.**
+- **Draft PRs**: If a pull request isn't ready for review, open it as a draft from the start (`gh pr create --draft`, or `draft: true` in the API). Don't open it as ready and convert it to a draft afterwards: `CODEOWNERS` requests a review from `@Khan/wonder-blocks` as soon as a non-draft PR is opened, and converting it later doesn't undo the notification.
 
-This project maintains rules for multiple AI assistants. When updating this file, also update the corresponding files for other platforms:
+---
 
-| Claude File | Cursor File | Copilot File | Agent Skills File |
-|-------------|-------------|--------------|-------------------|
-| `CLAUDE.md` | `.cursor/rules/general.mdc` | `.github/instructions/frontend-rules.instructions.md` | *(use `CLAUDE.md`)* |
-| `CLAUDE.md` (Storybook section) | *(not used — skills file is canonical)* | `.github/instructions/storybook.instructions.md` | `.agents/skills/storybook/SKILL.md` |
-| `CLAUDE.md` (Jest section) | *(not used — skills file is canonical)* | `.github/instructions/unit-tests.instructions.md` | `.agents/skills/unit-tests/SKILL.md` |
+# Rule Synchronization
 
-**When making rule changes:**
+**Keep `CLAUDE.md` and the agent skills in sync.**
 
-1. Make the change in this `CLAUDE.md` file
-2. Apply the same change to `.cursor/rules/general.mdc` for general project rules
-3. Apply the same change to the corresponding `.github/instructions/*.instructions.md` file for Copilot
-4. Apply the same change to `.agents/skills/storybook/SKILL.md` or `.agents/skills/unit-tests/SKILL.md` if the change is in those sections
+The Storybook and unit testing sections of this file point to agent skills (`.agents/skills/`, also available as `.claude/skills/`), which are the canonical source for those rules:
 
-**Keep content semantically equivalent:**
+| `CLAUDE.md` section | Agent Skills File |
+|---------------------|-------------------|
+| Storybook | `.agents/skills/storybook/SKILL.md` |
+| Unit testing (rstest) | `.agents/skills/unit-tests/SKILL.md` |
 
-- The exact formatting may differ between platforms
-- The core rules and guidance should remain consistent
-- Cursor uses `general.mdc` for project-wide rules; Storybook and Jest rules are handled by agent skills instead
-- Copilot instructions use standard Markdown in `.github/instructions/`
-- Agent skills (`.agents/skills/`) exist for Wonder Blocks, Storybook, Jest, verifying changes and the component spec → implementation workflow — general conventions live in `CLAUDE.md`
-- This `CLAUDE.md` is a consolidated file with all major rules
-
-**Never update only one platform's rules** - this causes inconsistent behavior between AI assistants.
+- General conventions live in this `CLAUDE.md`
+- Agent skills exist for Wonder Blocks, Storybook, unit tests, verifying changes and the component spec → implementation workflow
+- When a rule changes in one place, update the other so they don't contradict each other
 
 ---
 
@@ -315,11 +320,11 @@ This project maintains rules for multiple AI assistants. When updating this file
 
 1. **TypeScript**: Use strict mode, avoid `any`, prefer type-only imports
 2. **React**: Use functional components and hooks, avoid `React.FC`
-3. **Styling**: Use semantic color tokens and `StyleSheet.create` from Aphrodite
+3. **Styling**: Use CSS Modules with semantic color tokens; don't use `StyleSheet.create` in components
 4. **Accessibility**: Use `aria-disabled` instead of `disabled`, ensure keyboard navigation works
 5. **Components**: Small, single-responsibility, with proper TypeScript types
 6. **Props**: Follow common patterns (`id`, `testId`, `disabled`, `onChange`, etc.)
 7. **States**: Use CSS pseudo-classes for hover/focus/active styling
 8. **Documentation**: JSDoc comments for props, Storybook stories for examples
-9. **Testing**: Jest + RTL for behavior, Storybook for visual regression
-10. **Tokens**: Use `semanticColor`, `font`, and `sizing` from `@khanacademy/wonder-blocks-tokens`
+9. **Testing**: rstest + RTL for behavior, Storybook for visual regression
+10. **Tokens**: Use `semanticColor`, `font`, and `sizing` tokens from `@khanacademy/wonder-blocks-tokens` (as `var(--wb-…)` in CSS)

@@ -232,7 +232,7 @@ describe("Listbox", () => {
     describe("single selection", () => {
         it("should select an option item when pressing Enter", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <Listbox selectionType="single" value="" onChange={onChange}>
                     <OptionItem label="option 1" value="option1" />
@@ -254,7 +254,7 @@ describe("Listbox", () => {
 
         it("should select an item when pressing space", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <Listbox selectionType="single" value="" onChange={onChange}>
                     <OptionItem label="option 1" value="option1" />
@@ -276,7 +276,7 @@ describe("Listbox", () => {
 
         it("should set the selected option item with aria-selected", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <Listbox selectionType="single" value="" onChange={onChange}>
                     <OptionItem label="option 1" value="option1" />
@@ -300,7 +300,7 @@ describe("Listbox", () => {
 
         it("should select an option item when clicking on it", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <Listbox selectionType="single" value="" onChange={onChange}>
                     <OptionItem label="option 1" value="option1" />
@@ -321,7 +321,7 @@ describe("Listbox", () => {
 
         it("should not allow selecting an option item when disabled", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <Listbox
                     selectionType="single"
@@ -349,7 +349,7 @@ describe("Listbox", () => {
     describe("multiple selection", () => {
         it("should select multiple option items when pressing Enter", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <Listbox selectionType="multiple" onChange={onChange}>
                     <OptionItem label="option 1" value="option1" />

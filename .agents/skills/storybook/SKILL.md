@@ -34,12 +34,14 @@ export default {
     component: ComponentName,
     subcomponents: {SubComponent1, SubComponent2}, // If applicable
     parameters: {
-        componentSubtitle: (
-            <ComponentInfo
-                name={packageConfig.name}
-                version={packageConfig.version}
-            />
-        ),
+        docs: {
+            subtitle: (
+                <ComponentInfo
+                    name={packageConfig.name}
+                    version={packageConfig.version}
+                />
+            ),
+        },
         chromatic: {
             disableSnapshot: false, // or true with reason
         },
@@ -151,7 +153,7 @@ render: (args) => {
  */
 export const Kinds: StoryComponentType = {
     render: () => (
-        <View style={{gap: spacing.medium_16}}>
+        <View style={{gap: sizing.size_160}}>
             <Button onClick={() => {}}>Primary</Button>
             <Button kind="secondary" onClick={() => {}}>Secondary</Button>
             <Button kind="tertiary" onClick={() => {}}>Tertiary</Button>

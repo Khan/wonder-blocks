@@ -3,7 +3,10 @@ import {render, screen} from "@testing-library/react";
 
 import {userEvent} from "@testing-library/user-event";
 import {PhosphorIcon} from "@khanacademy/wonder-blocks-icon";
-import {RenderStateRoot} from "@khanacademy/wonder-blocks-core";
+import {
+    FloatingReferenceAttributeName,
+    RenderStateRoot,
+} from "@khanacademy/wonder-blocks-core";
 import magnifyingGlassIcon from "@phosphor-icons/core/bold/magnifying-glass-bold.svg";
 import Switch from "../switch";
 
@@ -11,7 +14,7 @@ describe("Switch", () => {
     describe("trigger switch callback", () => {
         test("clicking the switch should call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch checked={false} onChange={onChangeSpy} />
@@ -28,7 +31,7 @@ describe("Switch", () => {
 
         test("clicking a disabled switch should not call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch
@@ -49,7 +52,7 @@ describe("Switch", () => {
 
         test("pressing the space key should call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch checked={false} onChange={onChangeSpy} />
@@ -67,7 +70,7 @@ describe("Switch", () => {
 
         test("clicking a label for the switch should call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch
@@ -89,6 +92,44 @@ describe("Switch", () => {
     });
 
     describe("setting attributes", () => {
+        it("should apply the floating reference attribute to its root element", async () => {
+            // Arrange
+            render(
+                <Switch
+                    aria-label="Gravity"
+                    checked={false}
+                    testId="switch-root"
+                    {...{[FloatingReferenceAttributeName]: "anchor-id"}}
+                />,
+            );
+
+            // Act
+            const root = await screen.findByTestId("switch-root");
+
+            // Assert
+            expect(root).toHaveAttribute(
+                FloatingReferenceAttributeName,
+                "anchor-id",
+            );
+        });
+
+        it("should not apply the floating reference attribute to its input", async () => {
+            // Arrange
+            render(
+                <Switch
+                    aria-label="Gravity"
+                    checked={false}
+                    {...{[FloatingReferenceAttributeName]: "anchor-id"}}
+                />,
+            );
+
+            // Act
+            const input = await screen.findByRole("switch");
+
+            // Assert
+            expect(input).not.toHaveAttribute(FloatingReferenceAttributeName);
+        });
+
         it("should set the accessibility attributes accordingly", async () => {
             // Arrange
             render(

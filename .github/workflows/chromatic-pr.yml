@@ -29,9 +29,7 @@ jobs:
     # ------- Regular PRs --------
     chromatic_review:
         # (if) Run this step on regular PRs.
-        if: |
-            github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]' &&
-            !startsWith(github.head_ref, 'changeset-release/')
+        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         name: Build on regular PRs
         uses: ./.github/workflows/chromatic-build.yml
         with:
@@ -41,12 +39,10 @@ jobs:
 
     chromatic_review_results:
         # (if) Run this step on regular PRs.
-        if: |
-            github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]' &&
-            !startsWith(github.head_ref, 'changeset-release/')
+        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         name: Get results on regular PRs
         needs: chromatic_review
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        runs-on: ubuntu-latest
         steps:
             # Create/update PR comment with Chromatic results
             - name: Find existing comment
@@ -79,12 +75,12 @@ jobs:
 
     storybook_tests:
         # (if) Run this step on regular PRs.
-        if: |
-            github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]' &&
-            !startsWith(github.head_ref, 'changeset-release/')
+        if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
         name: Run Storybook tests (${{ matrix.theme }})
         needs: chromatic_review
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        # Playwright 1.57 can't install Chromium on ubuntu-latest (26.04), so pin
+        # 24.04 until Playwright is upgraded.
+        runs-on: ubuntu-24.04
         strategy:
             fail-fast: false
             # Run the a11y suite once per theme in parallel so every story is

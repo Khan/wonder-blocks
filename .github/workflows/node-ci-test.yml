@@ -10,7 +10,7 @@ on:
 jobs:
     test:
         name: Test
-        runs-on: ${{ vars.USE_GITHUB_RUNNERS == 'true' && 'ubuntu-latest' || 'ephemeral-runner' }}
+        runs-on: ubuntu-latest
         strategy:
             matrix:
                 shard: ["1/2", "2/2"]
@@ -31,7 +31,7 @@ jobs:
               timeout-minutes: 5
 
             # Testing and coverage
-            - name: Run jest tests with coverage
+            - name: Run unit tests with coverage
               run: pnpm coverage:ci --shard ${{ matrix.shard }}
             - name: Upload Coverage
               uses: codecov/codecov-action@v6

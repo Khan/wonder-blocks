@@ -126,7 +126,7 @@ describe("RequestFulfillment", () => {
         it("should abort all inflight requests", () => {
             // Arrange
             const requestFulfillment = new RequestFulfillment();
-            const abortSpy = jest.spyOn(requestFulfillment, "abort");
+            const abortSpy = rs.spyOn(requestFulfillment, "abort");
             const fakeRequestHandler = () => Promise.resolve("DATA!");
             requestFulfillment.fulfill("ID1", {
                 handler: fakeRequestHandler,
