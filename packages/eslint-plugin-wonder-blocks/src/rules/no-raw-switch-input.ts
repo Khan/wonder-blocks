@@ -3,29 +3,17 @@ import {ESLintUtils} from "@typescript-eslint/utils";
 import type {TSESTree} from "@typescript-eslint/utils";
 
 import type {WonderBlocksPluginDocs} from "../types";
-import {getAttributeStringValue} from "./jsx-utils";
+import {
+    getAttributeStringValue,
+    hasAttribute,
+    hasSpreadAfterAttribute,
+} from "./jsx-utils";
 import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
     (name) =>
         `https://github.com/Khan/wonder-blocks/blob/main/packages/eslint-plugin-wonder-blocks/docs/${name}.md`,
 );
-
-/**
- * Returns the index of the attribute with the given name, or -1 if the
- * element doesn't have it.
- */
-function getAttributeIndex(
-    node: TSESTree.JSXOpeningElement,
-    attributeName: string,
-): number {
-    return node.attributes.findIndex(
-        (a) =>
-            a.type === "JSXAttribute" &&
-            a.name.type === "JSXIdentifier" &&
-            a.name.name === attributeName,
-    );
-}
 
 /**
  * Returns true if the element is a checkbox input with `role="switch"` that
@@ -37,16 +25,12 @@ function getAttributeIndex(
  * spread might override them.
  */
 function isSwitchInput(node: TSESTree.JSXOpeningElement): boolean {
-    const typeIndex = getAttributeIndex(node, "type");
-    const roleIndex = getAttributeIndex(node, "role");
-    if (typeIndex === -1 || roleIndex === -1) {
-        return false;
-    }
-    const firstIndex = Math.min(typeIndex, roleIndex);
-    const hasSpreadAfter = node.attributes.some(
-        (a, index) => a.type === "JSXSpreadAttribute" && index > firstIndex,
-    );
-    if (hasSpreadAfter) {
+    if (
+        !hasAttribute(node, "type") ||
+        !hasAttribute(node, "role") ||
+        hasSpreadAfterAttribute(node, "type") ||
+        hasSpreadAfterAttribute(node, "role")
+    ) {
         return false;
     }
     const type = getAttributeStringValue(node, "type");
