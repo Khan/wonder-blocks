@@ -5,11 +5,11 @@ import {ruleTesterConfig} from "./rule-tester-config";
 
 const ruleTester = new RuleTester(ruleTesterConfig);
 
-const ruleName = "no-raw-switch-input";
+const ruleName = "no-raw-switch";
 const rule = rules[ruleName];
 
 const error = {
-    messageId: "noRawSwitchInput",
+    messageId: "noRawSwitch",
     data: {element: "<input>"},
 } as const;
 
@@ -82,7 +82,7 @@ ruleTester.run(ruleName, rule, {
             `,
             errors: [
                 {
-                    messageId: "noRawSwitchInput",
+                    messageId: "noRawSwitch",
                     data: {element: "<StyledInput>"},
                 },
             ],
@@ -95,7 +95,7 @@ ruleTester.run(ruleName, rule, {
             `,
             errors: [
                 {
-                    messageId: "noRawSwitchInput",
+                    messageId: "noRawSwitch",
                     data: {element: "<StyledInput>"},
                 },
             ],

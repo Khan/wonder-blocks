@@ -1,6 +1,6 @@
 /**
  * This file demonstrates the wonder-blocks ESLint rule:
- * `@khanacademy/wonder-blocks/no-raw-switch-input`
+ * `@khanacademy/wonder-blocks/no-raw-switch`
  * Run `pnpm lint` in this directory to see the errors.
  */
 

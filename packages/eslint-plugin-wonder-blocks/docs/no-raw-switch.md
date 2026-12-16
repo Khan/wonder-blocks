@@ -1,4 +1,4 @@
-# no-raw-switch-input
+# no-raw-switch
 
 Disallow raw `<input type="checkbox" role="switch">` elements and
 `addStyle("input")` switches in favor of Wonder Blocks `Switch`.
@@ -23,6 +23,8 @@ Give `Switch` an accessible name with `aria-label` or `aria-labelledby`.
 These inputs are not flagged in this rule:
 
 - Checkboxes without `role="switch"`
+- Elements other than `<input>` (for example `<button role="switch">`), since
+  this rule only covers inputs for now
 - Inputs with a dynamic `type` or `role` (for example `role={role}`), since
   they can't be known
 - Inputs with spread props (for example `{...props}`) after the `type` or

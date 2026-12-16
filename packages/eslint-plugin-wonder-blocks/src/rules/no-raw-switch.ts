@@ -41,10 +41,10 @@ function isSwitchInput(node: TSESTree.JSXOpeningElement): boolean {
 }
 
 type Options = [];
-type MessageIds = "noRawSwitchInput";
+type MessageIds = "noRawSwitch";
 
 export default createRule<Options, MessageIds>({
-    name: "no-raw-switch-input",
+    name: "no-raw-switch",
     meta: {
         docs: {
             description:
@@ -52,7 +52,7 @@ export default createRule<Options, MessageIds>({
             recommended: false,
         },
         messages: {
-            noRawSwitchInput:
+            noRawSwitch:
                 "Avoid '{{element}}' for switches. Use Wonder Blocks Switch. It provides on/off styles, an optional icon, focus styles and theme support.",
         },
         schema: [],
@@ -65,7 +65,7 @@ export default createRule<Options, MessageIds>({
             }
             context.report({
                 node,
-                messageId: "noRawSwitchInput",
+                messageId: "noRawSwitch",
                 data: {element: displayName},
             });
         });
