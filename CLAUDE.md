@@ -77,7 +77,7 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 
 ### Linting & Formatting
 
-- Strictly adhere to ESLint and Prettier
+- Strictly adhere to ESLint and oxfmt formatting (run `pnpm format` to format, `pnpm format:check` to check)
 - The project enforces import order: React, third-party libs, then internal imports
 - JSDoc comments should be used for complex functions, but TypeScript types are preferred over JSDoc type annotations
 - **Never remove existing comments** that are used to provide context
@@ -250,8 +250,10 @@ packages/wonder-blocks-*/
 | `pnpm install` | Install/update dependencies |
 | `pnpm build` | Build all packages |
 | `pnpm lint` | Lint check |
+| `pnpm format` | Format JS/TS files with oxfmt |
+| `pnpm format:check` | Check formatting (oxfmt) |
 | `pnpm typecheck` | Type check |
-| `pnpm test` | Run unit tests, then build, lint, typecheck |
+| `pnpm test` | Run unit tests, then build, lint, format check, typecheck |
 | `pnpm test:unit` | Run unit tests (rstest) |
 | `pnpm test:watch` | Run unit tests in watch mode |
 | `pnpm build:storybook` | Build Storybook |
