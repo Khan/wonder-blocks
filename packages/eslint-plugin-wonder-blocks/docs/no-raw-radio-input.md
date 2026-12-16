@@ -52,6 +52,10 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
+Use `RadioGroup` with a `Choice` for each option when people pick one option
+from a group. It labels the group with a `fieldset` and `legend`, and gives
+each option a clickable `label`:
+
 ```tsx
 import {Choice, RadioGroup} from "@khanacademy/wonder-blocks-form";
 
