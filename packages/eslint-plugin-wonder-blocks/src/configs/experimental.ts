@@ -21,6 +21,13 @@ export default {
         "@khanacademy/wonder-blocks/require-logical-properties-for-rtl":
             "error",
         "@khanacademy/wonder-blocks/no-raw-link": "error",
+        "@khanacademy/wonder-blocks/no-raw-search-input": "error",
+        "@khanacademy/wonder-blocks/no-raw-select": "error",
+        "@khanacademy/wonder-blocks/no-raw-text-input": "error",
+        "@khanacademy/wonder-blocks/no-raw-textarea": "error",
+        "@khanacademy/wonder-blocks/no-raw-checkbox-input": "error",
+        "@khanacademy/wonder-blocks/no-raw-radio-input": "error",
+        "@khanacademy/wonder-blocks/no-raw-switch": "error",
         "@khanacademy/wonder-blocks/no-deprecated-wb-token": "error",
     },
 };

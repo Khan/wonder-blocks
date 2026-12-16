@@ -4,7 +4,9 @@ import {TSESTree} from "@typescript-eslint/utils";
 import {
     getAttributeStringValue,
     bodyTextRendersAsParagraph,
+    getStaticAttributeValue,
     hasAttribute,
+    hasSpreadAfterAttribute,
 } from "../jsx-utils";
 
 /**
@@ -68,6 +70,63 @@ describe("hasAttribute", () => {
 
         // Act
         const result = hasAttribute(node, "href");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+});
+
+describe("hasSpreadAfterAttribute", () => {
+    it("returns true when a spread comes after the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type="text" {...props} />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it("returns false when the spread comes before the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input {...props} type="text" />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+
+    it("returns true when the attribute is missing and there is a spread", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input {...props} />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(true);
+    });
+
+    it("returns false when there are no spreads", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type="text" name="x" />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
+
+        // Assert
+        expect(result).toBe(false);
+    });
+
+    it("returns false when the attribute is missing and there are no spreads", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input name="x" />`);
+
+        // Act
+        const result = hasSpreadAfterAttribute(node, "type");
 
         // Assert
         expect(result).toBe(false);
@@ -196,5 +255,77 @@ describe("bodyTextRendersAsParagraph", () => {
 
         // Assert
         expect(result).toBe(true);
+    });
+});
+
+describe("getStaticAttributeValue", () => {
+    it("returns the value of a string attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type="checkbox" />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe("checkbox");
+    });
+
+    it("returns the value when the spread comes before the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(
+            `<input {...props} type="checkbox" />`,
+        );
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe("checkbox");
+    });
+
+    it("returns null when a spread comes after the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(
+            `<input type="checkbox" {...props} />`,
+        );
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
+    });
+
+    it("returns null for a dynamic value", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type={inputType} />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
+    });
+
+    it("returns null when the attribute is missing", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
+    });
+
+    it("returns null when the attribute is missing and there is a spread", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input {...props} />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
     });
 });
