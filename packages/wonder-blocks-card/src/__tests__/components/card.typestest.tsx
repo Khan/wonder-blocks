@@ -105,8 +105,10 @@ describe("Card", () => {
     });
 
     it(`should reject tag="a"`, () => {
+        // oxlint treats `tag="a"` as rendering an <a> element, which is what
+        // this test checks Card doesn't allow.
         // @ts-expect-error Type '"a"' is not assignable
-        <Card tag="a">Content</Card>;
+        <Card tag="a">Content</Card>; // oxlint-disable-line jsx-a11y/anchor-is-valid
     });
 
     it(`should accept tag="section" when cardAriaLabel is provided`, () => {

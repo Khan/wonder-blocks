@@ -2,9 +2,7 @@
 // This file implements the SelectOpener button primitive used by WB dropdowns —
 // it intentionally wraps addStyle("button") as its underlying DOM element.
 import * as React from "react";
-import {keys, type AriaProps} from "@khanacademy/wonder-blocks-core";
-
-import {addStyle} from "@khanacademy/wonder-blocks-core";
+import {addStyle, keys, type AriaProps} from "@khanacademy/wonder-blocks-core";
 import {PhosphorIcon} from "@khanacademy/wonder-blocks-icon";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 import {semanticColor} from "@khanacademy/wonder-blocks-tokens";

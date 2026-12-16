@@ -31,6 +31,9 @@ describe("AccordionSectionHeader", () => {
     test("renders with the specified tag", () => {
         // Arrange
         render(
+            // oxlint treats `tag="h3"` as rendering an <h3> element, but the
+            // header renders an <h3> wrapping a button with the header text.
+            // oxlint-disable-next-line jsx-a11y/heading-has-content, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
             <AccordionSectionHeader
                 id="accordion-section-header"
                 header="Title"
