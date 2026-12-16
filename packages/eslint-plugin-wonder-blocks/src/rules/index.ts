@@ -18,6 +18,7 @@ import noRawSwitch from "./no-raw-switch";
 import noRawTextInput from "./no-raw-text-input";
 import noRawTextarea from "./no-raw-textarea";
 import preferSemanticColorOverGraphicsPalette from "./prefer-semantic-color-over-graphics-palette";
+import preferWbTypography from "./prefer-wb-typography";
 import requireLogicalPropertiesForRtl from "./require-logical-properties-for-rtl";
 
 const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
@@ -40,6 +41,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-raw-textarea": noRawTextarea,
     "prefer-semantic-color-over-graphics-palette":
         preferSemanticColorOverGraphicsPalette,
+    "prefer-wb-typography": preferWbTypography,
     "require-logical-properties-for-rtl": requireLogicalPropertiesForRtl,
 };
 

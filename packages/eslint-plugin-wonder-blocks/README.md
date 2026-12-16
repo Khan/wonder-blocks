@@ -108,4 +108,5 @@ The following shows what rules are enabled in each config:
 | [`no-raw-text-input`](docs/no-raw-text-input.md)| | |✅|
 | [`no-raw-textarea`](docs/no-raw-textarea.md)| | |✅|
 | [`prefer-semantic-color-over-graphics-palette`](docs/prefer-semantic-color-over-graphics-palette.md)|✅|✅|✅|
+| [`prefer-wb-typography`](docs/prefer-wb-typography.md)| | |✅|
 | [`require-logical-properties-for-rtl`](docs/require-logical-properties-for-rtl.md)| opt-in | opt-in |✅|
