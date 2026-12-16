@@ -350,7 +350,15 @@ const TooltipAnchor = React.forwardRef(function TooltipAnchor(
     // Identifies the anchored element in the DOM. `React.useId` values are
     // unique for every component instance, so anchors (including nested ones)
     // never resolve each other's element.
-    const referenceId = React.useId();
+    const ownReferenceId = React.useId();
+    // If the anchored content already carries the attribute (e.g. a wrapper
+    // component that renders a `Tooltip` is itself the trigger of a
+    // `Popover`, and spreads the props it is given onto the anchored
+    // content), reuse its value instead of overwriting it, so that both
+    // resolve the same element.
+    const referenceId: string =
+        anchorableChildren.props[FloatingReferenceAttributeName] ??
+        ownReferenceId;
 
     // The DOM element of the anchored content. The hover and focus listeners
     // are attached to it.
@@ -388,6 +396,19 @@ const TooltipAnchor = React.forwardRef(function TooltipAnchor(
     // element. Refs are attached before this effect runs, and the element is
     // only reported when it changes, so this can't loop.
     React.useLayoutEffect(() => {
+        // Skip the document search while the element reported last is still
+        // in the DOM and still has the attribute, since the attribute value is
+        // unique to this anchor. This keeps re-renders cheap on pages with
+        // many tooltips.
+        const reported = reportedNodeRef.current;
+        if (
+            reported?.isConnected &&
+            reported.getAttribute(FloatingReferenceAttributeName) ===
+                referenceId
+        ) {
+            return;
+        }
+
         const node =
             document.querySelector(
                 `[${FloatingReferenceAttributeName}="${referenceId}"]`,

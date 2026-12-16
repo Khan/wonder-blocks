@@ -1,5 +1,8 @@
 import * as React from "react";
-import {View} from "@khanacademy/wonder-blocks-core";
+import {
+    FloatingReferenceAttributeName,
+    View,
+} from "@khanacademy/wonder-blocks-core";
 import {render, screen} from "@testing-library/react";
 import {userEvent} from "@testing-library/user-event";
 
@@ -178,6 +181,54 @@ describe("TooltipAnchor", () => {
 
         // Assert
         expect(ref.current).toBe(result);
+    });
+
+    test("keeps the reference attribute the anchored content already has", async () => {
+        // Arrange
+        // e.g. a wrapper component that renders a `Tooltip` is the trigger of
+        // a `Popover`, and spreads the props it is given (including the
+        // `Popover`'s attribute) onto the anchored content.
+        const Anchor = (props: React.ComponentProps<"span">) => (
+            <span {...props}>This is the anchor</span>
+        );
+        const outerProps = {[FloatingReferenceAttributeName]: "outer-id"};
+        const ref = React.createRef<Element>();
+
+        render(
+            <TooltipAnchor ref={ref} onActiveChanged={() => {}}>
+                <Anchor {...outerProps} />
+            </TooltipAnchor>,
+        );
+
+        // Act
+        const result = await screen.findByText("This is the anchor");
+
+        // Assert
+        expect({
+            attribute: result.getAttribute(FloatingReferenceAttributeName),
+            ref: ref.current,
+        }).toEqual({attribute: "outer-id", ref: result});
+    });
+
+    test("doesn't search the document again while the anchored element is unchanged", async () => {
+        // Arrange
+        const {rerender} = render(
+            <TooltipAnchor onActiveChanged={() => {}}>
+                <View>Anchor</View>
+            </TooltipAnchor>,
+        );
+        await screen.findByText("Anchor");
+        const querySelectorSpy = rs.spyOn(document, "querySelector");
+
+        // Act
+        rerender(
+            <TooltipAnchor onActiveChanged={() => {}}>
+                <View>Anchor</View>
+            </TooltipAnchor>,
+        );
+
+        // Assert
+        expect(querySelectorSpy).not.toHaveBeenCalled();
     });
 
     test("shows the tooltip for content that spreads the props it is given", async () => {
