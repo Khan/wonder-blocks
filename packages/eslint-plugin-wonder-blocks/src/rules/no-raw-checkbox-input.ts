@@ -3,7 +3,11 @@ import {ESLintUtils} from "@typescript-eslint/utils";
 import type {TSESTree} from "@typescript-eslint/utils";
 
 import type {WonderBlocksPluginDocs} from "../types";
-import {getAttributeStringValue, hasAttribute} from "./jsx-utils";
+import {
+    getAttributeStringValue,
+    hasAttribute,
+    hasSpreadAfterAttribute,
+} from "./jsx-utils";
 import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
@@ -24,19 +28,7 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
  * `switch`.
  */
 function isCheckboxInput(node: TSESTree.JSXOpeningElement): boolean {
-    const typeIndex = node.attributes.findIndex(
-        (a) =>
-            a.type === "JSXAttribute" &&
-            a.name.type === "JSXIdentifier" &&
-            a.name.name === "type",
-    );
-    if (typeIndex === -1) {
-        return false;
-    }
-    const hasSpreadAfterType = node.attributes.some(
-        (a, index) => a.type === "JSXSpreadAttribute" && index > typeIndex,
-    );
-    if (hasSpreadAfterType) {
+    if (!hasAttribute(node, "type") || hasSpreadAfterAttribute(node, "type")) {
         return false;
     }
     const type = getAttributeStringValue(node, "type");
