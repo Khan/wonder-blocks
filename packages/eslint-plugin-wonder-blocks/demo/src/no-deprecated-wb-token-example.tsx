@@ -18,24 +18,36 @@ import {
 
 // ✅ Valid: semanticColor and sizing tokens
 export function ValidExample() {
-    return <View style={styles.valid}>Valid</View>;
+    return <View style={validStyles.root}>Valid</View>;
 }
 
-// ❌ Invalid: deprecated tokens
-export function InvalidExample() {
-    return <View style={styles.invalid}>Invalid</View>;
-}
-
-const styles = StyleSheet.create({
-    valid: {
+const validStyles = StyleSheet.create({
+    root: {
         color: semanticColor.core.foreground.neutral.strong,
         backgroundColor: semanticColor.feedback.critical.subtle.background,
         padding: sizing.size_160,
     },
-    invalid: {
+});
+
+// ❌ Invalid: `color` and `spacing` are deprecated (reported on the import)
+export function InvalidExample() {
+    return <View style={invalidStyles.root}>Invalid</View>;
+}
+
+const invalidStyles = StyleSheet.create({
+    root: {
         color: color.offBlack,
-        // ❌ Invalid: `semanticColor.status` is deprecated
-        backgroundColor: semanticColor.status.critical.background,
         padding: spacing.medium_16,
+    },
+});
+
+// ❌ Invalid: `semanticColor.status` is deprecated
+export function InvalidStatusExample() {
+    return <View style={invalidStatusStyles.root}>Invalid status</View>;
+}
+
+const invalidStatusStyles = StyleSheet.create({
+    root: {
+        backgroundColor: semanticColor.status.critical.background,
     },
 });
