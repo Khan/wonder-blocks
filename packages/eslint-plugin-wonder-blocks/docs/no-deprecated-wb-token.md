@@ -12,8 +12,6 @@ where `import/no-deprecated` isn't available (e.g. oxlint).
 | --- | --- |
 | `color` | `semanticColor` tokens |
 | `spacing` | `sizing` tokens |
-| `fade` | the native CSS `color-mix()` function |
-| `mix` | the native CSS `color-mix()` function |
 | `semanticColor.status` | `semanticColor.feedback` tokens |
 
 Deprecated exports are reported where they're imported or re-exported, and
@@ -42,17 +40,6 @@ const styles = StyleSheet.create({
 
 ```tsx
 import {StyleSheet} from "aphrodite";
-import {fade, color} from "@khanacademy/wonder-blocks-tokens";
-
-const styles = StyleSheet.create({
-    overlay: {
-        backgroundColor: fade(color.blue, 0.16),
-    },
-});
-```
-
-```tsx
-import {StyleSheet} from "aphrodite";
 import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 
 const styles = StyleSheet.create({
@@ -74,20 +61,6 @@ const styles = StyleSheet.create({
     card: {
         color: semanticColor.core.foreground.neutral.strong,
         padding: sizing.size_160,
-    },
-});
-```
-
-Use the native CSS `color-mix()` function instead of `fade` or `mix` to make a
-color partly transparent or to blend two colors:
-
-```tsx
-import {StyleSheet} from "aphrodite";
-import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
-
-const styles = StyleSheet.create({
-    overlay: {
-        backgroundColor: `color-mix(in srgb, ${semanticColor.core.background.instructive.default} 16%, transparent)`,
     },
 });
 ```

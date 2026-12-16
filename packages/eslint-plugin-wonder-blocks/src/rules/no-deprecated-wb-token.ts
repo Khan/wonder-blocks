@@ -51,14 +51,6 @@ const DEPRECATED_EXPORTS: ReadonlyArray<DeprecatedExport> = [
         exportName: "spacing",
         replacement: "Use `sizing` tokens instead.",
     },
-    {
-        exportName: "fade",
-        replacement: "Use the native CSS `color-mix()` function instead.",
-    },
-    {
-        exportName: "mix",
-        replacement: "Use the native CSS `color-mix()` function instead.",
-    },
 ];
 
 const DEPRECATED_PATHS: ReadonlyArray<DeprecatedPath> = [

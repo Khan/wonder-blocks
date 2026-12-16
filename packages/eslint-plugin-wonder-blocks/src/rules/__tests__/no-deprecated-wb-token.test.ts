@@ -29,7 +29,9 @@ ruleTester.run(ruleName, rule, {
             code: `${importTokens}const a = tokens.sizing.size_080;\nconst b = tokens.semanticColor.feedback;`,
         },
         // Same names from somewhere else
-        {code: `import {color, spacing, fade, mix} from "./tokens";`},
+        {code: `import {color, spacing} from "./tokens";`},
+        // Color utilities, which aren't tokens
+        {code: `import {fade, mix} from "@khanacademy/wonder-blocks-tokens";`},
         {
             code: `import {semanticColor} from "./tokens";\nconst x = semanticColor.status;`,
         },
@@ -71,27 +73,6 @@ ruleTester.run(ruleName, rule, {
                     data: {
                         name: "spacing",
                         replacement: "Use `sizing` tokens instead.",
-                    },
-                },
-            ],
-        },
-        {
-            code: `import {fade, mix} from "@khanacademy/wonder-blocks-tokens";`,
-            errors: [
-                {
-                    messageId: "deprecatedToken",
-                    data: {
-                        name: "fade",
-                        replacement:
-                            "Use the native CSS `color-mix()` function instead.",
-                    },
-                },
-                {
-                    messageId: "deprecatedToken",
-                    data: {
-                        name: "mix",
-                        replacement:
-                            "Use the native CSS `color-mix()` function instead.",
                     },
                 },
             ],

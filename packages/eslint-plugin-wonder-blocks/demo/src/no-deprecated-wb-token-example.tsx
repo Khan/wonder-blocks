@@ -8,10 +8,9 @@ import * as React from "react";
 import {StyleSheet} from "aphrodite";
 
 import {View} from "@khanacademy/wonder-blocks-core";
-// ❌ Invalid: `color`, `spacing` and `fade` are deprecated
+// ❌ Invalid: `color` and `spacing` are deprecated
 import {
     color,
-    fade,
     semanticColor,
     sizing,
     spacing,
@@ -37,7 +36,6 @@ const styles = StyleSheet.create({
         color: color.offBlack,
         // ❌ Invalid: `semanticColor.status` is deprecated
         backgroundColor: semanticColor.status.critical.background,
-        borderColor: fade(color.blue, 0.16),
         padding: spacing.medium_16,
     },
 });
