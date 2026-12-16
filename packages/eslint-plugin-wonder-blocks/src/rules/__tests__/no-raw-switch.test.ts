@@ -18,6 +18,10 @@ ruleTester.run(ruleName, rule, {
         // Other elements are not flagged
         {code: `<div role="switch" />`},
         {code: `<button role="switch" aria-checked={on} />`},
+        // WB components with role="switch" are not flagged
+        {
+            code: `<IconButton role="switch" aria-checked={on} icon={icon} aria-label="Mute" />`,
+        },
         // Inputs that aren't switches are not flagged
         {code: `<input />`},
         {code: `<input type="checkbox" />`},
