@@ -25,8 +25,8 @@ ignore:
   - "packages/**/*.typestest.ts"
   - "packages/**/types.js"
   - "packages/**/*.typestest.js"
-  # Jest's coverage report lists test files (at 0%), since
-  # `collectCoverageFrom` matches them too. They aren't code under test.
+  # Test files aren't code under test. Keep them out of the coverage numbers
+  # in case a coverage report includes them.
   - "**/__tests__/**"
   - "**/*.test.ts"
   - "**/*.test.tsx"
