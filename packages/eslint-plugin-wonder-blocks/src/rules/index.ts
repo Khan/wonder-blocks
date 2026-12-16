@@ -9,6 +9,7 @@ import noInvalidBodyTextChildren from "./no-invalid-bodytext-children";
 import noInvalidBodyTextParent from "./no-invalid-bodytext-parent";
 import noInvalidTokenModifications from "./no-invalid-token-modifications";
 import noRawButton from "./no-raw-button";
+import noRawCheckboxInput from "./no-raw-checkbox-input";
 import noRawLink from "./no-raw-link";
 import noRawSearchInput from "./no-raw-search-input";
 import noRawSelect from "./no-raw-select";
@@ -27,6 +28,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-invalid-bodytext-parent": noInvalidBodyTextParent,
     "no-invalid-token-modifications": noInvalidTokenModifications,
     "no-raw-button": noRawButton,
+    "no-raw-checkbox-input": noRawCheckboxInput,
     "no-raw-link": noRawLink,
     "no-raw-search-input": noRawSearchInput,
     "no-raw-select": noRawSelect,
