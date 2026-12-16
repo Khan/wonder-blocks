@@ -33,7 +33,9 @@ export function ValidStyledButtonExample() {
 
 // ✅ Valid: WB IconButton for icon-only actions
 export function ValidIconButtonExample() {
-    return <IconButton icon={plusIcon} aria-label="Add item" onClick={() => {}} />;
+    return (
+        <IconButton icon={plusIcon} aria-label="Add item" onClick={() => {}} />
+    );
 }
 
 // ✅ Valid: CustomOpener for custom-styled dropdown openers
@@ -69,9 +71,7 @@ export function InvalidSubmitButtonExample() {
 // ❌ Invalid: addStyle("button") creates a raw button wrapper
 const StyledButton = addStyle("button");
 export function InvalidStyledButtonExample() {
-    return (
-        <StyledButton onClick={() => {}}>Save changes</StyledButton>
-    );
+    return <StyledButton onClick={() => {}}>Save changes</StyledButton>;
 }
 
 // ❌ Invalid: addStyle("button") regardless of what you name the variable
