@@ -3,11 +3,7 @@ import {ESLintUtils} from "@typescript-eslint/utils";
 import type {TSESTree} from "@typescript-eslint/utils";
 
 import type {WonderBlocksPluginDocs} from "../types";
-import {
-    getAttributeStringValue,
-    hasAttribute,
-    hasSpreadAfterAttribute,
-} from "./jsx-utils";
+import {getStaticAttributeValue} from "./jsx-utils";
 import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
@@ -25,16 +21,8 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
  * spread might override them.
  */
 function isSwitchInput(node: TSESTree.JSXOpeningElement): boolean {
-    if (
-        !hasAttribute(node, "type") ||
-        !hasAttribute(node, "role") ||
-        hasSpreadAfterAttribute(node, "type") ||
-        hasSpreadAfterAttribute(node, "role")
-    ) {
-        return false;
-    }
-    const type = getAttributeStringValue(node, "type");
-    const role = getAttributeStringValue(node, "role");
+    const type = getStaticAttributeValue(node, "type");
+    const role = getStaticAttributeValue(node, "role");
     return (
         type?.toLowerCase() === "checkbox" && role?.toLowerCase() === "switch"
     );

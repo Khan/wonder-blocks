@@ -235,6 +235,22 @@ export function hasSpreadAfterAttribute(
 }
 
 /**
+ * Get an attribute's static string value, when it can be known: the attribute
+ * is set to a literal, and no spread props come after it that could override
+ * it. Returns null if the attribute is missing or dynamic (e.g.
+ * `type={inputType}`), or if spread props come after it.
+ */
+export function getStaticAttributeValue(
+    openingElement: TSESTree.JSXOpeningElement,
+    attributeName: string,
+): string | null {
+    if (hasSpreadAfterAttribute(openingElement, attributeName)) {
+        return null;
+    }
+    return getAttributeStringValue(openingElement, attributeName);
+}
+
+/**
  * Returns the string value of a JSX attribute if it is a simple string
  * literal, otherwise null. Returns null for dynamic expressions.
  */
