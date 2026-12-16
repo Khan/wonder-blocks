@@ -82,6 +82,8 @@ const config: StorybookConfig = {
                 "Components",
                 "**/__docs__/**",
                 "Overview",
+                "Gallery",
+                "Development",
             ],
         },
     ],
