@@ -28,11 +28,21 @@ To deprecate another token, add an entry to `DEPRECATED_EXPORTS` or
 
 ```tsx
 import {StyleSheet} from "aphrodite";
-import {color, spacing} from "@khanacademy/wonder-blocks-tokens";
+import {color} from "@khanacademy/wonder-blocks-tokens";
 
 const styles = StyleSheet.create({
     card: {
         color: color.offBlack,
+    },
+});
+```
+
+```tsx
+import {StyleSheet} from "aphrodite";
+import {spacing} from "@khanacademy/wonder-blocks-tokens";
+
+const styles = StyleSheet.create({
+    card: {
         padding: spacing.medium_16,
     },
 });
@@ -51,15 +61,27 @@ const styles = StyleSheet.create({
 
 ### Correct
 
-Use `semanticColor` tokens for colors and `sizing` tokens for spacing:
+Use `semanticColor` tokens instead of `color` for colors:
 
 ```tsx
 import {StyleSheet} from "aphrodite";
-import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
+import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 
 const styles = StyleSheet.create({
     card: {
         color: semanticColor.core.foreground.neutral.strong,
+    },
+});
+```
+
+Use `sizing` tokens instead of `spacing` for spacing:
+
+```tsx
+import {StyleSheet} from "aphrodite";
+import {sizing} from "@khanacademy/wonder-blocks-tokens";
+
+const styles = StyleSheet.create({
+    card: {
         padding: sizing.size_160,
     },
 });
