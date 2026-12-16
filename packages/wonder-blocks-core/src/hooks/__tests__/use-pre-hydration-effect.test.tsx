@@ -8,7 +8,7 @@ import {usePreHydrationEffect} from "../use-pre-hydration-effect";
 
 // We need to make useLayoutEffect spy-able.
 jest.mock("react", () => {
-    const ActualReact = jest.requireActual("react");
+    const ActualReact = jest.requireActual<typeof React>("react");
     return {
         ...ActualReact,
         // Make sure we call the real useLayoutEffect in our tests so that

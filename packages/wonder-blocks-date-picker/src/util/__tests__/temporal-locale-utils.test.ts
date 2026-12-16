@@ -195,7 +195,9 @@ describe("TemporalLocaleUtils", () => {
         it("falls back to ISO or locale on invalid locale", () => {
             // Arrange
             const date = Temporal.PlainDate.from("2021-05-07");
-            const spy = jest.spyOn(console, "warn").mockImplementation();
+            const spy = jest
+                .spyOn(console, "warn")
+                .mockImplementation(() => {});
             // Act
             const result = formatDate(
                 date,
