@@ -48,11 +48,18 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
+Use `Checkbox` for a single checkbox. Its `label` is clickable and associated
+with the checkbox:
+
 ```tsx
 import {Checkbox} from "@khanacademy/wonder-blocks-form";
 
 <Checkbox label="Remember me" checked={checked} onChange={setChecked} />
 ```
+
+Use `CheckboxGroup` with a `Choice` for each option when people can pick more
+than one option from a group. It labels the group with a `fieldset` and
+`legend`:
 
 ```tsx
 import {CheckboxGroup, Choice} from "@khanacademy/wonder-blocks-form";
