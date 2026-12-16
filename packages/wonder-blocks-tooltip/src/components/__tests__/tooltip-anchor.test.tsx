@@ -195,7 +195,11 @@ describe("TooltipAnchor", () => {
         const ref = React.createRef<Element>();
 
         render(
-            <TooltipAnchor ref={ref} onActiveChanged={() => {}}>
+            <TooltipAnchor
+                ref={ref}
+                onActiveChanged={() => {}}
+                aria-describedby="ignore-this"
+            >
                 <Anchor {...outerProps} />
             </TooltipAnchor>,
         );
@@ -213,7 +217,10 @@ describe("TooltipAnchor", () => {
     test("doesn't search the document again while the anchored element is unchanged", async () => {
         // Arrange
         const {rerender} = render(
-            <TooltipAnchor onActiveChanged={() => {}}>
+            <TooltipAnchor
+                onActiveChanged={() => {}}
+                aria-describedby="ignore-this"
+            >
                 <View>Anchor</View>
             </TooltipAnchor>,
         );
@@ -222,7 +229,10 @@ describe("TooltipAnchor", () => {
 
         // Act
         rerender(
-            <TooltipAnchor onActiveChanged={() => {}}>
+            <TooltipAnchor
+                onActiveChanged={() => {}}
+                aria-describedby="ignore-this"
+            >
                 <View>Anchor</View>
             </TooltipAnchor>,
         );
