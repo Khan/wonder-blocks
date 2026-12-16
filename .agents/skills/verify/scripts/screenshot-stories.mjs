@@ -51,6 +51,10 @@ const entries = Object.values(index.entries).filter(
     (e) => e.type === "story",
 );
 
+// Requests the Storybook dev server makes for itself that 404 on every
+// story; they say nothing about the change being checked.
+const KNOWN_NOISE = /\/vite-inject-mocker-entry\.js$/;
+
 const variants = (isFirst) => [
     {name: "default", globals: ""},
     {name: "focus", globals: "", tab: true},
@@ -122,7 +126,10 @@ try {
                     deviceScaleFactor: 1,
                 });
                 page.on("console", (msg) => {
-                    if (msg.type() === "error") {
+                    if (
+                        msg.type() === "error" &&
+                        !KNOWN_NOISE.test(msg.location().url ?? "")
+                    ) {
                         result.errors.push(`[${variant.name}] ${msg.text()}`);
                     }
                 });
