@@ -422,7 +422,7 @@ describe("Tooltip", () => {
                     </View>
                 );
                 render(
-                    <View>
+                    <View testId="container">
                         <Tooltip content="Content">{anchor}</Tooltip>
                     </View>,
                 );
@@ -431,6 +431,12 @@ describe("Tooltip", () => {
                 const result = screen.getByTestId("anchor");
 
                 // Assert
+                // A wrapper element rendered by the tooltip would sit between
+                // the container and the anchor.
+                // eslint-disable-next-line testing-library/no-node-access
+                expect(result.parentElement).toBe(
+                    screen.getByTestId("container"),
+                );
                 expect(result).toBeInstanceOf(HTMLDivElement);
                 expect(result.innerHTML).not.toBe("Anchor");
                 // eslint-disable-next-line testing-library/no-node-access
