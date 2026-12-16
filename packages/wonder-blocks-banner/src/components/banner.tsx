@@ -206,7 +206,7 @@ const Banner = (props: Props): React.ReactElement => {
         actions,
         // Suppressing lint on the next line because it's saying `aria-label`
         // is missing in props validation when it's not.
-        // eslint-disable-next-line react/prop-types
+        // eslint-disable-next-line react-js/prop-types
         "aria-label": ariaLabel,
         dismissAriaLabel,
         onDismiss,

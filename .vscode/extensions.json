@@ -7,10 +7,7 @@
         // Coverage Gutters for code coverage inside editor
         "ryanluker.vscode-coverage-gutters",
 
-        // ESLint for eslint error and suppression support
-        "dbaeumer.vscode-eslint",
-
-        // oxc for oxfmt formatting on save
+        // oxc for oxlint diagnostics and oxfmt formatting on save
         "oxc.oxc-vscode",
 
         // GitLens because it is awesome

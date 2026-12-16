@@ -77,7 +77,8 @@ This file provides instructions for Claude when working on the Wonder Blocks des
 
 ### Linting & Formatting
 
-- Strictly adhere to ESLint and oxfmt formatting (run `pnpm format` to format, `pnpm format:check` to check)
+- Strictly adhere to the oxlint rules (`pnpm lint`, configured in `.oxlintrc.json`) and oxfmt formatting (run `pnpm format` to format, `pnpm format:check` to check)
+- oxlint reads `eslint-disable` comments. Rules it runs through ESLint JS plugins have a `-js` alias when oxlint has a native plugin of the same name (e.g. `react-js/no-deprecated`), so use the rule name oxlint reports
 - The project enforces import order: React, third-party libs, then internal imports
 - JSDoc comments should be used for complex functions, but TypeScript types are preferred over JSDoc type annotations
 - **Never remove existing comments** that are used to provide context
@@ -249,7 +250,7 @@ packages/wonder-blocks-*/
 | `pnpm start` | Start dev server (Storybook) |
 | `pnpm install` | Install/update dependencies |
 | `pnpm build` | Build all packages |
-| `pnpm lint` | Lint check |
+| `pnpm lint` | Lint check (oxlint) |
 | `pnpm format` | Format JS/TS files with oxfmt |
 | `pnpm format:check` | Check formatting (oxfmt) |
 | `pnpm typecheck` | Type check |
