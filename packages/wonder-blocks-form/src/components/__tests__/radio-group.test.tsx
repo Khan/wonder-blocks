@@ -101,7 +101,7 @@ describe("RadioGroup", () => {
 
         it("doesn't change when an already selected item is reselected", async () => {
             // Arrange
-            const handleChange = jest.fn();
+            const handleChange = rs.fn();
             render(<TestComponent onChange={handleChange} />);
 
             const radios = screen.getAllByRole("radio");

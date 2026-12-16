@@ -14,7 +14,8 @@ describe("getPhosphorIconName", () => {
         // rspack `asset/resource` emits `[hash]-[name][ext]`. The hash stays
         // part of the name here; it is handled when matching.
         ["/images/a1b2c3d4-arrow-right.svg", "a1b2c3d4-arrow-right"],
-        // Jest's asset transform can yield a bare file name.
+        // Test asset transforms (like our rstest SVG loader) can yield a bare
+        // file name.
         ["arrow-right.svg", "arrow-right"],
         // Weight suffixes are stripped so all weights share one name.
         ["arrow-right-bold.svg", "arrow-right"],

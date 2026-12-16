@@ -14,7 +14,7 @@ describe("Switch", () => {
     describe("trigger switch callback", () => {
         test("clicking the switch should call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch checked={false} onChange={onChangeSpy} />
@@ -31,7 +31,7 @@ describe("Switch", () => {
 
         test("clicking a disabled switch should not call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch
@@ -52,7 +52,7 @@ describe("Switch", () => {
 
         test("pressing the space key should call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch checked={false} onChange={onChangeSpy} />
@@ -70,7 +70,7 @@ describe("Switch", () => {
 
         test("clicking a label for the switch should call onChange", async () => {
             // Arrange
-            const onChangeSpy = jest.fn();
+            const onChangeSpy = rs.fn();
             render(
                 <RenderStateRoot>
                     <Switch

@@ -12,7 +12,7 @@ describe("../ssr-cache.js", () => {
          * throws, then boom. No snapshot update and a big old confusing test
          * failure.
          */
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     describe("#constructor", () => {
@@ -116,7 +116,7 @@ describe("../ssr-cache.js", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Cannot initialize data response cache more than once"`,
+                `[Error: Cannot initialize data response cache more than once]`,
             );
         });
 
@@ -144,7 +144,7 @@ describe("../ssr-cache.js", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
                 const cache = new SsrCache(hydrationCache);
-                const hydrationStoreSpy = jest.spyOn(hydrationCache, "set");
+                const hydrationStoreSpy = rs.spyOn(hydrationCache, "set");
 
                 // Act
                 cache.cacheData("MY_KEY", "data", true);
@@ -158,7 +158,7 @@ describe("../ssr-cache.js", () => {
                 const hydrationCache = new SerializableInMemoryCache();
                 const ssrOnlyCache = new SerializableInMemoryCache();
                 const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                const ssrOnlyStoreSpy = jest.spyOn(ssrOnlyCache, "set");
+                const ssrOnlyStoreSpy = rs.spyOn(ssrOnlyCache, "set");
 
                 // Act
                 cache.cacheData("MY_KEY", "data", false);
@@ -170,7 +170,7 @@ describe("../ssr-cache.js", () => {
 
         describe("when server-side", () => {
             beforeEach(() => {
-                jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+                rs.spyOn(Server, "isServerSide").mockReturnValue(true);
             });
 
             describe("when hydrate is true", () => {
@@ -178,7 +178,7 @@ describe("../ssr-cache.js", () => {
                     // Arrange
                     const hydrationCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache);
-                    const hydrationStoreSpy = jest.spyOn(hydrationCache, "set");
+                    const hydrationStoreSpy = rs.spyOn(hydrationCache, "set");
 
                     // Act
                     cache.cacheData("MY_KEY", "data", true);
@@ -198,7 +198,7 @@ describe("../ssr-cache.js", () => {
                     const hydrationCache = new SerializableInMemoryCache();
                     const ssrOnlyCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                    const ssrOnlyStoreSpy = jest.spyOn(ssrOnlyCache, "set");
+                    const ssrOnlyStoreSpy = rs.spyOn(ssrOnlyCache, "set");
 
                     // Act
                     cache.cacheData("MY_KEY", "data", true);
@@ -214,7 +214,7 @@ describe("../ssr-cache.js", () => {
                     const hydrationCache = new SerializableInMemoryCache();
                     const ssrOnlyCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                    const ssrOnlyStoreSpy = jest.spyOn(ssrOnlyCache, "set");
+                    const ssrOnlyStoreSpy = rs.spyOn(ssrOnlyCache, "set");
 
                     // Act
                     cache.cacheData("MY_KEY", "data", false);
@@ -234,7 +234,7 @@ describe("../ssr-cache.js", () => {
                     const hydrationCache = new SerializableInMemoryCache();
                     const ssrOnlyCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                    const hydrationStoreSpy = jest.spyOn(hydrationCache, "set");
+                    const hydrationStoreSpy = rs.spyOn(hydrationCache, "set");
 
                     // Act
                     cache.cacheData("MY_KEY", "data", false);
@@ -252,7 +252,7 @@ describe("../ssr-cache.js", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
                 const cache = new SsrCache(hydrationCache);
-                const hydrationStoreSpy = jest.spyOn(hydrationCache, "set");
+                const hydrationStoreSpy = rs.spyOn(hydrationCache, "set");
 
                 // Act
                 cache.cacheError("MY_KEY", new Error("Ooops!"), true);
@@ -266,7 +266,7 @@ describe("../ssr-cache.js", () => {
                 const hydrationCache = new SerializableInMemoryCache();
                 const ssrOnlyCache = new SerializableInMemoryCache();
                 const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                const ssrOnlyStoreSpy = jest.spyOn(ssrOnlyCache, "set");
+                const ssrOnlyStoreSpy = rs.spyOn(ssrOnlyCache, "set");
 
                 // Act
                 cache.cacheError("MY_KEY", "Ooops!", false);
@@ -278,7 +278,7 @@ describe("../ssr-cache.js", () => {
 
         describe("when server-side", () => {
             beforeEach(() => {
-                jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+                rs.spyOn(Server, "isServerSide").mockReturnValue(true);
             });
 
             describe("when hydrate is true", () => {
@@ -286,7 +286,7 @@ describe("../ssr-cache.js", () => {
                     // Arrange
                     const hydrationCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache);
-                    const hydrationStoreSpy = jest.spyOn(hydrationCache, "set");
+                    const hydrationStoreSpy = rs.spyOn(hydrationCache, "set");
 
                     // Act
                     cache.cacheError("MY_KEY", new Error("Ooops!"), true);
@@ -306,7 +306,7 @@ describe("../ssr-cache.js", () => {
                     const hydrationCache = new SerializableInMemoryCache();
                     const ssrOnlyCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                    const ssrOnlyStoreSpy = jest.spyOn(ssrOnlyCache, "set");
+                    const ssrOnlyStoreSpy = rs.spyOn(ssrOnlyCache, "set");
 
                     // Act
                     cache.cacheError("MY_KEY", new Error("Ooops!"), true);
@@ -322,7 +322,7 @@ describe("../ssr-cache.js", () => {
                     const hydrationCache = new SerializableInMemoryCache();
                     const ssrOnlyCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                    const ssrOnlyStoreSpy = jest.spyOn(ssrOnlyCache, "set");
+                    const ssrOnlyStoreSpy = rs.spyOn(ssrOnlyCache, "set");
 
                     // Act
                     cache.cacheError("MY_KEY", new Error("Ooops!"), false);
@@ -342,7 +342,7 @@ describe("../ssr-cache.js", () => {
                     const hydrationCache = new SerializableInMemoryCache();
                     const ssrOnlyCache = new SerializableInMemoryCache();
                     const cache = new SsrCache(hydrationCache, ssrOnlyCache);
-                    const hydrationStoreSpy = jest.spyOn(hydrationCache, "set");
+                    const hydrationStoreSpy = rs.spyOn(hydrationCache, "set");
 
                     // Act
                     cache.cacheError("MY_KEY", new Error("Ooops!"), false);
@@ -357,13 +357,13 @@ describe("../ssr-cache.js", () => {
     describe("#getEntry", () => {
         describe("when client-side", () => {
             beforeEach(() => {
-                jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+                rs.spyOn(Server, "isServerSide").mockReturnValue(false);
             });
 
             it("should return null if not in the hydration cache", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
-                jest.spyOn(hydrationCache, "get").mockReturnValue(null);
+                rs.spyOn(hydrationCache, "get").mockReturnValue(null);
                 const cache = new SsrCache(hydrationCache);
 
                 // Act
@@ -376,7 +376,7 @@ describe("../ssr-cache.js", () => {
             it("should return the cached entry if in the hydration cache", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
-                jest.spyOn(hydrationCache, "get").mockReturnValue({
+                rs.spyOn(hydrationCache, "get").mockReturnValue({
                     data: "data!",
                 });
                 const cache = new SsrCache(hydrationCache);
@@ -391,7 +391,7 @@ describe("../ssr-cache.js", () => {
 
         describe("when server-side", () => {
             beforeEach(() => {
-                jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+                rs.spyOn(Server, "isServerSide").mockReturnValue(true);
             });
 
             it("should return null in any cache", () => {
@@ -410,7 +410,7 @@ describe("../ssr-cache.js", () => {
             it("should return the cached entry if in the hydration cache", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
-                jest.spyOn(hydrationCache, "get").mockReturnValue({
+                rs.spyOn(hydrationCache, "get").mockReturnValue({
                     data: "data!",
                 });
                 const cache = new SsrCache(hydrationCache);
@@ -426,7 +426,7 @@ describe("../ssr-cache.js", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
                 const ssrOnlyCache = new SerializableInMemoryCache();
-                jest.spyOn(ssrOnlyCache, "get").mockReturnValue({
+                rs.spyOn(ssrOnlyCache, "get").mockReturnValue({
                     data: "data!",
                 });
                 const cache = new SsrCache(hydrationCache, ssrOnlyCache);
@@ -444,11 +444,9 @@ describe("../ssr-cache.js", () => {
         it("should clone the hydration cache", () => {
             // Arrange
             const hydrationCache = new SerializableInMemoryCache();
-            const cloneSpy = jest
-                .spyOn(hydrationCache, "clone")
-                .mockReturnValue({
-                    default: "CLONE!" as any,
-                });
+            const cloneSpy = rs.spyOn(hydrationCache, "clone").mockReturnValue({
+                default: "CLONE!" as any,
+            });
             const cache = new SsrCache(hydrationCache);
             // Let's add to the initialized state to check that everything
             // is cloning as we expect.
@@ -467,13 +465,13 @@ describe("../ssr-cache.js", () => {
     describe("#purgeData", () => {
         describe("when client-side", () => {
             beforeEach(() => {
-                jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+                rs.spyOn(Server, "isServerSide").mockReturnValue(false);
             });
 
             it("should remove all entries from the hydration cache when client-side without predicate", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
-                const purgeAllSpy = jest.spyOn(hydrationCache, "purgeAll");
+                const purgeAllSpy = rs.spyOn(hydrationCache, "purgeAll");
                 const cache = new SsrCache(hydrationCache);
 
                 // Act
@@ -486,7 +484,7 @@ describe("../ssr-cache.js", () => {
             it("should pass a predicate to hydration cache purge if a predicate is passed", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
-                const purgeAllSpy = jest.spyOn(hydrationCache, "purgeAll");
+                const purgeAllSpy = rs.spyOn(hydrationCache, "purgeAll");
                 const cache = new SsrCache(
                     hydrationCache,
                     new SerializableInMemoryCache(),
@@ -512,7 +510,7 @@ describe("../ssr-cache.js", () => {
                     hydrationCache,
                     new SerializableInMemoryCache(),
                 );
-                const predicate = jest.fn().mockReturnValue(false);
+                const predicate = rs.fn().mockReturnValue(false);
 
                 // Act
                 cache.purgeData(predicate);
@@ -524,13 +522,13 @@ describe("../ssr-cache.js", () => {
 
         describe("when server-side", () => {
             beforeEach(() => {
-                jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+                rs.spyOn(Server, "isServerSide").mockReturnValue(true);
             });
 
             it("should remove all entries from hydration cache when server-side without predicate", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
-                const hydrationPurgeAllSpy = jest.spyOn(
+                const hydrationPurgeAllSpy = rs.spyOn(
                     hydrationCache,
                     "purgeAll",
                 );
@@ -549,7 +547,7 @@ describe("../ssr-cache.js", () => {
             it("should remove all entries from ssr cache when server-side without predicate", () => {
                 // Arrange
                 const ssrOnlyCache = new SerializableInMemoryCache();
-                const ssrPurgeAllSpy = jest.spyOn(ssrOnlyCache, "purgeAll");
+                const ssrPurgeAllSpy = rs.spyOn(ssrOnlyCache, "purgeAll");
                 const cache = new SsrCache(
                     new SerializableInMemoryCache(),
                     ssrOnlyCache,
@@ -565,7 +563,7 @@ describe("../ssr-cache.js", () => {
             it("should pass a predicate to hydration cache purge if a predicate is passed", () => {
                 // Arrange
                 const hydrationCache = new SerializableInMemoryCache();
-                const purgeAllSpy = jest.spyOn(hydrationCache, "purgeAll");
+                const purgeAllSpy = rs.spyOn(hydrationCache, "purgeAll");
                 const cache = new SsrCache(
                     hydrationCache,
                     new SerializableInMemoryCache(),
@@ -581,7 +579,7 @@ describe("../ssr-cache.js", () => {
             it("should pass a predicate to srr cache purge if a predicate is passed", () => {
                 // Arrange
                 const ssrOnlyCache = new SerializableInMemoryCache();
-                const purgeAllSpy = jest.spyOn(ssrOnlyCache, "purgeAll");
+                const purgeAllSpy = rs.spyOn(ssrOnlyCache, "purgeAll");
                 const cache = new SsrCache(
                     new SerializableInMemoryCache(),
                     ssrOnlyCache,
@@ -602,7 +600,7 @@ describe("../ssr-cache.js", () => {
                     new SerializableInMemoryCache(),
                 );
                 cache.cacheData("KEY1", "DATA", true);
-                const predicate = jest.fn().mockReturnValue(false);
+                const predicate = rs.fn().mockReturnValue(false);
 
                 // Act
                 cache.purgeData(predicate);
@@ -623,7 +621,7 @@ describe("../ssr-cache.js", () => {
                     "DATA",
                     false /*false so that the data goes into the ssr only cache*/,
                 );
-                const predicate = jest.fn().mockReturnValue(false);
+                const predicate = rs.fn().mockReturnValue(false);
 
                 // Act
                 cache.purgeData(predicate);

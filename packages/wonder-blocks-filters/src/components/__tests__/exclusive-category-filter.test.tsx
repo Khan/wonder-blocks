@@ -107,7 +107,7 @@ describe("ExclusiveCategoryFilter", () => {
                     label="Filter by subject"
                     options={[]}
                     selectedValue="all"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -130,7 +130,7 @@ describe("ExclusiveCategoryFilter", () => {
                     label="Filter by subject"
                     options={options}
                     selectedValue="all"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -182,7 +182,7 @@ describe("ExclusiveCategoryFilter", () => {
                         {value: "math", label: "Math", id: "custom-math"},
                     ]}
                     selectedValue="all"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -215,7 +215,7 @@ describe("ExclusiveCategoryFilter", () => {
                         {value: "math", label: "Math"},
                     ]}
                     selectedValue="all"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -286,7 +286,7 @@ describe("ExclusiveCategoryFilter", () => {
 
         it("should call onChange when the first option is clicked and selectedValue matches no option", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <ControlledFilter
                     selectedValue="unknown"
@@ -305,7 +305,7 @@ describe("ExclusiveCategoryFilter", () => {
 
         it("should not call onChange when selectedValue matches no option", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
 
             // Act
             render(
@@ -323,7 +323,7 @@ describe("ExclusiveCategoryFilter", () => {
     describe("Mouse interactions", () => {
         it("should call onChange with the clicked option's value", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <ControlledFilter selectedValue="all" onChange={onChange} />,
             );
@@ -339,7 +339,7 @@ describe("ExclusiveCategoryFilter", () => {
 
         it("should not call onChange when the selected option is clicked", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             render(
                 <ControlledFilter selectedValue="all" onChange={onChange} />,
             );
@@ -410,7 +410,7 @@ describe("ExclusiveCategoryFilter", () => {
             "should call onChange with $expected when pressing $key from the first option",
             async ({key, expected}) => {
                 // Arrange
-                const onChange = jest.fn();
+                const onChange = rs.fn();
                 render(
                     <ControlledFilter
                         selectedValue="all"
@@ -503,7 +503,7 @@ describe("ExclusiveCategoryFilter", () => {
             "should not call onChange when pressing %s",
             async (key) => {
                 // Arrange
-                const onChange = jest.fn();
+                const onChange = rs.fn();
                 render(
                     <ControlledFilter
                         selectedValue="all"
@@ -536,7 +536,7 @@ describe("ExclusiveCategoryFilter", () => {
                         },
                     ]}
                     selectedValue="all"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 
@@ -566,7 +566,7 @@ describe("ExclusiveCategoryFilter", () => {
                         },
                     ]}
                     selectedValue="all"
-                    onChange={jest.fn()}
+                    onChange={rs.fn()}
                 />,
             );
 

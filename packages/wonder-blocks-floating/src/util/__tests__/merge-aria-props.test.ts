@@ -73,7 +73,7 @@ describe("mergeAriaProps", () => {
 
     it("returns props that aren't ARIA attributes as injected", () => {
         // Arrange
-        const onKeyDown = jest.fn();
+        const onKeyDown = rs.fn();
 
         // Act
         const result = mergeAriaProps({}, {onKeyDown});

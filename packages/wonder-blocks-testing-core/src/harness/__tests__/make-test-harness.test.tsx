@@ -75,7 +75,7 @@ describe("#makeTestHarness", () => {
                         DefaultConfigs,
                     );
                     const Component = () => <div>test</div>;
-                    const renderSpy = jest.spyOn(RA, "Adapt");
+                    const renderSpy = rs.spyOn(RA, "Adapt");
 
                     // Act
                     const HarnessedComponent = testHarness(Component);
@@ -135,7 +135,7 @@ describe("#makeTestHarness", () => {
                         router: "/mysecretplace",
                     };
                     const Component = () => <div>test</div>;
-                    const renderSpy = jest.spyOn(RA, "Adapt");
+                    const renderSpy = rs.spyOn(RA, "Adapt");
 
                     // Act
                     const HarnessedComponent = testHarness(

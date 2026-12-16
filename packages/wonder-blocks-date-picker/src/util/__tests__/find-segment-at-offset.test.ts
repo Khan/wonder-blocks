@@ -1,5 +1,3 @@
-import {describe, it, expect} from "@jest/globals";
-
 import {findSegmentAtOffset} from "../find-segment-at-offset";
 import {getDateSegments} from "../get-date-segments";
 import type {DateSegment} from "../types";

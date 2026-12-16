@@ -25,13 +25,13 @@ describe("Link", () => {
         // @ts-expect-error [FEI-5019] - TS2790 - The operand of a 'delete' operator must be optional.
         delete window.location;
         // @ts-expect-error [FEI-5019] - TS2740 - Type '{ assign: Mock<any, any, any>; }' is missing the following properties from type 'Location': ancestorOrigins, hash, host, hostname, and 8 more.
-        window.location = {assign: jest.fn(), origin: "http://localhost"};
+        window.location = {assign: rs.fn(), origin: "http://localhost"};
     });
 
     afterEach(() => {
         // @ts-expect-error [FEI-5019] - TS2339 - Property 'mockClear' does not exist on type '(url: string | URL) => void'.
         window.location.assign.mockClear();
-        jest.clearAllMocks();
+        rs.clearAllMocks();
     });
 
     describe("client-side navigation", () => {
@@ -190,7 +190,7 @@ describe("Link", () => {
 
         test("runs safeWithNav if set", async () => {
             // Arrange
-            const safeWithNavMock = jest.fn();
+            const safeWithNavMock = rs.fn();
             render(
                 <MemoryRouter>
                     <CompatRouter>
@@ -228,7 +228,7 @@ describe("Link", () => {
         // test is no longer doing what it expects.
         test.skip("doesn't run safeWithNav until beforeNav resolves", async () => {
             // Arrange
-            const safeWithNavMock = jest.fn();
+            const safeWithNavMock = rs.fn();
             render(
                 <MemoryRouter>
                     <CompatRouter>
@@ -301,7 +301,7 @@ describe("Link", () => {
         // test is no longer doing what it expects.
         test.skip("doesn't redirect if safeWithNav hasn't resolved yet when skipClientNav=true", async () => {
             // Arrange
-            jest.spyOn(window.location, "assign").mockImplementation(() => {});
+            rs.spyOn(window.location, "assign").mockImplementation(() => {});
             render(
                 <Link
                     href="/foo"
@@ -322,7 +322,7 @@ describe("Link", () => {
 
         test("redirects after safeWithNav resolves when skipClientNav=true", async () => {
             // Arrange
-            jest.spyOn(window.location, "assign").mockImplementation(() => {});
+            rs.spyOn(window.location, "assign").mockImplementation(() => {});
             render(
                 <Link
                     href="/foo"
@@ -345,7 +345,7 @@ describe("Link", () => {
 
         test("redirects after beforeNav and safeWithNav resolve when skipClientNav=true", async () => {
             // Arrange
-            jest.spyOn(window.location, "assign").mockImplementation(() => {});
+            rs.spyOn(window.location, "assign").mockImplementation(() => {});
             render(
                 <Link
                     href="/foo"
@@ -372,7 +372,7 @@ describe("Link", () => {
         // test is no longer doing what it expects.
         test.skip("doesn't redirect before beforeNav resolves when skipClientNav=true", async () => {
             // Arrange
-            jest.spyOn(window.location, "assign").mockImplementation(() => {});
+            rs.spyOn(window.location, "assign").mockImplementation(() => {});
             render(
                 <Link
                     href="/foo"

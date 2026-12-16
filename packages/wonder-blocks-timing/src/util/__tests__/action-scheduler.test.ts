@@ -4,13 +4,13 @@ import Interval from "../interval";
 import AnimationFrame from "../animation-frame";
 import {SchedulePolicy, ClearPolicy} from "../policies";
 
-jest.mock("../timeout");
-jest.mock("../interval");
-jest.mock("../animation-frame");
+rs.mock("../timeout");
+rs.mock("../interval");
+rs.mock("../animation-frame");
 
 describe("ActionScheduler", () => {
     afterEach(() => {
-        jest.resetAllMocks();
+        rs.resetAllMocks();
     });
 
     describe("constructor", () => {
@@ -29,7 +29,7 @@ describe("ActionScheduler", () => {
         it("should create a timeout", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
 
             // Act
             const result = actionScheduler.timeout(action, 0);
@@ -41,7 +41,7 @@ describe("ActionScheduler", () => {
         it("should pass schedule policy to Timeout", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const options = {
                 schedulePolicy: SchedulePolicy.Immediately,
             } as const;
@@ -60,7 +60,7 @@ describe("ActionScheduler", () => {
         it("should pass clear policy to timeout.clear on clearAll", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const options = {
                 clearPolicy: ClearPolicy.Resolve,
             } as const;
@@ -77,7 +77,7 @@ describe("ActionScheduler", () => {
             it("should return a noop timeout", () => {
                 // Arrange
                 const actionScheduler = new ActionScheduler();
-                const action = jest.fn();
+                const action = rs.fn();
 
                 // Act
                 actionScheduler.disable();
@@ -93,7 +93,7 @@ describe("ActionScheduler", () => {
         it("should create an interval", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
 
             // Act
             const result = actionScheduler.interval(action, 1);
@@ -105,7 +105,7 @@ describe("ActionScheduler", () => {
         it("should pass schedule policy to Interval", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const options = {
                 schedulePolicy: SchedulePolicy.Immediately,
             } as const;
@@ -124,7 +124,7 @@ describe("ActionScheduler", () => {
         it("should pass clear policy to interval.clear on clearAll", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const options = {
                 clearPolicy: ClearPolicy.Resolve,
             } as const;
@@ -143,7 +143,7 @@ describe("ActionScheduler", () => {
             it("should return a noop interval", () => {
                 // Arrange
                 const actionScheduler = new ActionScheduler();
-                const action = jest.fn();
+                const action = rs.fn();
 
                 // Act
                 actionScheduler.disable();
@@ -159,7 +159,7 @@ describe("ActionScheduler", () => {
         it("should create an animationframe", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
 
             // Act
             const result = actionScheduler.animationFrame(action);
@@ -171,7 +171,7 @@ describe("ActionScheduler", () => {
         it("should pass schedule policy to AnimationFrame", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const options = {
                 schedulePolicy: SchedulePolicy.Immediately,
             } as const;
@@ -189,7 +189,7 @@ describe("ActionScheduler", () => {
         it("should pass clear policy to animationFrame.clear on clearAll", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const options = {
                 clearPolicy: ClearPolicy.Resolve,
             } as const;
@@ -206,7 +206,7 @@ describe("ActionScheduler", () => {
             it("should return a noop interval", () => {
                 // Arrange
                 const actionScheduler = new ActionScheduler();
-                const action = jest.fn();
+                const action = rs.fn();
 
                 // Act
                 actionScheduler.disable();
@@ -222,7 +222,7 @@ describe("ActionScheduler", () => {
         it("should call clear on all registered items", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const timeout = actionScheduler.timeout(action, 10);
             const interval = actionScheduler.interval(action, 10);
             const animationFrame = actionScheduler.animationFrame(action);
@@ -239,7 +239,7 @@ describe("ActionScheduler", () => {
         it("should not call clear on items more than once", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const action = jest.fn();
+            const action = rs.fn();
             const timeout = actionScheduler.timeout(action, 10);
             const interval = actionScheduler.interval(action, 10);
             const animationFrame = actionScheduler.animationFrame(action);
@@ -259,7 +259,7 @@ describe("ActionScheduler", () => {
         it("should clear all scheduled actions", () => {
             // Arrange
             const actionScheduler = new ActionScheduler();
-            const clearAllSpy = jest.spyOn(actionScheduler, "clearAll");
+            const clearAllSpy = rs.spyOn(actionScheduler, "clearAll");
 
             // Act
             actionScheduler.disable();

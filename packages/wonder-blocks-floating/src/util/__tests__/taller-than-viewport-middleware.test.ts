@@ -26,14 +26,14 @@ describe("tallerThanViewport", () => {
                 floating: document.createElement("div"),
             },
             platform: {
-                getElementRects: jest.fn(),
-                getDimensions: jest.fn(),
-                getClippingRect: jest.fn(),
+                getElementRects: rs.fn(),
+                getDimensions: rs.fn(),
+                getClippingRect: rs.fn(),
             },
         }) as MiddlewareReturn;
 
     beforeEach(() => {
-        jest.spyOn(
+        rs.spyOn(
             document.documentElement,
             "clientHeight",
             "get",
@@ -41,7 +41,7 @@ describe("tallerThanViewport", () => {
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
         // jsdom doesn't implement the visual viewport, so some tests define it.
         Reflect.deleteProperty(window, "visualViewport");
     });

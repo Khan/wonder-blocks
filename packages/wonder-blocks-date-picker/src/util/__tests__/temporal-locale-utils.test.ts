@@ -1,4 +1,3 @@
-import {describe, it} from "@jest/globals";
 import {Temporal} from "temporal-polyfill";
 import {es, fr} from "react-day-picker/locale";
 
@@ -195,7 +194,7 @@ describe("TemporalLocaleUtils", () => {
         it("falls back to ISO or locale on invalid locale", () => {
             // Arrange
             const date = Temporal.PlainDate.from("2021-05-07");
-            const spy = jest.spyOn(console, "warn").mockImplementation();
+            const spy = rs.spyOn(console, "warn").mockImplementation(() => {});
             // Act
             const result = formatDate(
                 date,

@@ -7,8 +7,8 @@ import {RenderStateRoot} from "@khanacademy/wonder-blocks-core";
 import Accordion from "../accordion";
 import AccordionSection from "../accordion-section";
 
-// The content panel's visibility comes from a CSS Modules class, and jest
-// maps `*.module.css` to identity-obj-proxy without loading any CSS, so
+// The content panel's visibility comes from a CSS Modules class, and the unit
+// tests only get the class names of `*.module.css` files, not their CSS, so
 // `toBeVisible()` can't see it. Assert on the class that drives it instead;
 // the real visibility is checked in a browser by the interaction tests in
 // `__docs__/wonder-blocks-accordion/accordion-testing-interactions.stories.tsx`.
@@ -154,7 +154,7 @@ describe("Accordion", () => {
 
     test("calls child's onToggle when section is clicked", async () => {
         // Arrange
-        const onToggleSpy = jest.fn();
+        const onToggleSpy = rs.fn();
         render(
             <Accordion>
                 <AccordionSection header="Section 1" onToggle={onToggleSpy}>
@@ -911,7 +911,7 @@ describe("Accordion", () => {
     describe("onToggle", () => {
         it("is called with the index of the section that was toggled", async () => {
             // Arrange
-            const onToggleSpy = jest.fn();
+            const onToggleSpy = rs.fn();
             render(
                 <Accordion onToggle={onToggleSpy}>
                     <AccordionSection header="Section 1">
@@ -935,7 +935,7 @@ describe("Accordion", () => {
 
         it("is called with the indices of every expanded section", async () => {
             // Arrange
-            const onToggleSpy = jest.fn();
+            const onToggleSpy = rs.fn();
             render(
                 <Accordion initialExpandedIndex={0} onToggle={onToggleSpy}>
                     <AccordionSection header="Section 1">
@@ -962,7 +962,7 @@ describe("Accordion", () => {
 
         it("is called with the remaining expanded indices when a section is closed", async () => {
             // Arrange
-            const onToggleSpy = jest.fn();
+            const onToggleSpy = rs.fn();
             render(
                 <Accordion expandedIndices={[0, 1]} onToggle={onToggleSpy}>
                     <AccordionSection header="Section 1">
@@ -986,7 +986,7 @@ describe("Accordion", () => {
 
         it("is called with only the newly expanded index when allowMultipleExpanded is false", async () => {
             // Arrange
-            const onToggleSpy = jest.fn();
+            const onToggleSpy = rs.fn();
             render(
                 <Accordion
                     expandedIndices={[0]}
@@ -1014,9 +1014,9 @@ describe("Accordion", () => {
 
         it("is called alongside the child's own onToggle", async () => {
             // Arrange
-            const childOnToggleSpy = jest.fn();
+            const childOnToggleSpy = rs.fn();
             render(
-                <Accordion onToggle={jest.fn()}>
+                <Accordion onToggle={rs.fn()}>
                     <AccordionSection
                         header="Section 1"
                         onToggle={childOnToggleSpy}

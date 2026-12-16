@@ -46,7 +46,7 @@ describe("#mockGqlFetch", () => {
 
         it("should throw an error when there are no mocks and hardFailOnUnmockedRequests is true", () => {
             // Arrange
-            jest.spyOn(console, "error").mockImplementation(() => {
+            rs.spyOn(console, "error").mockImplementation(() => {
                 /* react will log an error - this keeps the output clean */
             });
             const mockFetch = mockGqlFetch();
@@ -65,7 +65,7 @@ describe("#mockGqlFetch", () => {
 
                 return <div data-testid="result">{result}</div>;
             };
-            const captureError = jest.fn();
+            const captureError = rs.fn();
             const Harnessed = testHarness(RenderError, {
                 boundary: captureError,
             });

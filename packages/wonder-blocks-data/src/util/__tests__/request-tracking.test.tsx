@@ -26,7 +26,7 @@ describe("../request-tracking.js", () => {
 
     describe("RequestTracker", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         const createRequestTracker = () =>
@@ -63,7 +63,7 @@ describe("../request-tracking.js", () => {
             it("should track a request", async () => {
                 // Arrange
                 const requestTracker = new RequestTracker();
-                const fakeHandler = jest.fn();
+                const fakeHandler = rs.fn();
 
                 // Act
                 requestTracker.trackDataRequest("ID", fakeHandler, false);
@@ -76,7 +76,7 @@ describe("../request-tracking.js", () => {
             it("should track each matching request once", async () => {
                 // Arrange
                 const requestTracker = createRequestTracker();
-                const fakeHandler = jest.fn().mockResolvedValue("DATA");
+                const fakeHandler = rs.fn().mockResolvedValue("DATA");
 
                 // Act
                 requestTracker.trackDataRequest("ID", fakeHandler, true);
@@ -103,7 +103,7 @@ describe("../request-tracking.js", () => {
             it("should return true if there are requests waiting to be fulfilled", () => {
                 // Arrange
                 const requestTracker = createRequestTracker();
-                const fakeHandler = jest.fn();
+                const fakeHandler = rs.fn();
                 requestTracker.trackDataRequest("ID", fakeHandler, true);
 
                 // Act
@@ -116,7 +116,7 @@ describe("../request-tracking.js", () => {
             it("should return false if all tracked requests have been fulfilled", () => {
                 // Arrange
                 const requestTracker = createRequestTracker();
-                const fakeHandler = jest.fn().mockResolvedValue(5);
+                const fakeHandler = rs.fn().mockResolvedValue(5);
                 requestTracker.trackDataRequest("ID", fakeHandler, false);
                 requestTracker.fulfillTrackedRequests();
 
@@ -249,7 +249,7 @@ describe("../request-tracking.js", () => {
             it("should ignore loading results", async () => {
                 // Arrange
                 const requestTracker = createRequestTracker();
-                jest.spyOn(
+                rs.spyOn(
                     requestTracker._requestFulfillment,
                     "fulfill",
                 ).mockResolvedValue({status: "loading"});
@@ -267,7 +267,7 @@ describe("../request-tracking.js", () => {
             it("should ignore aborted results", async () => {
                 // Arrange
                 const requestTracker = createRequestTracker();
-                jest.spyOn(
+                rs.spyOn(
                     requestTracker._requestFulfillment,
                     "fulfill",
                 ).mockResolvedValue({status: "aborted"});
@@ -285,9 +285,7 @@ describe("../request-tracking.js", () => {
             it("should clear the tracked requests", async () => {
                 // Arrange
                 const requestTracker = createRequestTracker();
-                const fakeStaticHandler = jest.fn(() =>
-                    Promise.resolve("DATA"),
-                );
+                const fakeStaticHandler = rs.fn(() => Promise.resolve("DATA"));
                 requestTracker.trackDataRequest("1", fakeStaticHandler, true);
                 requestTracker.trackDataRequest("2", fakeStaticHandler, true);
                 requestTracker.trackDataRequest("3", fakeStaticHandler, true);
@@ -306,7 +304,7 @@ describe("../request-tracking.js", () => {
             it("should clear the tracked data requests", async () => {
                 // Arrange
                 const requestTracker = createRequestTracker();
-                const fakeHandler = jest.fn().mockResolvedValue("DATA");
+                const fakeHandler = rs.fn().mockResolvedValue("DATA");
                 requestTracker.trackDataRequest("ID", fakeHandler, true);
 
                 // Act

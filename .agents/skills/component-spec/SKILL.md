@@ -139,12 +139,10 @@ Run these, not just the first two:
 pnpm lint            # or eslint on the changed paths
 pnpm typecheck
 pnpm build:types     # also compiles the tests; catches missing tsconfig references
-pnpm exec jest --config config/jest/test.config.js --ci --runInBand \
-  --selectProjects packages --reporters default --forceExit -- packages/wonder-blocks-<name>
+pnpm test:unit packages/wonder-blocks-<name>
 ```
 
-`--forceExit` and `--reporters default` avoid Jest hanging on exit in remote
-containers. For anything visual, check the story in Storybook (see
+For anything visual, check the story in Storybook (see
 `AGENTS.md`), including the docs page, not just the single story view.
 
 ### Lessons from past components

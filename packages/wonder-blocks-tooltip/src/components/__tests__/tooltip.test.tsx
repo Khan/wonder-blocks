@@ -9,9 +9,9 @@ import Tooltip from "../tooltip";
 
 describe("Tooltip", () => {
     beforeEach(() => {
-        jest.clearAllMocks();
-        jest.clearAllTimers();
-        jest.useFakeTimers();
+        rs.clearAllMocks();
+        rs.clearAllTimers();
+        rs.useFakeTimers();
     });
 
     describe("basic operations", () => {
@@ -35,7 +35,7 @@ describe("Tooltip", () => {
         it("should show the tooltip on hover", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
             render(
                 <View>
@@ -48,7 +48,7 @@ describe("Tooltip", () => {
             // Act
             const node = await screen.findByText("Anchor");
             await ue.hover(node);
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
 
             // Assert
             await screen.findByRole("tooltip");
@@ -57,7 +57,7 @@ describe("Tooltip", () => {
         it("should hide the tooltip on unhover", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
             render(
                 <View>
@@ -69,9 +69,9 @@ describe("Tooltip", () => {
 
             const node = await screen.findByText("Anchor");
             await ue.hover(node);
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
             await ue.unhover(node);
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
 
             // Act
             const tooltip = screen.queryByRole("tooltip");
@@ -83,7 +83,7 @@ describe("Tooltip", () => {
         it("should work when the anchor is text", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
             render(
                 <View>
@@ -95,7 +95,7 @@ describe("Tooltip", () => {
 
             const node = await screen.findByText("Anchor");
             await ue.hover(node);
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
 
             // Act
             const tooltip = await screen.findByRole("tooltip");
@@ -136,7 +136,7 @@ describe("Tooltip", () => {
         test("no id, sets identifier of TooltipBubble", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <View>
@@ -149,7 +149,7 @@ describe("Tooltip", () => {
             // Act
             const node = await screen.findByText("Anchor");
             await ue.hover(node);
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
             const result = await screen.findByRole("tooltip");
 
             // Assert
@@ -159,7 +159,7 @@ describe("Tooltip", () => {
         it("custom id, sets identifier of TooltipBubble", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
             render(
                 <View>
@@ -172,7 +172,7 @@ describe("Tooltip", () => {
             // Act
             const node = await screen.findByText("Anchor");
             await ue.hover(node);
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
             const result = await screen.findByRole("tooltip");
 
             // Assert
@@ -216,7 +216,7 @@ describe("Tooltip", () => {
             test("id provided, attaches aria-describedby when bubble is displayed", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 render(
                     <View>
@@ -229,7 +229,7 @@ describe("Tooltip", () => {
                 // Act
                 const result = await screen.findByText("Anchor");
                 await ue.hover(result);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
 
                 // Assert
                 expect(result).toHaveAttribute(
@@ -241,7 +241,7 @@ describe("Tooltip", () => {
             test("id provided, aria-describedby id matches bubble id", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 render(
                     <View>
@@ -254,7 +254,7 @@ describe("Tooltip", () => {
                 // Act
                 const node = await screen.findByText("Anchor");
                 await ue.hover(node);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
                 const tooltip = await screen.findByRole("tooltip");
 
                 // Assert
@@ -279,7 +279,7 @@ describe("Tooltip", () => {
             test("no id provided, attaches aria-describedby when bubble is visible", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 render(
                     <View>
@@ -290,7 +290,7 @@ describe("Tooltip", () => {
                 // Act
                 const node = await screen.findByText("Anchor");
                 await ue.hover(node);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
 
                 // Assert
                 expect(node).toHaveAttribute(
@@ -303,7 +303,7 @@ describe("Tooltip", () => {
             test("no id provided, aria-describedby id matches bubble id", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 render(
                     <View>
@@ -314,7 +314,7 @@ describe("Tooltip", () => {
                 // Act
                 const node = await screen.findByText("Anchor");
                 await ue.hover(node);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
                 const tooltip = await screen.findByRole("tooltip");
 
                 // Assert
@@ -378,7 +378,7 @@ describe("Tooltip", () => {
             test("id provided, attaches aria-describedby when bubble is displayed", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 const ref: Element = await new Promise((resolve: any) => {
                     render(
@@ -399,7 +399,7 @@ describe("Tooltip", () => {
                 // Act
                 const result = ReactDOM.findDOMNode(ref) as any;
                 await ue.hover(result);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
 
                 // Assert
                 expect(result).toHaveAttribute(
@@ -411,7 +411,7 @@ describe("Tooltip", () => {
             test("id provided, aria-describedby id matches bubble id", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 const anchor = (
                     <View>
@@ -435,7 +435,7 @@ describe("Tooltip", () => {
                 // Act
                 const result = ReactDOM.findDOMNode(ref) as any;
                 await ue.hover(result);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
                 const tooltip = await screen.findByRole("tooltip");
 
                 // Assert
@@ -469,7 +469,7 @@ describe("Tooltip", () => {
             test("no id provided, attaches aria-describedby when bubble is displayed", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 const anchor = (
                     <View>
@@ -489,7 +489,7 @@ describe("Tooltip", () => {
                 // Act
                 const result = ReactDOM.findDOMNode(ref) as any;
                 await ue.hover(result);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
 
                 // Assert
                 expect(result).toHaveAttribute(
@@ -501,7 +501,7 @@ describe("Tooltip", () => {
             test("no id provided, aria-describedby id matches bubble id", async () => {
                 // Arrange
                 const ue = userEvent.setup({
-                    advanceTimers: jest.advanceTimersByTimeAsync,
+                    advanceTimers: rs.advanceTimersByTimeAsync,
                 });
                 const anchor = (
                     <View>
@@ -521,7 +521,7 @@ describe("Tooltip", () => {
                 // Act
                 const result = ReactDOM.findDOMNode(ref) as any;
                 await ue.hover(result);
-                await act(() => jest.runOnlyPendingTimersAsync());
+                await act(() => rs.runOnlyPendingTimersAsync());
                 const tooltip = await screen.findByRole("tooltip");
 
                 // Assert
@@ -542,7 +542,7 @@ describe("Tooltip", () => {
                     </Tooltip>
                 </View>,
             );
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
 
             // Assert
             await screen.findByText("Content");
@@ -559,7 +559,7 @@ describe("Tooltip", () => {
                     </Tooltip>
                 </View>,
             );
-            await act(() => jest.runOnlyPendingTimersAsync());
+            await act(() => rs.runOnlyPendingTimersAsync());
 
             // Assert
             expect(screen.queryByText("Content")).not.toBeInTheDocument();

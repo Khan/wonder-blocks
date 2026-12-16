@@ -12,13 +12,15 @@ describe("#useGqlRouterContext", () => {
         const underTest = () => renderHook(() => useGqlRouterContext());
 
         // Assert
-        expect(underTest).toThrowErrorMatchingInlineSnapshot(`"No GqlRouter"`);
+        expect(underTest).toThrowErrorMatchingInlineSnapshot(
+            `[InternalGqlError: No GqlRouter]`,
+        );
     });
 
     it("should return an equivalent to the GqlRouterContext if no overrides given", () => {
         // Arrange
         const baseContext = {
-            fetch: jest.fn(),
+            fetch: rs.fn(),
             defaultContext: {
                 foo: "bar",
             },
@@ -41,7 +43,7 @@ describe("#useGqlRouterContext", () => {
     it("should return the same object if nothing has changed", () => {
         // Arrange
         const baseContext = {
-            fetch: jest.fn(),
+            fetch: rs.fn(),
             defaultContext: {
                 foo: "bar",
             },
@@ -67,7 +69,7 @@ describe("#useGqlRouterContext", () => {
     it("should return the same object if the object adds overrides that don't change the merged context", () => {
         // Arrange
         const baseContext = {
-            fetch: jest.fn(),
+            fetch: rs.fn(),
             defaultContext: {
                 foo: "bar",
             },
@@ -97,7 +99,7 @@ describe("#useGqlRouterContext", () => {
     it("should return an updated object if the object adds overrides that change the merged context", () => {
         // Arrange
         const baseContext = {
-            fetch: jest.fn(),
+            fetch: rs.fn(),
             defaultContext: {
                 foo: "bar",
             },

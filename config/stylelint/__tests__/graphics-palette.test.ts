@@ -2,10 +2,10 @@ import * as path from "node:path";
 
 import type {Config, LinterResult, PublicApi} from "stylelint";
 
-// Stylelint and `stylelint.config.ts` are ES modules, which Jest 29 can't
-// load. Node can `require()` them, so load them with Node's own `require`.
-// Jest replaces `createRequire` from `require("node:module")` with one that
-// goes through Jest's module system, so get the real one from Node.
+// Stylelint and `stylelint.config.ts` are ES modules that we want Node to load
+// as-is, not through the test runner's bundler. Node can `require()` them, so
+// load them with Node's own `require`. Get `createRequire` from
+// `process.getBuiltinModule()` so the test runner can't swap it for its own.
 const {createRequire} = process.getBuiltinModule("node:module");
 const rootDir = path.join(__dirname, "../../..");
 const nodeRequire = createRequire(path.join(rootDir, "package.json"));

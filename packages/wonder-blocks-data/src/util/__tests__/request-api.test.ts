@@ -13,12 +13,12 @@ import {
 describe("#fetchTrackedRequests", () => {
     describe("when server-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         it("should call RequestTracker.Default.fulfillTrackedRequests", () => {
             // Arrange
-            const fulfillTrackedRequestsSpy = jest.spyOn(
+            const fulfillTrackedRequestsSpy = rs.spyOn(
                 RequestTracker.Default,
                 "fulfillTrackedRequests",
             );
@@ -33,7 +33,7 @@ describe("#fetchTrackedRequests", () => {
         it("should return the response cache", async () => {
             // Arrange
             const responseCache: Record<string, any> = {};
-            jest.spyOn(
+            rs.spyOn(
                 RequestTracker.Default,
                 "fulfillTrackedRequests",
             ).mockResolvedValue(responseCache);
@@ -48,7 +48,7 @@ describe("#fetchTrackedRequests", () => {
 
     describe("when client-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(false);
         });
 
         wsJest.afterEachRestoreEnv("NODE_ENV");
@@ -63,7 +63,7 @@ describe("#fetchTrackedRequests", () => {
 
                 // Assert
                 await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(
-                    `"No CSR tracking"`,
+                    `[NotAllowedDataError: No CSR tracking]`,
                 );
             });
         });
@@ -78,7 +78,7 @@ describe("#fetchTrackedRequests", () => {
 
                 // Assert
                 await expect(result).rejects.toThrowErrorMatchingInlineSnapshot(
-                    `"Data requests are not tracked for fulfillment when when client-side"`,
+                    `[NotAllowedDataError: Data requests are not tracked for fulfillment when when client-side]`,
                 );
             });
         });
@@ -88,12 +88,12 @@ describe("#fetchTrackedRequests", () => {
 describe("#hasTrackedRequestsToBeFetched", () => {
     describe("when server-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(true);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(true);
         });
 
         it("should call RequestTracker.Default.hasUnfulfilledRequests", () => {
             // Arrange
-            const hasUnfulfilledRequestsSpy = jest.spyOn(
+            const hasUnfulfilledRequestsSpy = rs.spyOn(
                 RequestTracker.Default,
                 "hasUnfulfilledRequests",
                 "get",
@@ -108,7 +108,7 @@ describe("#hasTrackedRequestsToBeFetched", () => {
 
         it("should return the boolean value from RequestTracker.Default.hasUnfulfilledRequests", () => {
             // Arrange
-            jest.spyOn(
+            rs.spyOn(
                 RequestTracker.Default,
                 "hasUnfulfilledRequests",
                 "get",
@@ -124,7 +124,7 @@ describe("#hasTrackedRequestsToBeFetched", () => {
 
     describe("when client-side", () => {
         beforeEach(() => {
-            jest.spyOn(Server, "isServerSide").mockReturnValue(false);
+            rs.spyOn(Server, "isServerSide").mockReturnValue(false);
         });
 
         wsJest.afterEachRestoreEnv("NODE_ENV");
@@ -139,7 +139,7 @@ describe("#hasTrackedRequestsToBeFetched", () => {
 
                 // Assert
                 expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                    `"No CSR tracking"`,
+                    `[NotAllowedDataError: No CSR tracking]`,
                 );
             });
         });
@@ -154,7 +154,7 @@ describe("#hasTrackedRequestsToBeFetched", () => {
 
                 // Assert
                 expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                    `"Data requests are not tracked for fulfillment when when client-side"`,
+                    `[NotAllowedDataError: Data requests are not tracked for fulfillment when when client-side]`,
                 );
             });
         });
@@ -164,7 +164,7 @@ describe("#hasTrackedRequestsToBeFetched", () => {
 describe("#abortInflightRequests", () => {
     it("should call RequestFulfillment.Default.abortAll", () => {
         // Arrange
-        const abortAllSpy = jest.spyOn(RequestFulfillment.Default, "abortAll");
+        const abortAllSpy = rs.spyOn(RequestFulfillment.Default, "abortAll");
 
         // Act
         abortInflightRequests();

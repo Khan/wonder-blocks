@@ -56,9 +56,9 @@ describe("rtlMirror", () => {
                 floating: document.createElement("div"),
             },
             platform: {
-                getElementRects: jest.fn(),
-                getDimensions: jest.fn(),
-                getClippingRect: jest.fn(),
+                getElementRects: rs.fn(),
+                getDimensions: rs.fn(),
+                getClippingRect: rs.fn(),
             },
         }) as MiddlewareReturn;
 
@@ -103,9 +103,9 @@ describe("rtlMirror", () => {
                 floating: document.createElement("div"),
             },
             platform: {
-                getElementRects: jest.fn(),
-                getDimensions: jest.fn(),
-                getClippingRect: jest.fn(),
+                getElementRects: rs.fn(),
+                getDimensions: rs.fn(),
+                getClippingRect: rs.fn(),
             },
         }) as MiddlewareReturn;
 
@@ -150,9 +150,9 @@ describe("rtlMirror", () => {
                 floating: document.createElement("div"),
             },
             platform: {
-                getElementRects: jest.fn(),
-                getDimensions: jest.fn(),
-                getClippingRect: jest.fn(),
+                getElementRects: rs.fn(),
+                getDimensions: rs.fn(),
+                getClippingRect: rs.fn(),
             },
         }) as MiddlewareReturn;
 
@@ -193,9 +193,9 @@ describe("rtlMirror", () => {
                 floating: document.createElement("div"),
             },
             platform: {
-                getElementRects: jest.fn(),
-                getDimensions: jest.fn(),
-                getClippingRect: jest.fn(),
+                getElementRects: rs.fn(),
+                getDimensions: rs.fn(),
+                getClippingRect: rs.fn(),
             },
         }) as MiddlewareReturn;
 
@@ -236,9 +236,9 @@ describe("rtlMirror", () => {
                 floating: document.createElement("div"),
             },
             platform: {
-                getElementRects: jest.fn(),
-                getDimensions: jest.fn(),
-                getClippingRect: jest.fn(),
+                getElementRects: rs.fn(),
+                getDimensions: rs.fn(),
+                getClippingRect: rs.fn(),
             },
         }) as MiddlewareReturn;
 
@@ -283,9 +283,9 @@ describe("rtlMirror", () => {
                 floating: document.createElement("div"),
             },
             platform: {
-                getElementRects: jest.fn(),
-                getDimensions: jest.fn(),
-                getClippingRect: jest.fn(),
+                getElementRects: rs.fn(),
+                getDimensions: rs.fn(),
+                getClippingRect: rs.fn(),
             },
         }) as MiddlewareReturn;
 

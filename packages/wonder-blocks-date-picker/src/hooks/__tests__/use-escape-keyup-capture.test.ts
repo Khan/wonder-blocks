@@ -1,11 +1,10 @@
-import {describe, it, expect, afterEach} from "@jest/globals";
 import {act, renderHook} from "@testing-library/react";
 
 import {useEscapeKeyupCapture} from "../use-escape-keyup-capture";
 
 describe("useEscapeKeyupCapture", () => {
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     it("returns an object with handleEscapeKeyDown function", () => {
@@ -20,7 +19,7 @@ describe("useEscapeKeyupCapture", () => {
 
     it("registers a keyup listener in capture phase", () => {
         // Arrange
-        const addSpy = jest.spyOn(window, "addEventListener");
+        const addSpy = rs.spyOn(window, "addEventListener");
 
         // Act
         renderHook(() => useEscapeKeyupCapture());
@@ -35,8 +34,8 @@ describe("useEscapeKeyupCapture", () => {
 
     it("removes keyup listener on unmount", () => {
         // Arrange
-        const addSpy = jest.spyOn(window, "addEventListener");
-        const removeSpy = jest.spyOn(window, "removeEventListener");
+        const addSpy = rs.spyOn(window, "addEventListener");
+        const removeSpy = rs.spyOn(window, "removeEventListener");
         const {unmount} = renderHook(() => useEscapeKeyupCapture());
         const captureHandler = addSpy.mock.calls[0][1];
 
@@ -61,7 +60,7 @@ describe("useEscapeKeyupCapture", () => {
             key: "Escape",
             bubbles: true,
         });
-        const stopPropagationSpy = jest.spyOn(keyupEvent, "stopPropagation");
+        const stopPropagationSpy = rs.spyOn(keyupEvent, "stopPropagation");
 
         // Act
         act(() => {
@@ -79,7 +78,7 @@ describe("useEscapeKeyupCapture", () => {
             key: "Escape",
             bubbles: true,
         });
-        const onHandled = jest.fn();
+        const onHandled = rs.fn();
 
         // Act
         act(() => {
@@ -97,7 +96,7 @@ describe("useEscapeKeyupCapture", () => {
             key: "Escape",
             bubbles: true,
         });
-        const stopPropagationSpy = jest.spyOn(keyupEvent, "stopPropagation");
+        const stopPropagationSpy = rs.spyOn(keyupEvent, "stopPropagation");
 
         // Act
         act(() => {
@@ -122,7 +121,7 @@ describe("useEscapeKeyupCapture", () => {
             key: "Enter",
             bubbles: true,
         });
-        const stopPropagationSpy = jest.spyOn(keyupEvent, "stopPropagation");
+        const stopPropagationSpy = rs.spyOn(keyupEvent, "stopPropagation");
 
         // Act
         act(() => {
@@ -140,7 +139,7 @@ describe("useEscapeKeyupCapture", () => {
             key: "Escape",
             bubbles: true,
         });
-        const stopPropagationSpy = jest.spyOn(keydownEvent, "stopPropagation");
+        const stopPropagationSpy = rs.spyOn(keydownEvent, "stopPropagation");
 
         // Act
         act(() => {

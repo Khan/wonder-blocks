@@ -11,8 +11,17 @@ import {getRoundedValuesForHeader} from "./utils";
  * if it is the first section, and only rounded at the bottom if it is the
  * last section and the section is closed.
  */
+type Row = {
+    cornerKind: Parameters<typeof getRoundedValuesForHeader>[0];
+    isFirstSection: boolean;
+    isLastSection: boolean;
+    expanded: boolean;
+    roundedTop: boolean;
+    roundedBottom: boolean;
+};
+
 describe("getRoundedValuesForHeader", () => {
-    test.each`
+    test.each<Row>`
         cornerKind               | isFirstSection | isLastSection | expanded | roundedTop | roundedBottom
         ${"rounded-per-section"} | ${true}        | ${true}       | ${true}  | ${true}    | ${false}
         ${"rounded-per-section"} | ${true}        | ${true}       | ${false} | ${true}    | ${true}

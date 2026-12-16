@@ -12,8 +12,8 @@ import {
  * browser.
  *
  * A collapsed panel is hidden with CSS (`visibility: hidden`, from a CSS
- * Modules class), which jest can't see: it maps `*.module.css` to
- * identity-obj-proxy and loads no CSS. So the unit tests check the panel's
+ * Modules class), which the unit tests can't see: they get the class names of
+ * `*.module.css` files but load no CSS. So the unit tests check the panel's
  * state, and these stories check that the panel content is actually visible
  * or hidden.
  */

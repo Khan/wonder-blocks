@@ -11,7 +11,7 @@ describe("DropdownCoreVirtualized", () => {
         const optionItems = ["a", "bb", "ccc"].map((item: any, i: any) => ({
             component: <OptionItem key={i} value={item} label={item} />,
             focusable: true,
-            onClick: jest.fn(),
+            onClick: rs.fn(),
             role: "option",
             populatedProps: {
                 selected: false,
@@ -52,7 +52,7 @@ describe("DropdownCoreVirtualized", () => {
                     />
                 ),
                 focusable: true,
-                onClick: jest.fn(),
+                onClick: rs.fn(),
                 role: "option",
                 populatedProps: {
                     selected: false,

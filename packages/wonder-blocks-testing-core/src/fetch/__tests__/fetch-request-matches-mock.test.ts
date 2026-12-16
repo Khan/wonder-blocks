@@ -18,7 +18,7 @@ describe("#fetchRequestMatchesMock", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"Unsupported mock operation: {"operation":{"id":"foo","type":"query"}}"`,
+            `[Error: Unsupported mock operation: {"operation":{"id":"foo","type":"query"}}]`,
         );
     });
 
@@ -36,7 +36,7 @@ describe("#fetchRequestMatchesMock", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"Unsupported input type"`,
+            `[Error: Unsupported input type]`,
         );
     });
 

@@ -15,7 +15,7 @@ describe("Clickable", () => {
         // @ts-expect-error [FEI-5019] - TS2790 - The operand of a 'delete' operator must be optional.
         delete window.location;
         // @ts-expect-error [FEI-5019] - TS2740 - Type '{ assign: Mock<any, any, any>; }' is missing the following properties from type 'Location': ancestorOrigins, hash, host, hostname, and 8 more.
-        window.location = {assign: jest.fn()};
+        window.location = {assign: rs.fn()};
     });
 
     test("client-side navigation", async () => {
@@ -191,7 +191,7 @@ describe("Clickable", () => {
 
     test("beforeNav rejection blocks calling safeWithNav", async () => {
         // Arrange
-        const safeWithNavMock = jest.fn();
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -259,7 +259,7 @@ describe("Clickable", () => {
 
     test("beforeNav resolution results in safeWithNav being called", async () => {
         // Arrange
-        const safeWithNavMock = jest.fn();
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -397,7 +397,7 @@ describe("Clickable", () => {
 
     test("safeWithNav with skipClientNav=false calls safeWithNav but doesn't wait to navigate", async () => {
         // Arrange
-        const safeWithNavMock = jest.fn();
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -434,7 +434,7 @@ describe("Clickable", () => {
 
     test("safeWithNav with beforeNav resolution and skipClientNav=false calls safeWithNav but doesn't wait to navigate", async () => {
         // Arrange
-        const safeWithNavMock = jest.fn();
+        const safeWithNavMock = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>

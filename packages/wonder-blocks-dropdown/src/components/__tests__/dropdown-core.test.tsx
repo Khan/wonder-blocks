@@ -48,7 +48,7 @@ describe("DropdownCore", () => {
     it("should throw for invalid role", async () => {
         // Arrange
         // Passing an invalid role will throw an error.
-        jest.spyOn(console, "error").mockImplementation(() => {});
+        rs.spyOn(console, "error").mockImplementation(() => {});
 
         // Act
         const underTest = () =>
@@ -63,7 +63,7 @@ describe("DropdownCore", () => {
                         open={true}
                         // mock the opener elements
                         opener={<button />}
-                        onOpenChanged={jest.fn()}
+                        onOpenChanged={rs.fn()}
                     />
                 </div>,
             );
@@ -83,7 +83,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -97,7 +97,7 @@ describe("DropdownCore", () => {
     it("handles basic keyboard navigation as expected", async () => {
         // Arrange
         const dummyOpener = <button />;
-        const openChanged = jest.fn();
+        const openChanged = rs.fn();
 
         render(
             <DropdownCore
@@ -134,7 +134,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
                 isFilterable={false}
             />,
         );
@@ -160,7 +160,7 @@ describe("DropdownCore", () => {
         render(
             <DropdownCore
                 initialFocusedIndex={0}
-                onSearchTextChanged={jest.fn()}
+                onSearchTextChanged={rs.fn()}
                 searchText=""
                 isFilterable={true}
                 // mock the items
@@ -169,7 +169,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -196,14 +196,14 @@ describe("DropdownCore", () => {
         // Don't set initialFocusedIndex so focus goes to search field
         render(
             <DropdownCore
-                onSearchTextChanged={jest.fn()}
+                onSearchTextChanged={rs.fn()}
                 searchText=""
                 isFilterable={true}
                 items={items}
                 role="listbox"
                 open={true}
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -225,14 +225,14 @@ describe("DropdownCore", () => {
         // Arrange
         render(
             <DropdownCore
-                onSearchTextChanged={jest.fn()}
+                onSearchTextChanged={rs.fn()}
                 searchText=""
                 isFilterable={true}
                 items={items}
                 role="listbox"
                 open={true}
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -254,7 +254,7 @@ describe("DropdownCore", () => {
     // makes me think that the initial focus is different now.
     it("closes on tab as expected", async () => {
         // Arrange
-        const handleOpenChangedMock = jest.fn();
+        const handleOpenChangedMock = rs.fn();
 
         render(
             <DropdownCore
@@ -279,7 +279,7 @@ describe("DropdownCore", () => {
 
     it("closes on escape as expected", async () => {
         // Arrange
-        const handleOpenChangedMock = jest.fn();
+        const handleOpenChangedMock = rs.fn();
 
         render(
             <DropdownCore
@@ -304,7 +304,7 @@ describe("DropdownCore", () => {
 
     it("closes on external mouse click", async () => {
         // Arrange
-        const handleOpenChangedMock = jest.fn();
+        const handleOpenChangedMock = rs.fn();
 
         const {container} = render(
             <div>
@@ -332,7 +332,7 @@ describe("DropdownCore", () => {
 
     it("doesn't close on external mouse click if already closed", async () => {
         // Arrange
-        const handleOpenChangedMock = jest.fn();
+        const handleOpenChangedMock = rs.fn();
 
         render(
             <DropdownCore
@@ -357,7 +357,7 @@ describe("DropdownCore", () => {
 
     it("opens on down key as expected", async () => {
         // Arrange
-        const handleOpenChangedMock = jest.fn();
+        const handleOpenChangedMock = rs.fn();
         const opener = <button data-testid="opener" />;
 
         render(
@@ -394,7 +394,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -432,7 +432,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -454,7 +454,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -479,7 +479,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -534,7 +534,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button data-testid="opener" />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -550,7 +550,7 @@ describe("DropdownCore", () => {
 
     it("calls correct onclick for an option item", async () => {
         // Arrange
-        const onClick1 = jest.fn();
+        const onClick1 = rs.fn();
         render(
             <DropdownCore
                 initialFocusedIndex={0}
@@ -587,7 +587,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -602,7 +602,7 @@ describe("DropdownCore", () => {
 
     it("Displays no results when no items are left with filter", async () => {
         // Arrange
-        const handleSearchTextChanged = jest.fn();
+        const handleSearchTextChanged = rs.fn();
 
         // Act
         render(
@@ -615,7 +615,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -630,8 +630,8 @@ describe("DropdownCore", () => {
         render(
             <DropdownCore
                 initialFocusedIndex={undefined}
-                onOpenChanged={jest.fn()}
-                onSearchTextChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
+                onSearchTextChanged={rs.fn()}
                 searchText="ab"
                 isFilterable={true}
                 items={[]}
@@ -648,12 +648,12 @@ describe("DropdownCore", () => {
 
     it("SearchField should trigger change when the user types in", async () => {
         // Arrange
-        const onSearchTextChangedMock = jest.fn();
+        const onSearchTextChangedMock = rs.fn();
 
         render(
             <DropdownCore
                 initialFocusedIndex={undefined}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
                 onSearchTextChanged={onSearchTextChangedMock}
                 searchText=""
                 isFilterable={true}
@@ -675,12 +675,12 @@ describe("DropdownCore", () => {
 
     it("When SearchField has input and focused, tab key should not close the select", async () => {
         // Arrange
-        const handleOpen = jest.fn();
+        const handleOpen = rs.fn();
 
         render(
             <DropdownCore
                 onOpenChanged={handleOpen}
-                onSearchTextChanged={jest.fn()}
+                onSearchTextChanged={rs.fn()}
                 searchText="ab"
                 isFilterable={true}
                 items={[]}
@@ -705,11 +705,11 @@ describe("DropdownCore", () => {
 
     it("When SearchField exists and focused, space key pressing should be allowed", async () => {
         // Arrange
-        const preventDefaultMock = jest.fn();
+        const preventDefaultMock = rs.fn();
 
         render(
             <DropdownCore
-                onSearchTextChanged={jest.fn()}
+                onSearchTextChanged={rs.fn()}
                 searchText="ab"
                 isFilterable={true}
                 items={[]}
@@ -717,7 +717,7 @@ describe("DropdownCore", () => {
                 open={true}
                 // mock the opener elements
                 opener={<button />}
-                onOpenChanged={jest.fn()}
+                onOpenChanged={rs.fn()}
             />,
         );
 
@@ -757,7 +757,7 @@ describe("DropdownCore", () => {
             render(
                 <DropdownCore
                     initialFocusedIndex={undefined}
-                    onSearchTextChanged={jest.fn()}
+                    onSearchTextChanged={rs.fn()}
                     searchText=""
                     isFilterable={true}
                     // mock the items
@@ -766,7 +766,7 @@ describe("DropdownCore", () => {
                     open={true}
                     // mock the opener elements
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -786,7 +786,7 @@ describe("DropdownCore", () => {
             render(
                 <DropdownCore
                     initialFocusedIndex={undefined}
-                    onSearchTextChanged={jest.fn()}
+                    onSearchTextChanged={rs.fn()}
                     searchText=""
                     isFilterable={true}
                     // mock the items
@@ -795,7 +795,7 @@ describe("DropdownCore", () => {
                     open={true}
                     // mock the opener elements
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -814,17 +814,17 @@ describe("DropdownCore", () => {
 
     describe("focus timeout behavior for ARIA performance", () => {
         beforeEach(() => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
         });
 
         afterEach(() => {
-            jest.runOnlyPendingTimers();
-            jest.useRealTimers();
+            rs.runOnlyPendingTimers();
+            rs.useRealTimers();
         });
 
         it("should delay focus by 1ms when navigating to next item", async () => {
             // Arrange
-            const focusSpy = jest.spyOn(HTMLElement.prototype, "focus");
+            const focusSpy = rs.spyOn(HTMLElement.prototype, "focus");
             render(
                 <DropdownCore
                     initialFocusedIndex={0}
@@ -832,14 +832,14 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             focusSpy.mockClear();
 
             // Act
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             await user.keyboard("{ArrowDown}");
             // Assert
@@ -853,12 +853,12 @@ describe("DropdownCore", () => {
     describe("onOpenChanged", () => {
         it("Should be triggered when the down key is pressed and the menu is closed", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <DropdownCore
                     initialFocusedIndex={undefined}
-                    onSearchTextChanged={jest.fn()}
+                    onSearchTextChanged={rs.fn()}
                     // mock the items (3 options)
                     items={items}
                     role="listbox"
@@ -890,12 +890,12 @@ describe("DropdownCore", () => {
 
         it("Should not be triggered when the dropdown is disabled and the down key is pressed and the menu is closed", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
 
             render(
                 <DropdownCore
                     initialFocusedIndex={undefined}
-                    onSearchTextChanged={jest.fn()}
+                    onSearchTextChanged={rs.fn()}
                     // mock the items (3 options)
                     items={items}
                     role="listbox"
@@ -933,7 +933,7 @@ describe("DropdownCore", () => {
                 role: "listbox",
                 open: true,
                 opener: <button>opener</button>,
-                onOpenChanged: jest.fn(),
+                onOpenChanged: rs.fn(),
             } as const;
             const {rerender} = render(<DropdownCore {...props} />);
             const openerElement = await screen.findByRole("button", {
@@ -950,7 +950,7 @@ describe("DropdownCore", () => {
 
         it("should not be triggered when clicking on the opener while open", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
             render(
                 <DropdownCore
                     initialFocusedIndex={0}
@@ -973,7 +973,7 @@ describe("DropdownCore", () => {
 
         it("should not be triggered when clicking on an item inside the dropdown", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
             render(
                 <DropdownCore
                     initialFocusedIndex={0}
@@ -996,7 +996,7 @@ describe("DropdownCore", () => {
 
         it("should be triggered on external mouse click after the menu is opened via props", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
             const {rerender} = render(
                 <DropdownCore
                     initialFocusedIndex={0}
@@ -1027,7 +1027,7 @@ describe("DropdownCore", () => {
 
         it("should not be triggered on external mouse click after the menu is closed via props", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
             const {rerender} = render(
                 <DropdownCore
                     initialFocusedIndex={0}
@@ -1058,7 +1058,7 @@ describe("DropdownCore", () => {
 
         it("should not be triggered on external mouse click after unmounting", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
             const {unmount} = render(
                 <DropdownCore
                     initialFocusedIndex={0}
@@ -1089,7 +1089,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={false}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1101,7 +1101,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1113,11 +1113,11 @@ describe("DropdownCore", () => {
 
         describe("with fake timers", () => {
             beforeEach(() => {
-                jest.useFakeTimers();
+                rs.useFakeTimers();
             });
 
             afterEach(() => {
-                jest.useRealTimers();
+                rs.useRealTimers();
             });
 
             it("should not focus any item when autoFocus is false", async () => {
@@ -1132,11 +1132,11 @@ describe("DropdownCore", () => {
                         role="listbox"
                         open={true}
                         opener={<button />}
-                        onOpenChanged={jest.fn()}
+                        onOpenChanged={rs.fn()}
                     />,
                 );
                 act(() => {
-                    jest.runAllTimers();
+                    rs.runAllTimers();
                 });
 
                 // Assert
@@ -1155,7 +1155,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             await userEvent.keyboard("{ArrowDown}"); // 0 -> 1
@@ -1166,7 +1166,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1190,7 +1190,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             await userEvent.keyboard("{ArrowDown}"); // 0 -> 1
@@ -1203,7 +1203,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1232,7 +1232,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             rerender(
@@ -1242,7 +1242,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1264,20 +1264,20 @@ describe("DropdownCore", () => {
         }));
 
         beforeEach(() => {
-            jest.useFakeTimers();
+            rs.useFakeTimers();
         });
 
         afterEach(() => {
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
-            jest.useRealTimers();
+            rs.useRealTimers();
         });
 
         it("should focus the item that starts with the typed characters", async () => {
             // Arrange
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -1286,14 +1286,14 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             await user.keyboard("ch");
 
             // Act
             act(() => {
-                jest.runAllTimers();
+                rs.runAllTimers();
             });
 
             // Assert
@@ -1303,7 +1303,7 @@ describe("DropdownCore", () => {
         it("should not move focus when no item starts with the typed characters", async () => {
             // Arrange
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -1312,17 +1312,17 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
             await user.keyboard("z");
 
             // Act
             act(() => {
-                jest.runAllTimers();
+                rs.runAllTimers();
             });
 
             // Assert
@@ -1332,7 +1332,7 @@ describe("DropdownCore", () => {
         it("should not move focus when enableTypeAhead is false", async () => {
             // Arrange
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -1342,17 +1342,17 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
             await user.keyboard("ch");
 
             // Act
             act(() => {
-                jest.runAllTimers();
+                rs.runAllTimers();
             });
 
             // Assert
@@ -1362,7 +1362,7 @@ describe("DropdownCore", () => {
         it("should not match items that aren't options when typing", async () => {
             // Arrange
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -1378,17 +1378,17 @@ describe("DropdownCore", () => {
                     role="menu"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             act(() => {
-                jest.runOnlyPendingTimers();
+                rs.runOnlyPendingTimers();
             });
             await user.keyboard("a");
 
             // Act
             act(() => {
-                jest.runAllTimers();
+                rs.runAllTimers();
             });
 
             // Assert
@@ -1400,9 +1400,9 @@ describe("DropdownCore", () => {
         it("should call onOpenChanged(true) when a letter matching an item is typed while closed", async () => {
             // Arrange
             const letterMatchingAnItem = "b";
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -1418,7 +1418,7 @@ describe("DropdownCore", () => {
 
             // Act
             act(() => {
-                jest.runAllTimers();
+                rs.runAllTimers();
             });
 
             // Assert
@@ -1428,9 +1428,9 @@ describe("DropdownCore", () => {
         it("should not call onOpenChanged when a letter matching no item is typed while closed", async () => {
             // Arrange
             const letterMatchingNoItem = "z";
-            const onOpenMock = jest.fn();
+            const onOpenMock = rs.fn();
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -1446,7 +1446,7 @@ describe("DropdownCore", () => {
 
             // Act
             act(() => {
-                jest.runAllTimers();
+                rs.runAllTimers();
             });
 
             // Assert
@@ -1458,10 +1458,10 @@ describe("DropdownCore", () => {
         // don't exist yet while the menu is closed, so it only opens the menu.
         it("should only open the menu and not select the matching item when typing while closed", async () => {
             // Arrange
-            const onOpenMock = jest.fn();
-            const onItemClick = jest.fn();
+            const onOpenMock = rs.fn();
+            const onItemClick = rs.fn();
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             const ControlledDropdown = () => {
                 const [open, setOpen] = React.useState(false);
@@ -1487,7 +1487,7 @@ describe("DropdownCore", () => {
 
             // Act
             act(() => {
-                jest.runAllTimers();
+                rs.runAllTimers();
             });
 
             // Assert
@@ -1512,13 +1512,13 @@ describe("DropdownCore", () => {
             someResults: (numOptions: number) => `${numOptions} results B`,
         };
         const baseProps = {
-            onSearchTextChanged: jest.fn(),
+            onSearchTextChanged: rs.fn(),
             searchText: "",
             isFilterable: true,
             role: "listbox",
             open: true,
             opener: <button />,
-            onOpenChanged: jest.fn(),
+            onOpenChanged: rs.fn(),
         } as const;
 
         it("should update the search field labels when the focusable items don't change", async () => {
@@ -1646,12 +1646,12 @@ describe("DropdownCore", () => {
         );
 
         const baseProps = {
-            onSearchTextChanged: jest.fn(),
+            onSearchTextChanged: rs.fn(),
             isFilterable: true,
             role: "listbox",
             open: true,
             opener: <button />,
-            onOpenChanged: jest.fn(),
+            onOpenChanged: rs.fn(),
         } as const;
 
         const customLabels = {
@@ -1763,7 +1763,7 @@ describe("DropdownCore", () => {
                     role="menu"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1786,14 +1786,14 @@ describe("DropdownCore", () => {
                 render(
                     <DropdownCore
                         labels={customLabels}
-                        onSearchTextChanged={jest.fn()}
+                        onSearchTextChanged={rs.fn()}
                         searchText=""
                         isFilterable={true}
                         items={items}
                         role="listbox"
                         open={true}
                         opener={<button />}
-                        onOpenChanged={jest.fn()}
+                        onOpenChanged={rs.fn()}
                     />,
                 );
 
@@ -1810,14 +1810,14 @@ describe("DropdownCore", () => {
                 render(
                     <DropdownCore
                         labels={customLabels}
-                        onSearchTextChanged={jest.fn()}
+                        onSearchTextChanged={rs.fn()}
                         searchText="xyz"
                         isFilterable={true}
                         items={[]}
                         role="listbox"
                         open={true}
                         opener={<button />}
-                        onOpenChanged={jest.fn()}
+                        onOpenChanged={rs.fn()}
                     />,
                 );
 
@@ -1834,14 +1834,14 @@ describe("DropdownCore", () => {
                 render(
                     <DropdownCore
                         labels={customLabels}
-                        onSearchTextChanged={jest.fn()}
+                        onSearchTextChanged={rs.fn()}
                         searchText="app"
                         isFilterable={true}
                         items={items}
                         role="listbox"
                         open={true}
                         opener={<button />}
-                        onOpenChanged={jest.fn()}
+                        onOpenChanged={rs.fn()}
                     />,
                 );
 
@@ -1871,7 +1871,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1888,14 +1888,14 @@ describe("DropdownCore", () => {
 
         it("should call the populated onClick handler when an item is clicked", async () => {
             // Arrange
-            const onClick = jest.fn();
+            const onClick = rs.fn();
             render(
                 <DropdownCore
                     items={[{...items[0], populatedProps: {onClick}}]}
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
@@ -1925,11 +1925,11 @@ describe("DropdownCore", () => {
         beforeEach(() => {
             // The virtualized list focuses items via animation frames and
             // timeouts, so we use fake timers to make this deterministic.
-            jest.useFakeTimers();
+            rs.useFakeTimers();
         });
 
         afterEach(() => {
-            jest.useRealTimers();
+            rs.useRealTimers();
         });
 
         // Advance the timers in small steps, so that the virtualized list can
@@ -1937,7 +1937,7 @@ describe("DropdownCore", () => {
         const advanceFrames = () => {
             for (let i = 0; i < 10; i++) {
                 act(() => {
-                    jest.advanceTimersByTime(20);
+                    rs.advanceTimersByTime(20);
                 });
             }
         };
@@ -1967,13 +1967,13 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
 
             // Act
             advanceFrames();
-            const pendingTimers = jest.getTimerCount();
+            const pendingTimers = rs.getTimerCount();
 
             // Assert
             expect(pendingTimers).toBe(0);
@@ -1982,7 +1982,7 @@ describe("DropdownCore", () => {
         it("should focus the next item when pressing ArrowDown", async () => {
             // Arrange
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -1991,7 +1991,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             advanceFrames();
@@ -2009,7 +2009,7 @@ describe("DropdownCore", () => {
         it("should skip a non-focusable item when pressing ArrowDown", async () => {
             // Arrange
             const user = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             render(
                 <DropdownCore
@@ -2021,7 +2021,7 @@ describe("DropdownCore", () => {
                     role="listbox"
                     open={true}
                     opener={<button />}
-                    onOpenChanged={jest.fn()}
+                    onOpenChanged={rs.fn()}
                 />,
             );
             advanceFrames();

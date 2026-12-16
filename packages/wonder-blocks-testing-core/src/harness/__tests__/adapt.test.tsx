@@ -31,7 +31,7 @@ describe("Adapt", () => {
         // Arrange
         const children = <div>Adapt me!</div>;
         const adapters = {
-            adapterA: jest
+            adapterA: rs
                 .fn()
                 .mockReturnValue("ADAPTER A") as TestHarnessAdapter<string>,
         } as const;
