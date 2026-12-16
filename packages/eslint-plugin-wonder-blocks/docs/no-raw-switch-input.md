@@ -31,12 +31,7 @@ These inputs are not flagged in this rule:
 ### Examples of **incorrect** code
 
 ```tsx
-<input
-    type="checkbox"
-    role="switch"
-    checked={darkMode}
-    onChange={(e) => setDarkMode(e.target.checked)}
-/>
+<input type="checkbox" role="switch" />
 ```
 
 ```tsx
