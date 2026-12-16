@@ -2,4 +2,4 @@
 "@khanacademy/eslint-plugin-wonder-blocks": patch
 ---
 
-Exclude the `scripts` directory from the published package
+Exclude the `scripts` directory and `CONTRIBUTING.md` from the published package
