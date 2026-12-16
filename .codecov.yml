@@ -21,8 +21,12 @@ comment:
 ignore:
   - "utils/*.ts"
   - "packages/**/dist/index.js"
-  - "package"
   - "packages/**/types.ts"
   - "packages/**/*.typestest.ts"
   - "packages/**/types.js"
   - "packages/**/*.typestest.js"
+  # Test files aren't code under test. Keep them out of the coverage numbers
+  # in case a coverage report includes them.
+  - "**/__tests__/**"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"

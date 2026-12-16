@@ -20,8 +20,7 @@ const WEIGHT_SUFFIXES = [
  * - Vite dev server: `/node_modules/.../assets/regular/arrow-right.svg`
  * - Vite production / Storybook build: `/assets/arrow-right-[hash].svg`
  * - rspack `asset/resource`: `/images/[hash]-arrow-right.svg`
- * - Wonder Blocks unit tests (`config/rstest/svg-loader.cjs`) and Jest
- *   transforms that return the file name: `arrow-right.svg`
+ * - Test runner transforms that return the file name: `arrow-right.svg`
  *
  * All of these end in `<name>[-weight].svg`, optionally behind a content hash
  * and a directory prefix, so the name is recovered from the final path

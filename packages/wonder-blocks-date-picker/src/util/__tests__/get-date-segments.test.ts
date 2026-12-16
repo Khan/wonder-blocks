@@ -1,5 +1,3 @@
-import {describe, it, expect} from "@rstest/core";
-
 import {getDateSegments} from "../get-date-segments";
 
 describe("getDateSegments", () => {
