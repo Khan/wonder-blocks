@@ -36,7 +36,7 @@ describe("RefTracker", () => {
             test("no prior call to updateRef, does not call targetFn", () => {
                 // Arrange
                 const tracker = new RefTracker();
-                const targetFn = jest.fn();
+                const targetFn = rs.fn();
                 // Act
                 tracker.setCallback(targetFn);
 
@@ -47,7 +47,7 @@ describe("RefTracker", () => {
             test("prior updateRef call, target called with ref's node", async () => {
                 // Arrange
                 const tracker = new RefTracker();
-                const targetFn = jest.fn();
+                const targetFn = rs.fn();
                 const ref = await new Promise((resolve: any) => {
                     const nodes = (
                         <View>
@@ -106,7 +106,7 @@ describe("RefTracker", () => {
             test("real ref, targetFn callback, calls the targetFn", async () => {
                 // Arrange
                 const tracker = new RefTracker();
-                const targetFn = jest.fn();
+                const targetFn = rs.fn();
                 tracker.setCallback(targetFn);
 
                 const ref = await new Promise((resolve: any) => {
@@ -131,7 +131,7 @@ describe("RefTracker", () => {
             test("same ref, targetFn callback, does not call targetFn", async () => {
                 // Arrange
                 const tracker = new RefTracker();
-                const targetFn = jest.fn();
+                const targetFn = rs.fn();
                 tracker.setCallback(targetFn);
 
                 const ref = await new Promise((resolve: any) => {

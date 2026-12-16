@@ -78,7 +78,7 @@ describe("AccordionSectionHeader", () => {
 
     test("clicking on the header calls onClick", () => {
         // Arrange
-        const onClickSpy = jest.fn();
+        const onClickSpy = rs.fn();
 
         // Act
         render(

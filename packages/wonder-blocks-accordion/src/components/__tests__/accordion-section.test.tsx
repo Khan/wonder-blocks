@@ -7,8 +7,8 @@ import {BodyText, Heading} from "@khanacademy/wonder-blocks-typography";
 
 import AccordionSection from "../accordion-section";
 
-// The content panel's visibility comes from a CSS Modules class, and jest
-// maps `*.module.css` to identity-obj-proxy without loading any CSS, so
+// The content panel's visibility comes from a CSS Modules class, and the unit
+// tests only get the class names of `*.module.css` files, not their CSS, so
 // `toBeVisible()` can't see it. Assert on the class that drives it instead;
 // the real visibility is checked in a browser by the interaction tests in
 // `__docs__/wonder-blocks-accordion/accordion-testing-interactions.stories.tsx`.
@@ -72,7 +72,7 @@ describe("AccordionSection", () => {
 
     test("calls onToggle when clicked (controlled)", async () => {
         // Arrange
-        const onToggleSpy = jest.fn();
+        const onToggleSpy = rs.fn();
 
         render(
             <AccordionSection
@@ -96,7 +96,7 @@ describe("AccordionSection", () => {
 
     test("calls onToggle when clicked (uncontrolled: no expanded, includes onToggle)", async () => {
         // Arrange
-        const onToggleSpy = jest.fn();
+        const onToggleSpy = rs.fn();
 
         render(
             <AccordionSection header="Title" onToggle={onToggleSpy}>
@@ -193,12 +193,12 @@ describe("AccordionSection", () => {
     describe("nested heading warning", () => {
         // Spies aren't reset between tests in this repo.
         afterEach(() => {
-            jest.restoreAllMocks();
+            rs.restoreAllMocks();
         });
 
         test("warns when a Heading is passed as the header", () => {
             // Arrange
-            const warnSpy = jest
+            const warnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
 
@@ -222,7 +222,7 @@ describe("AccordionSection", () => {
 
         test("warns when a raw heading element is passed as the header", () => {
             // Arrange
-            const warnSpy = jest
+            const warnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
 
@@ -242,7 +242,7 @@ describe("AccordionSection", () => {
 
         test("warns when the header content uses role=heading", () => {
             // Arrange
-            const warnSpy = jest
+            const warnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
 
@@ -262,7 +262,7 @@ describe("AccordionSection", () => {
 
         test("warns when the header content sets a heading tag", () => {
             // Arrange
-            const warnSpy = jest
+            const warnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
 
@@ -282,7 +282,7 @@ describe("AccordionSection", () => {
 
         test("warns when a Heading is nested inside the header content", () => {
             // Arrange
-            const warnSpy = jest
+            const warnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
             const CustomHeader = () => <Heading>Title</Heading>;
@@ -301,7 +301,7 @@ describe("AccordionSection", () => {
 
         test("does not warn for a Heading in the content panel", () => {
             // Arrange
-            const warnSpy = jest
+            const warnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
 
@@ -319,7 +319,7 @@ describe("AccordionSection", () => {
 
         test("does not warn for inline typography in the header", () => {
             // Arrange
-            const warnSpy = jest
+            const warnSpy = rs
                 .spyOn(console, "warn")
                 .mockImplementation(() => {});
 

@@ -7,13 +7,13 @@ import Tooltip from "../tooltip";
 
 describe("tooltip integration tests", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
 
     it("should set timeoutId be null when TooltipBubble is active", async () => {
         // Arrange
         const ue = userEvent.setup({
-            advanceTimers: jest.advanceTimersByTime,
+            advanceTimers: rs.advanceTimersByTime,
         });
         render(<Tooltip content="hello, world">an anchor</Tooltip>);
         const anchor = await screen.findByText("an anchor");
@@ -24,7 +24,7 @@ describe("tooltip integration tests", () => {
         // instant set to true.  This second call is what actually triggers the
         // call to this.props.onActiveChanged() which updates Tooltip's active
         // state.
-        jest.runAllTimers();
+        rs.runAllTimers();
 
         // Assert
         expect(await screen.findByRole("tooltip")).toBeInTheDocument();
@@ -33,7 +33,7 @@ describe("tooltip integration tests", () => {
     it("should hide the bubble on mouseleave on TooltipAnchor", async () => {
         // Arrange
         const ue = userEvent.setup({
-            advanceTimers: jest.advanceTimersByTime,
+            advanceTimers: rs.advanceTimersByTime,
         });
         render(<Tooltip content="hello, world">an anchor</Tooltip>);
 
@@ -46,7 +46,7 @@ describe("tooltip integration tests", () => {
         // instant set to true.  This second call is what actually triggers the
         // call to this.props.onActiveChanged() which updates Tooltip's active
         // state.
-        jest.runAllTimers();
+        rs.runAllTimers();
 
         // Assert
         await waitFor(() =>
@@ -59,7 +59,7 @@ describe("tooltip integration tests", () => {
     it("should close TooltipBubble on mouseleave on TooltipBubble", async () => {
         // Arrange
         const ue = userEvent.setup({
-            advanceTimers: jest.advanceTimersByTimeAsync,
+            advanceTimers: rs.advanceTimersByTimeAsync,
         });
         render(<Tooltip content="hello, world">an anchor</Tooltip>);
 
@@ -67,7 +67,7 @@ describe("tooltip integration tests", () => {
         await ue.hover(anchor);
         // hover on bubble to keep it active
         // Need to run the timers or we won't get the bubble wrapper to show.
-        jest.runAllTimers();
+        rs.runAllTimers();
         const bubbleWrapper = await screen.findByRole("tooltip");
         await ue.unhover(anchor);
 
@@ -83,7 +83,7 @@ describe("tooltip integration tests", () => {
         // instant set to true.  This second call is what actually triggers the
         // call to this.props.onActiveChanged() which updates Tooltip's active
         // state.
-        jest.runAllTimers();
+        rs.runAllTimers();
 
         // Assert
         await waitFor(() =>
@@ -98,7 +98,7 @@ describe("tooltip integration tests", () => {
 
         // Arrange
         const ue = userEvent.setup({
-            advanceTimers: jest.advanceTimersByTimeAsync,
+            advanceTimers: rs.advanceTimersByTimeAsync,
         });
         render(<Tooltip content="hello, world">an anchor</Tooltip>);
 
@@ -107,7 +107,7 @@ describe("tooltip integration tests", () => {
         // Trigger initial mouseenter event on anchor and let the timeout complete
         // to activate the tooltip
         await ue.hover(anchor);
-        await jest.runAllTimers();
+        await rs.runAllTimers();
         // We add `hidden: true` because the tooltip is initially hidden while
         // it is re-positioned
         await screen.findByRole("tooltip", {hidden: true});
@@ -116,7 +116,7 @@ describe("tooltip integration tests", () => {
         // triggered before the tooltip is closed from the mouseleave event
         await ue.unhover(anchor);
         await ue.hover(anchor);
-        await jest.runAllTimers();
+        await rs.runAllTimers();
 
         // Assert
         expect(screen.getByRole("tooltip")).toBeInTheDocument();

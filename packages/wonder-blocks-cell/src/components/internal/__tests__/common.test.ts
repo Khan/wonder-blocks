@@ -1,8 +1,8 @@
 import {getHorizontalRuleStyles} from "../common";
 
-// NOTE: `*.module.css` is mapped to `identity-obj-proxy` in the Jest config,
-// so a CSS Module class resolves to its own name here rather than the hashed
-// class name the bundler emits.
+// NOTE: The rstest config (`rstest.config.mts`) keeps CSS Module class names
+// as-is, so a CSS Module class resolves to its own name here rather than the
+// hashed class name the bundler emits.
 describe("getHorizontalRuleStyles", () => {
     it("should get 'inset' styles as an array", () => {
         // Arrange

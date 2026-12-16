@@ -10,7 +10,7 @@ describe("#useRequestInterception", () => {
         // Act
         const {
             result: {current: result},
-        } = renderHook(() => useRequestInterception("ID", jest.fn()));
+        } = renderHook(() => useRequestInterception("ID", rs.fn()));
 
         // Assert
         expect(result).toBeInstanceOf(Function);
@@ -18,7 +18,7 @@ describe("#useRequestInterception", () => {
 
     it("should return the same function if the arguments and context don't change", () => {
         // Arrange
-        const handler = jest.fn();
+        const handler = rs.fn();
 
         // Act
         const wrapper = renderHook(() => useRequestInterception("ID", handler));
@@ -32,7 +32,7 @@ describe("#useRequestInterception", () => {
 
     it("should return a new function if the requestId changes", () => {
         // Arrange
-        const handler = jest.fn();
+        const handler = rs.fn();
 
         // Act
         const wrapper = renderHook(
@@ -53,10 +53,10 @@ describe("#useRequestInterception", () => {
         // Act
         const wrapper = renderHook(
             ({handler}: any) => useRequestInterception("ID", handler),
-            {initialProps: {handler: jest.fn()}},
+            {initialProps: {handler: rs.fn()}},
         );
         const result1 = wrapper.result.current;
-        wrapper.rerender({handler: jest.fn()});
+        wrapper.rerender({handler: rs.fn()});
         const result2 = wrapper.result.current;
 
         // Assert
@@ -65,10 +65,10 @@ describe("#useRequestInterception", () => {
 
     it("should return a new function if the context changes", async () => {
         // Arrange
-        const captureHookResult = jest.fn();
-        const handler = jest.fn();
-        const interceptor1 = jest.fn().mockResolvedValue("INTERCEPTED_DATA1");
-        const interceptor2 = jest.fn().mockResolvedValue("INTERCEPTED_DATA2");
+        const captureHookResult = rs.fn();
+        const handler = rs.fn();
+        const interceptor1 = rs.fn().mockResolvedValue("INTERCEPTED_DATA1");
+        const interceptor2 = rs.fn().mockResolvedValue("INTERCEPTED_DATA2");
         const HookWrapper = (): React.ReactElement => {
             const resultToCapture = useRequestInterception("ID", handler);
             captureHookResult(resultToCapture);
@@ -96,7 +96,7 @@ describe("#useRequestInterception", () => {
     describe("returned function", () => {
         it("should invoke the original handler when there are no interceptors", () => {
             // Arrange
-            const handler = jest.fn();
+            const handler = rs.fn();
             const requestId = "ID";
             const {
                 result: {current: interceptedHandler},
@@ -111,9 +111,9 @@ describe("#useRequestInterception", () => {
 
         it("should invoke interceptors nearest to furthest", () => {
             // Arrange
-            const handler = jest.fn();
-            const interceptorFurthest = jest.fn(() => null);
-            const interceptorNearest = jest.fn(() => null);
+            const handler = rs.fn();
+            const interceptorFurthest = rs.fn(() => null);
+            const interceptorNearest = rs.fn(() => null);
             const Wrapper = ({children}: any) => (
                 <InterceptRequests interceptor={interceptorFurthest}>
                     <InterceptRequests interceptor={interceptorNearest}>
@@ -138,9 +138,9 @@ describe("#useRequestInterception", () => {
 
         it("should invoke the handler last", () => {
             // Arrange
-            const handler = jest.fn();
-            const interceptorFurthest = jest.fn(() => null);
-            const interceptorNearest = jest.fn(() => null);
+            const handler = rs.fn();
+            const interceptorFurthest = rs.fn(() => null);
+            const interceptorNearest = rs.fn(() => null);
             const Wrapper = ({children}: any) => (
                 <InterceptRequests interceptor={interceptorFurthest}>
                     <InterceptRequests interceptor={interceptorNearest}>
@@ -163,9 +163,9 @@ describe("#useRequestInterception", () => {
 
         it("should invoke the original handler when there all interceptors return null", () => {
             // Arrange
-            const handler = jest.fn();
-            const interceptor1 = jest.fn(() => null);
-            const interceptor2 = jest.fn(() => null);
+            const handler = rs.fn();
+            const interceptor1 = rs.fn(() => null);
+            const interceptor2 = rs.fn(() => null);
             const Wrapper = ({children}: any) => (
                 <InterceptRequests interceptor={interceptor1}>
                     <InterceptRequests interceptor={interceptor2}>
@@ -188,17 +188,17 @@ describe("#useRequestInterception", () => {
 
         it("should return the result of the nearest interceptor that returns a non-null result", async () => {
             // Arrange
-            const handler = jest
+            const handler = rs
                 .fn()
                 .mockRejectedValue(
                     new Error("This handler should have been intercepted"),
                 );
-            const interceptorFurthest = jest
+            const interceptorFurthest = rs
                 .fn()
                 .mockRejectedValue(
                     new Error("This interceptor should not get called"),
                 );
-            const interceptorNearest = jest
+            const interceptorNearest = rs
                 .fn()
                 .mockResolvedValue("INTERCEPTED_DATA");
             const Wrapper = ({children}: any) => (
@@ -223,17 +223,17 @@ describe("#useRequestInterception", () => {
 
         it("should not invoke interceptors or handlers beyond a non-null interception", () => {
             // Arrange
-            const handler = jest
+            const handler = rs
                 .fn()
                 .mockRejectedValue(
                     new Error("This handler should have been intercepted"),
                 );
-            const interceptorFurthest = jest
+            const interceptorFurthest = rs
                 .fn()
                 .mockRejectedValue(
                     new Error("This interceptor should not get called"),
                 );
-            const interceptorNearest = jest
+            const interceptorNearest = rs
                 .fn()
                 .mockResolvedValue("INTERCEPTED_DATA");
             const Wrapper = ({children}: any) => (

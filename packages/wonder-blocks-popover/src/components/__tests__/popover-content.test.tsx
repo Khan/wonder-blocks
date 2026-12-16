@@ -13,7 +13,7 @@ import PopoverContext from "../popover-context";
 describe("PopoverContent", () => {
     it("should close the popover from the actions", async () => {
         // Arrange
-        const onCloseMock = jest.fn();
+        const onCloseMock = rs.fn();
 
         render(
             <PopoverContext.Provider
@@ -52,7 +52,7 @@ describe("PopoverContent", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"'image' and 'icon' cannot be used at the same time. You can fix this by either removing 'image' or 'icon' from your instance."`,
+            `[Error: 'image' and 'icon' cannot be used at the same time. You can fix this by either removing 'image' or 'icon' from your instance.]`,
         );
     });
 
@@ -75,7 +75,7 @@ describe("PopoverContent", () => {
 
         // Assert
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"'image' can only be vertically placed. You can fix this by either changing \`placement\` to \`top\` or \`bottom\` or removing the \`image\` prop inside \`content\`."`,
+            `[Error: 'image' can only be vertically placed. You can fix this by either changing \`placement\` to \`top\` or \`bottom\` or removing the \`image\` prop inside \`content\`.]`,
         );
     });
 

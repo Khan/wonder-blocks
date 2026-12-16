@@ -4,12 +4,12 @@ import {render, screen} from "@testing-library/react";
 import {Spike} from "./spike";
 import styles from "./spike.module.css";
 
-describe("CSS Modules Jest wiring", () => {
-    it("returns the class name as-is via identity-obj-proxy", () => {
-        // identity-obj-proxy makes any property access on the imported
-        // CSS Modules object return the property name. This is what
-        // lets className equality checks work in tests without running
-        // the real PostCSS pipeline.
+describe("CSS Modules rstest wiring", () => {
+    it("returns the class name as-is", () => {
+        // The rstest config sets the CSS Modules `localIdentName` to
+        // `[local]`, so each class on the imported CSS Modules object is
+        // its own name. This is what lets className equality checks work in
+        // tests without running the real PostCSS pipeline.
         expect(styles.root).toBe("root");
         expect(styles.pill).toBe("pill");
     });

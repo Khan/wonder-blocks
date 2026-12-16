@@ -1,4 +1,3 @@
-import {describe, it} from "@jest/globals";
 import {Temporal} from "temporal-polyfill";
 
 import {TemporalLocaleUtils} from "../temporal-locale-utils";

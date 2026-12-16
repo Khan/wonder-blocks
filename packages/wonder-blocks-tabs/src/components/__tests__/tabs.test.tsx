@@ -53,7 +53,7 @@ describe("Tabs", () => {
             <Tabs
                 tabs={tabs}
                 selectedTabId={tabs[0].id}
-                onTabSelected={jest.fn()}
+                onTabSelected={rs.fn()}
                 aria-label={tabsAriaLabel}
             />,
         );
@@ -100,7 +100,7 @@ describe("Tabs", () => {
             <Tabs
                 tabs={tabs}
                 selectedTabId={tabs[0].id}
-                onTabSelected={jest.fn()}
+                onTabSelected={rs.fn()}
                 aria-label={tabsAriaLabel}
             />,
         );
@@ -133,7 +133,7 @@ describe("Tabs", () => {
             <Tabs
                 tabs={tabs}
                 selectedTabId={tabs[1].id}
-                onTabSelected={jest.fn()}
+                onTabSelected={rs.fn()}
                 aria-label={tabsAriaLabel}
             />,
         );
@@ -154,7 +154,7 @@ describe("Tabs", () => {
             <Tabs
                 tabs={tabs}
                 selectedTabId={tabs[0].id}
-                onTabSelected={jest.fn()}
+                onTabSelected={rs.fn()}
                 ref={ref}
                 aria-label={tabsAriaLabel}
             />,
@@ -173,15 +173,15 @@ describe("Tabs", () => {
                 scrollableElementRef={ref}
                 tabs={tabs}
                 selectedTabId={tabs[0].id}
-                onTabSelected={jest.fn()}
+                onTabSelected={rs.fn()}
                 aria-label={tabsAriaLabel}
             />,
         );
 
         // Assert
         // `overflow-x: auto` is set by the `tablistWrapper` class in
-        // `tabs.module.css`. Jest doesn't load CSS Modules
-        // (identity-obj-proxy), so assert on the class that carries it.
+        // `tabs.module.css`. Unit tests don't load the CSS of CSS Modules,
+        // so assert on the class that carries it.
         expect(ref.current).toHaveClass("tablistWrapper");
     });
 
@@ -197,7 +197,7 @@ describe("Tabs", () => {
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
                         id={id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -215,7 +215,7 @@ describe("Tabs", () => {
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
                         id={id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -234,7 +234,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -250,7 +250,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -273,7 +273,7 @@ describe("Tabs", () => {
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
                         testId={testId}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -294,7 +294,7 @@ describe("Tabs", () => {
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
                         testId={testId}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -315,7 +315,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -331,7 +331,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -352,7 +352,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={[{id, label: "Label", panel: "Panel"}]}
                         selectedTabId={id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -371,7 +371,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={[{id, label: "Label", panel: "Panel"}]}
                         selectedTabId={id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -399,7 +399,7 @@ describe("Tabs", () => {
                             },
                         ]}
                         selectedTabId={"tab-id"}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -425,7 +425,7 @@ describe("Tabs", () => {
                             },
                         ]}
                         selectedTabId={"tab-id"}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -446,7 +446,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={[{id: "tab-id", label: "Label", panel: "Panel"}]}
                         selectedTabId={"tab-id"}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -464,7 +464,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={[{id: "tab-id", label: "Label", panel: "Panel"}]}
                         selectedTabId={"tab-id"}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -499,7 +499,7 @@ describe("Tabs", () => {
                                 },
                             ]}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />,
                     );
 
@@ -512,7 +512,7 @@ describe("Tabs", () => {
 
                 it("should pass the tab props to the render function", () => {
                     // Arrange
-                    const labelRenderFn = jest.fn();
+                    const labelRenderFn = rs.fn();
 
                     // Act
                     render(
@@ -529,7 +529,7 @@ describe("Tabs", () => {
                                 },
                             ]}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />,
                     );
 
@@ -554,7 +554,7 @@ describe("Tabs", () => {
     describe("Event Handlers", () => {
         it("should call the onTabSelected handler with the tab id when a tab is clicked", async () => {
             // Arrange
-            const onTabSelected = jest.fn();
+            const onTabSelected = rs.fn();
 
             // Act
             render(
@@ -631,7 +631,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -649,7 +649,7 @@ describe("Tabs", () => {
                         <Tabs
                             tabs={tabs}
                             selectedTabId={tabs[0].id}
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                             aria-labelledby={"tabs-label"}
                         />
                     </div>,
@@ -667,7 +667,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -686,7 +686,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -706,7 +706,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -725,7 +725,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={tabsAriaLabel}
                     />,
                 );
@@ -745,7 +745,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label={ariaLabel}
                     />,
                 );
@@ -764,7 +764,7 @@ describe("Tabs", () => {
                     <Tabs
                         tabs={tabs}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-labelledby={ariaLabelledby}
                     />,
                 );
@@ -793,7 +793,7 @@ describe("Tabs", () => {
                             },
                         ]}
                         selectedTabId={tabs[0].id}
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         aria-label="Tabs Example"
                     />,
                 );
@@ -1924,7 +1924,7 @@ describe("Tabs", () => {
         describe("Panel Caching (mountAllPanels={false})", () => {
             it("should not mount tab panels that are not visited", () => {
                 // Arrange
-                const secondPanelOnMount = jest.fn();
+                const secondPanelOnMount = rs.fn();
                 const SecondPanel = () => {
                     React.useEffect(() => {
                         secondPanelOnMount();
@@ -1959,7 +1959,7 @@ describe("Tabs", () => {
 
             it("should not remount tabs that have been visited", async () => {
                 // Arrange
-                const firstPanelOnMount = jest.fn();
+                const firstPanelOnMount = rs.fn();
                 const FirstPanel = () => {
                     React.useEffect(() => {
                         firstPanelOnMount();
@@ -2018,7 +2018,7 @@ describe("Tabs", () => {
         describe("Mounting All Panels (mountAllPanels={true})", () => {
             it("should mount all tab panels when the component mounts", () => {
                 // Arrange
-                const onMount = jest.fn();
+                const onMount = rs.fn();
                 const Panel1 = () => {
                     const name = "Panel 1";
                     React.useEffect(() => {
@@ -2052,7 +2052,7 @@ describe("Tabs", () => {
 
             it("should not remount tab panel if it is visited again", async () => {
                 // Arrange
-                const onMount = jest.fn();
+                const onMount = rs.fn();
                 const Panel1 = () => {
                     const name = "Panel 1";
                     React.useEffect(() => {

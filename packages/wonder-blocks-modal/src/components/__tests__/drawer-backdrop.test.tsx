@@ -49,7 +49,7 @@ const exampleModalWithButtons = (
 describe("DrawerBackdrop", () => {
     test("Clicking the backdrop triggers `onCloseModal`", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         renderDrawerBackdrop(
             {
@@ -74,7 +74,7 @@ describe("DrawerBackdrop", () => {
 
     test("Clicking the modal content does not trigger `onCloseModal`", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         renderDrawerBackdrop(
             {
@@ -98,7 +98,7 @@ describe("DrawerBackdrop", () => {
 
     test("Clicking and dragging into the backdrop does not close modal", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         renderDrawerBackdrop(
             {
@@ -129,7 +129,7 @@ describe("DrawerBackdrop", () => {
 
     test("Clicking and dragging in from the backdrop does not close modal", async () => {
         // Arrange
-        const onCloseModal = jest.fn();
+        const onCloseModal = rs.fn();
 
         renderDrawerBackdrop(
             {
@@ -303,7 +303,7 @@ describe("DrawerBackdrop", () => {
 
     test("When animated, it focuses the close button after timingDuration", async () => {
         // Arrange
-        jest.useFakeTimers();
+        rs.useFakeTimers();
         const customTimingDuration = 500;
 
         renderDrawerBackdrop(
@@ -327,15 +327,15 @@ describe("DrawerBackdrop", () => {
         expect(closeButton).not.toHaveFocus();
 
         // Advance timers to just before the duration
-        jest.advanceTimersByTime(customTimingDuration - 1);
+        rs.advanceTimersByTime(customTimingDuration - 1);
         expect(closeButton).not.toHaveFocus();
 
         // Advance the remaining time
-        jest.advanceTimersByTime(1);
+        rs.advanceTimersByTime(1);
 
         // Assert
         expect(closeButton).toHaveFocus();
 
-        jest.useRealTimers();
+        rs.useRealTimers();
     });
 });

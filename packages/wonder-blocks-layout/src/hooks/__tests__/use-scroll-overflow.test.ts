@@ -29,30 +29,30 @@ const mockHeights = (
     element: HTMLElement,
     {clientHeight, scrollHeight}: {clientHeight: number; scrollHeight: number},
 ) => {
-    jest.spyOn(element, "clientHeight", "get").mockReturnValue(clientHeight);
-    jest.spyOn(element, "scrollHeight", "get").mockReturnValue(scrollHeight);
+    rs.spyOn(element, "clientHeight", "get").mockReturnValue(clientHeight);
+    rs.spyOn(element, "scrollHeight", "get").mockReturnValue(scrollHeight);
 };
 
 /**
  * Simulates the user scrolling the element to the given position.
  */
 const scrollTo = (element: HTMLElement, scrollTop: number) => {
-    jest.spyOn(element, "scrollTop", "get").mockReturnValue(scrollTop);
+    rs.spyOn(element, "scrollTop", "get").mockReturnValue(scrollTop);
     fireEvent.scroll(element);
 };
 
 describe("useScrollOverflow", () => {
     let resizeCallback: ResizeObserverCallback | undefined;
-    const observe = jest.fn();
-    const disconnect = jest.fn();
+    const observe = rs.fn();
+    const disconnect = rs.fn();
 
     beforeEach(() => {
         resizeCallback = undefined;
         observe.mockClear();
         disconnect.mockClear();
-        window.ResizeObserver = jest.fn().mockImplementation((callback) => {
+        window.ResizeObserver = rs.fn().mockImplementation((callback) => {
             resizeCallback = callback;
-            return {observe, unobserve: jest.fn(), disconnect};
+            return {observe, unobserve: rs.fn(), disconnect};
         });
     });
 
@@ -204,10 +204,7 @@ describe("useScrollOverflow", () => {
     it("should stop listening to scroll events on unmount", () => {
         // Arrange
         const element = createElement({overflowing: true});
-        const removeEventListenerSpy = jest.spyOn(
-            element,
-            "removeEventListener",
-        );
+        const removeEventListenerSpy = rs.spyOn(element, "removeEventListener");
         const ref = {current: element};
         const {unmount} = renderHook(() => useScrollOverflow(ref.current));
 

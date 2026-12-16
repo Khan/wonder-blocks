@@ -214,7 +214,7 @@ describe("Combobox", () => {
 
     it("should call the onChange callback when the value changes", async () => {
         // Arrange
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         const userEvent = doRender(
             <Combobox
                 selectionType="single"
@@ -242,7 +242,7 @@ describe("Combobox", () => {
 
     it("should focus on the correct option when typing", async () => {
         // Arrange
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         const userEvent = doRender(
             <Combobox
                 selectionType="single"
@@ -272,7 +272,7 @@ describe("Combobox", () => {
 
     it("should search for the correct option when typing", async () => {
         // Arrange
-        const onChange = jest.fn();
+        const onChange = rs.fn();
         const userEvent = doRender(
             <Combobox selectionType="single" value="" onChange={onChange}>
                 <OptionItem label="option 1" value="option1" />
@@ -567,7 +567,7 @@ describe("Combobox", () => {
     describe("autoComplete", () => {
         it("should filter the options when typing", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             const userEvent = doRender(
                 <Combobox
                     selectionType="single"
@@ -593,7 +593,7 @@ describe("Combobox", () => {
 
         it("should still focus on the first option found", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             const userEvent = doRender(
                 <Combobox
                     id="combobox"
@@ -621,7 +621,7 @@ describe("Combobox", () => {
 
         it("should hide the listbox when there are no options", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             const userEvent = doRender(
                 <Combobox
                     selectionType="single"
@@ -733,7 +733,7 @@ describe("Combobox", () => {
 
         it("should call the onChange callback when the value changes", async () => {
             // Arrange
-            const onChange = jest.fn();
+            const onChange = rs.fn();
             const userEvent = doRender(
                 <Combobox
                     selectionType="multiple"
@@ -989,7 +989,7 @@ describe("Combobox", () => {
         describe("onChange + remove", () => {
             it("should call the onChange callback when value is unselected by clicking the remove button", async () => {
                 // Arrange
-                const onChangeMock = jest.fn();
+                const onChangeMock = rs.fn();
 
                 const userEvent = doRender(
                     <Combobox
@@ -1015,7 +1015,7 @@ describe("Combobox", () => {
 
             it("should call the onChange callback when value is unselected by pressing the ArrowLeft + Enter keys", async () => {
                 // Arrange
-                const onChangeMock = jest.fn();
+                const onChangeMock = rs.fn();
                 const userEvent = doRender(
                     <Combobox
                         testId="combobox"
@@ -1042,7 +1042,7 @@ describe("Combobox", () => {
 
             it("should call the onChange callback when value is unselected by pressing the ArrowRight + Enter keys", async () => {
                 // Arrange
-                const onChangeMock = jest.fn();
+                const onChangeMock = rs.fn();
                 const userEvent = doRender(
                     <Combobox
                         testId="combobox"

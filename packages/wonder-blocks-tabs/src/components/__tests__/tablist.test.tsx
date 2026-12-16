@@ -47,7 +47,7 @@ describe("Tablist", () => {
         describe("onBlur", () => {
             it("should call the handler when the tablist is blurred", async () => {
                 // Arrange
-                const onBlur = jest.fn();
+                const onBlur = rs.fn();
                 render(
                     <Tablist onBlur={onBlur}>
                         <button

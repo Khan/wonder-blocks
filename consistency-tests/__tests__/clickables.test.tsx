@@ -49,8 +49,8 @@ describe.each`
         // @ts-expect-error [FEI-5019] - TS2790 - The operand of a 'delete' operator must be optional.
         delete window.location;
         // @ts-expect-error [FEI-5019] - TS2740 - Type '{ assign: Mock<any, any, any>; }' is missing the following properties from type 'Location': ancestorOrigins, hash, host, hostname, and 8 more.
-        window.location = {assign: jest.fn(), origin: "http://localhost"};
-        window.open = jest.fn();
+        window.location = {assign: rs.fn(), origin: "http://localhost"};
+        window.open = rs.fn();
     });
 
     afterEach(() => {
@@ -125,8 +125,8 @@ describe.each`
         // so we need to replace the whole location object. The DOM types don't
         // allow reassigning `window.location`, so cast the replacement (a
         // targeted cast rather than an `@ts-expect-error` line suppression).
-        window.location = {...window.location, assign: jest.fn()} as any;
-        window.open = jest.fn();
+        window.location = {...window.location, assign: rs.fn()} as any;
+        window.open = rs.fn();
     });
 
     afterEach(() => {
@@ -153,7 +153,7 @@ describe.each`
 
     it("responds to click events", async () => {
         // Arrange
-        const clickHandler = jest.fn();
+        const clickHandler = rs.fn();
         render(
             <MemoryRouter>
                 <CompatRouter>
@@ -189,7 +189,7 @@ describe.each`
 
         // Act
         render(
-            <Component onClick={jest.fn()} testId="clickable-component-test-id">
+            <Component onClick={rs.fn()} testId="clickable-component-test-id">
                 Click me
             </Component>,
         );
@@ -224,7 +224,7 @@ describe("Choice", () => {
             <CheckboxGroup
                 label="some-label"
                 groupName="some-group-name"
-                onChange={jest.fn()}
+                onChange={rs.fn()}
                 selectedValues={[]}
             >
                 <Choice
@@ -251,7 +251,7 @@ describe("Choice", () => {
             <RadioGroup
                 label="some-label"
                 groupName="some-group-name"
-                onChange={jest.fn()}
+                onChange={rs.fn()}
                 selectedValue={""}
             >
                 <Choice

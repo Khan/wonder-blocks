@@ -6,7 +6,7 @@ import Floating from "../floating";
 
 // Consumer test setups (e.g. frontend's rstest config) suppress Aphrodite's
 // style injection and mock CSS, and don't set `SNAPSHOT_INLINE_APHRODITE`.
-// WB's own jest config sets it, which inlines every style either way, so these
+// WB's own rstest config sets it, which inlines every style either way, so these
 // tests turn it off to check what consumers see.
 //
 // jsdom has no layout, so floating-ui's `hide` middleware always reports the

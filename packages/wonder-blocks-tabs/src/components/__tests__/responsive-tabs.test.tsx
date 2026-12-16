@@ -3,12 +3,12 @@ import {render, screen, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {ResponsiveTabItem, ResponsiveTabs} from "../responsive-tabs";
 
-jest.mock("react-popper", () => ({
-    ...jest.requireActual("react-popper"),
-    Popper: jest.fn().mockImplementation(({children}) => {
+rs.mock("react-popper", () => ({
+    ...rs.requireActual("react-popper"),
+    Popper: rs.fn().mockImplementation(({children}) => {
         // Mock `isReferenceHidden` to always return false (or true for testing visibility)
         return children({
-            ref: jest.fn(),
+            ref: rs.fn(),
             style: {},
             placement: "bottom",
             isReferenceHidden: false, // Mocking isReferenceHidden
@@ -45,7 +45,7 @@ describe("ResponsiveTabs", () => {
                     aria-label="Responsive Tabs"
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 
@@ -66,7 +66,7 @@ describe("ResponsiveTabs", () => {
                     aria-label="Responsive Tabs"
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 
@@ -87,7 +87,7 @@ describe("ResponsiveTabs", () => {
                     aria-label="Responsive Tabs"
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 
@@ -110,7 +110,7 @@ describe("ResponsiveTabs", () => {
                     aria-label="Responsive Tabs"
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 
@@ -130,7 +130,7 @@ describe("ResponsiveTabs", () => {
                         aria-label="Responsive Tabs"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         tabsProps={{
                             id: "test-id",
                         }}
@@ -152,7 +152,7 @@ describe("ResponsiveTabs", () => {
                         aria-label="Responsive Tabs"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         tabsProps={{
                             testId: "test-id",
                         }}
@@ -179,7 +179,7 @@ describe("ResponsiveTabs", () => {
                             },
                         ]}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -194,7 +194,7 @@ describe("ResponsiveTabs", () => {
         describe("Events", () => {
             it("should call the onTabSelected handler with the tab id when a tab is clicked", async () => {
                 // Arrange
-                const onTabSelected = jest.fn();
+                const onTabSelected = rs.fn();
                 render(
                     <ResponsiveTabs
                         aria-label="Responsive Tabs"
@@ -222,7 +222,7 @@ describe("ResponsiveTabs", () => {
                         aria-label="Responsive Tabs"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -242,7 +242,7 @@ describe("ResponsiveTabs", () => {
                             aria-labelledby="tabs-heading"
                             tabs={tabs}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />
                         ,
                     </div>,
@@ -268,7 +268,7 @@ describe("ResponsiveTabs", () => {
                             },
                         ]}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -281,15 +281,19 @@ describe("ResponsiveTabs", () => {
     });
 
     describe("Dropdown layout", () => {
-        let clientWidthSpy: jest.SpyInstance;
-        let scrollWidthSpy: jest.SpyInstance;
+        let clientWidthSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "clientWidth">
+        >;
+        let scrollWidthSpy: ReturnType<
+            typeof rs.spyOn<HTMLElement, "scrollWidth">
+        >;
 
         beforeAll(() => {
             // Dropdown is triggered when the tabs scrollWidth > clientWidth
-            clientWidthSpy = jest
+            clientWidthSpy = rs
                 .spyOn(HTMLElement.prototype, "clientWidth", "get")
                 .mockImplementation(() => 100);
-            scrollWidthSpy = jest
+            scrollWidthSpy = rs
                 .spyOn(HTMLElement.prototype, "scrollWidth", "get")
                 .mockImplementation(() => 200);
         });
@@ -306,7 +310,7 @@ describe("ResponsiveTabs", () => {
                     aria-label="Responsive Tabs"
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 
@@ -332,7 +336,7 @@ describe("ResponsiveTabs", () => {
                     aria-label="Responsive Tabs"
                     tabs={tabs}
                     selectedTabId="tab-1"
-                    onTabSelected={jest.fn()}
+                    onTabSelected={rs.fn()}
                 />,
             );
 
@@ -351,7 +355,7 @@ describe("ResponsiveTabs", () => {
                         aria-label="Responsive Tabs"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         dropdownProps={{
                             id: "test-id",
                         }}
@@ -372,7 +376,7 @@ describe("ResponsiveTabs", () => {
                         aria-label="Responsive Tabs"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         dropdownProps={{
                             testId: "test-id",
                         }}
@@ -398,7 +402,7 @@ describe("ResponsiveTabs", () => {
                             },
                         ]}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -417,7 +421,7 @@ describe("ResponsiveTabs", () => {
         describe("Events", () => {
             it("should call the onTabSelected handler with the tab id when a tab is clicked", async () => {
                 // Arrange
-                const onTabSelected = jest.fn();
+                const onTabSelected = rs.fn();
                 render(
                     <ResponsiveTabs
                         aria-label="Responsive Tabs"
@@ -444,14 +448,14 @@ describe("ResponsiveTabs", () => {
 
             it("should call the onLayoutChange handler with the new dropdown layout when the layout changes", async () => {
                 // Arrange
-                const onLayoutChange = jest.fn();
+                const onLayoutChange = rs.fn();
                 // Act
                 render(
                     <ResponsiveTabs
                         aria-label="Responsive Tabs"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                         onLayoutChange={onLayoutChange}
                     />,
                 );
@@ -473,7 +477,7 @@ describe("ResponsiveTabs", () => {
                         aria-label="Responsive Tabs"
                         tabs={tabs}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 
@@ -493,7 +497,7 @@ describe("ResponsiveTabs", () => {
                             aria-labelledby="tabs-heading"
                             tabs={tabs}
                             selectedTabId="tab-1"
-                            onTabSelected={jest.fn()}
+                            onTabSelected={rs.fn()}
                         />
                     </div>,
                 );
@@ -518,7 +522,7 @@ describe("ResponsiveTabs", () => {
                             },
                         ]}
                         selectedTabId="tab-1"
-                        onTabSelected={jest.fn()}
+                        onTabSelected={rs.fn()}
                     />,
                 );
 

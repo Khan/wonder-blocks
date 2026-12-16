@@ -9,7 +9,7 @@ describe("#initializeHydrationCache", () => {
     it("should call SsrCache.Default.initialize", () => {
         // Arrange
         const sourceCache: Record<string, any> = {};
-        const initSpy = jest.spyOn(SsrCache.Default, "initialize");
+        const initSpy = rs.spyOn(SsrCache.Default, "initialize");
 
         // Act
         initializeHydrationCache(sourceCache);
@@ -22,8 +22,8 @@ describe("#initializeHydrationCache", () => {
 describe("#purgeHydrationCache", () => {
     it("should call SsrCache.Default.purgeData", () => {
         // Arrange
-        const predicate = jest.fn();
-        const purgeDataSpy = jest.spyOn(SsrCache.Default, "purgeData");
+        const predicate = rs.fn();
+        const purgeDataSpy = rs.spyOn(SsrCache.Default, "purgeData");
 
         // Act
         purgeHydrationCache(predicate);

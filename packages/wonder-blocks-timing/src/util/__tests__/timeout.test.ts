@@ -3,11 +3,11 @@ import {SchedulePolicy, ClearPolicy} from "../policies";
 
 describe("Timeout", () => {
     beforeEach(() => {
-        jest.useFakeTimers();
+        rs.useFakeTimers();
     });
 
     afterEach(() => {
-        jest.restoreAllMocks();
+        rs.restoreAllMocks();
     });
 
     describe("constructor", () => {
@@ -29,7 +29,7 @@ describe("Timeout", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Action must be a function"`,
+                `[Error: Action must be a function]`,
             );
         });
 
@@ -41,13 +41,13 @@ describe("Timeout", () => {
 
             // Assert
             expect(underTest).toThrowErrorMatchingInlineSnapshot(
-                `"Timeout period must be >= 0"`,
+                `[Error: Timeout period must be >= 0]`,
             );
         });
 
         it("sets a timeout when schedule policy is SchedulePolicy.Immediately", () => {
             // Arrange
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
 
             // Act
             // eslint-disable-next-line no-new
@@ -86,7 +86,7 @@ describe("Timeout", () => {
             // Arrange
             const timeout = new Timeout(() => {}, 0);
             timeout.set();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Act
             const result = timeout.isSet;
@@ -99,7 +99,7 @@ describe("Timeout", () => {
     describe("#set", () => {
         it("should call setTimeout", () => {
             // Arrange
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             const timeout = new Timeout(() => {}, 500, SchedulePolicy.OnDemand);
 
             // Act
@@ -115,8 +115,8 @@ describe("Timeout", () => {
 
         it("should invoke setTimeout to call the given action", () => {
             // Arrange
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
-            const action = jest.fn();
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
+            const action = rs.fn();
             const timeout = new Timeout(
                 () => action(),
                 500,
@@ -134,13 +134,13 @@ describe("Timeout", () => {
 
         it("should clear any pending timeout", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const timeout = new Timeout(() => action(), 500);
             timeout.set();
 
             // Act
             timeout.set();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).toHaveBeenCalledTimes(1);
@@ -148,11 +148,11 @@ describe("Timeout", () => {
 
         it("should set the timeout again if it has already executed", () => {
             // Arrange
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
-            const action = jest.fn();
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
+            const action = rs.fn();
             const timeout = new Timeout(action, 500, SchedulePolicy.OnDemand);
             timeout.set();
-            jest.runAllTimers();
+            rs.runAllTimers();
 
             // Act
             timeout.set();
@@ -165,13 +165,13 @@ describe("Timeout", () => {
     describe("#clear", () => {
         it("should clear a pending timout", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const timeout = new Timeout(action, 500);
             timeout.set();
 
             // Act
             timeout.clear();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).not.toHaveBeenCalled();
@@ -179,13 +179,13 @@ describe("Timeout", () => {
 
         it("should invoke the action if clear policy is ClearPolicy.Resolve", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const timeout = new Timeout(action, 500);
             timeout.set();
 
             // Act
             timeout.clear(ClearPolicy.Resolve);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).toHaveBeenCalledTimes(1);
@@ -193,7 +193,7 @@ describe("Timeout", () => {
 
         it("should not invoke the action if clear policy is ClearPolicy.Cancel", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const timeout = new Timeout(
                 action,
                 500,
@@ -202,7 +202,7 @@ describe("Timeout", () => {
 
             // Act
             timeout.clear(ClearPolicy.Cancel);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).not.toHaveBeenCalled();
@@ -210,12 +210,12 @@ describe("Timeout", () => {
 
         it("should not invoke the action if timeout is not pending", () => {
             // Arrange
-            const action = jest.fn();
+            const action = rs.fn();
             const timeout = new Timeout(action, 500, SchedulePolicy.OnDemand);
 
             // Act
             timeout.clear(ClearPolicy.Resolve);
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(action).not.toHaveBeenCalled();

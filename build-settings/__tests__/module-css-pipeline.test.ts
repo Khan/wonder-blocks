@@ -6,9 +6,8 @@ import type {AcceptedPlugin, ProcessOptions} from "postcss";
 import {findUnexpandedAtRules} from "../find-unexpanded-at-rules";
 
 // Load PostCSS and the repo's PostCSS config with Node's own `require`, as the
-// build does. Some of the config's plugins are ES modules that Jest 29 can't
-// load through its own module system. Jest replaces `createRequire` from
-// `require("node:module")`, so get the real one from Node.
+// build does, not through the test runner's bundler. Get `createRequire` from
+// `process.getBuiltinModule()` so the test runner can't swap it for its own.
 const {createRequire} = process.getBuiltinModule("node:module");
 const rootDir = path.join(__dirname, "../..");
 const nodeRequire = createRequire(path.join(rootDir, "package.json"));
@@ -39,7 +38,7 @@ const moduleCssFiles = fs
  * (`postcss.config.cjs`), without building the package.
  *
  * This complements `pnpm check:dist-css`, which checks the real build output
- * after `pnpm build`: this test runs in the Jest job, which doesn't build, so
+ * after `pnpm build`: this test runs in the unit test job, which doesn't build, so
  * it gives faster feedback on a mixin that doesn't expand or an `@import` that
  * `postcss-import` skips. It doesn't cover Rollup-only behavior.
  */

@@ -6,9 +6,9 @@ import * as MTH from "../make-test-harness";
 describe("#makeHookHarness", () => {
     it("should call makeTestHarness", () => {
         // Arrange
-        const makeTestHarnessSpy = jest.spyOn(MTH, "makeTestHarness");
+        const makeTestHarnessSpy = rs.spyOn(MTH, "makeTestHarness");
         const adapters = {
-            adapter: jest.fn(),
+            adapter: rs.fn(),
         } as const;
         const defaultConfigs = {
             adapter: {},
@@ -26,7 +26,7 @@ describe("#makeHookHarness", () => {
 
     it("should return a function", () => {
         const adapters = {
-            adapter: jest.fn(),
+            adapter: rs.fn(),
         } as const;
         const defaultConfigs = {
             adapter: {},
@@ -42,10 +42,10 @@ describe("#makeHookHarness", () => {
     describe("returned function", () => {
         it("should invoke the function returned by makeTestHarness with component and the configs", () => {
             // Arrange
-            const harnessSpy = jest.fn();
-            jest.spyOn(MTH, "makeTestHarness").mockReturnValue(harnessSpy);
+            const harnessSpy = rs.fn();
+            rs.spyOn(MTH, "makeTestHarness").mockReturnValue(harnessSpy);
             const adapters = {
-                adapter: jest.fn(),
+                adapter: rs.fn(),
             } as const;
             const defaultConfigs = {
                 adapter: {},
@@ -67,10 +67,10 @@ describe("#makeHookHarness", () => {
 
         it("should pass a component that just renders the children it is given", () => {
             // Arrange
-            const harnessSpy = jest.fn();
-            jest.spyOn(MTH, "makeTestHarness").mockReturnValue(harnessSpy);
+            const harnessSpy = rs.fn();
+            rs.spyOn(MTH, "makeTestHarness").mockReturnValue(harnessSpy);
             const adapters = {
-                adapter: jest.fn(),
+                adapter: rs.fn(),
             } as const;
             const defaultConfigs = {
                 adapter: {},

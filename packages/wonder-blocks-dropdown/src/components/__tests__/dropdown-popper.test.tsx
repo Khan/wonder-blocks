@@ -52,7 +52,7 @@ describe("DropdownPopper", () => {
     it("applies a max-height style", async () => {
         // Arrange
         const referenceElement = document.createElement("button");
-        jest.spyOn(maxHeightModifier, "fn").mockImplementation(({state}) => {
+        rs.spyOn(maxHeightModifier, "fn").mockImplementation(({state}) => {
             state.styles.popper = {
                 ...state.styles.popper,
                 maxHeight: "500px",

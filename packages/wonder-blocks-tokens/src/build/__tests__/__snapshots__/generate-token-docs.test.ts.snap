@@ -1,6 +1,6 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Rstest Snapshot v1
 
-exports[`renderMdx should render the expected content for the border group 1`] = `
+exports[`renderMdx > should render the expected content for the border group 1`] = `
 "{/*
   THIS FILE IS AUTO-GENERATED. DO NOT EDIT BY HAND.
   Regenerate with: pnpm --filter @khanacademy/wonder-blocks-tokens build:token-docs
@@ -48,7 +48,7 @@ import {border} from "@khanacademy/wonder-blocks-tokens";
 "
 `;
 
-exports[`renderMdx should render the expected content for the box-shadow group 1`] = `
+exports[`renderMdx > should render the expected content for the box-shadow group 1`] = `
 "{/*
   THIS FILE IS AUTO-GENERATED. DO NOT EDIT BY HAND.
   Regenerate with: pnpm --filter @khanacademy/wonder-blocks-tokens build:token-docs
@@ -88,7 +88,7 @@ import {boxShadow} from "@khanacademy/wonder-blocks-tokens";
 "
 `;
 
-exports[`renderMdx should render the expected content for the breakpoint group 1`] = `
+exports[`renderMdx > should render the expected content for the breakpoint group 1`] = `
 "{/*
   THIS FILE IS AUTO-GENERATED. DO NOT EDIT BY HAND.
   Regenerate with: pnpm --filter @khanacademy/wonder-blocks-tokens build:token-docs
@@ -146,7 +146,7 @@ import {breakpoint} from "@khanacademy/wonder-blocks-tokens";
 "
 `;
 
-exports[`renderMdx should render the expected content for the font group 1`] = `
+exports[`renderMdx > should render the expected content for the font group 1`] = `
 "{/*
   THIS FILE IS AUTO-GENERATED. DO NOT EDIT BY HAND.
   Regenerate with: pnpm --filter @khanacademy/wonder-blocks-tokens build:token-docs
@@ -210,7 +210,7 @@ import {font} from "@khanacademy/wonder-blocks-tokens";
 "
 `;
 
-exports[`renderMdx should render the expected content for the graphics-palette group 1`] = `
+exports[`renderMdx > should render the expected content for the graphics-palette group 1`] = `
 "{/*
   THIS FILE IS AUTO-GENERATED. DO NOT EDIT BY HAND.
   Regenerate with: pnpm --filter @khanacademy/wonder-blocks-tokens build:token-docs
@@ -337,7 +337,7 @@ import {graphicsPalette} from "@khanacademy/wonder-blocks-tokens";
 "
 `;
 
-exports[`renderMdx should render the expected content for the semantic-color group 1`] = `
+exports[`renderMdx > should render the expected content for the semantic-color group 1`] = `
 "{/*
   THIS FILE IS AUTO-GENERATED. DO NOT EDIT BY HAND.
   Regenerate with: pnpm --filter @khanacademy/wonder-blocks-tokens build:token-docs
@@ -800,7 +800,7 @@ import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 "
 `;
 
-exports[`renderMdx should render the expected content for the sizing group 1`] = `
+exports[`renderMdx > should render the expected content for the sizing group 1`] = `
 "{/*
   THIS FILE IS AUTO-GENERATED. DO NOT EDIT BY HAND.
   Regenerate with: pnpm --filter @khanacademy/wonder-blocks-tokens build:token-docs

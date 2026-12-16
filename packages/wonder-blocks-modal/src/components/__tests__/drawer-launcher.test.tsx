@@ -21,11 +21,11 @@ const exampleModal = (
 
 describe("DrawerLauncher", () => {
     beforeEach(() => {
-        jest.spyOn(window, "scrollTo").mockImplementation(() => {});
+        rs.spyOn(window, "scrollTo").mockImplementation(() => {});
     });
 
     afterEach(() => {
-        jest.clearAllMocks();
+        rs.clearAllMocks();
     });
 
     test("Children can launch the modal", async () => {
@@ -89,7 +89,7 @@ describe("DrawerLauncher", () => {
             />
         );
 
-        const onCloseMock = jest.fn();
+        const onCloseMock = rs.fn();
 
         // Mount the modal launcher. This shouldn't trigger any closing yet,
         // because we shouldn't be calling the `modal` function yet.
@@ -195,7 +195,7 @@ describe("DrawerLauncher", () => {
 
     test("If backdropDismissEnabled set to false, clicking the backdrop does not trigger `onClose`", async () => {
         // Arrange
-        const onClose = jest.fn();
+        const onClose = rs.fn();
 
         render(
             <DrawerLauncher
@@ -332,38 +332,38 @@ describe("DrawerLauncher", () => {
         beforeEach(() => {
             // The test setup already mocks `requestAnimationFrame` with a
             // `setTimeout`, which these fake timers then control.
-            jest.useFakeTimers({
-                doNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
+            rs.useFakeTimers({
+                toNotFake: ["requestAnimationFrame", "cancelAnimationFrame"],
             });
         });
 
         afterEach(() => {
-            jest.useRealTimers();
-            jest.restoreAllMocks();
+            rs.useRealTimers();
+            rs.restoreAllMocks();
         });
 
         // Sets up `userEvent` to advance the fake timers while it waits
         // between actions.
         const setupUser = () =>
-            userEvent.setup({advanceTimers: jest.advanceTimersByTime});
+            userEvent.setup({advanceTimers: rs.advanceTimersByTime});
 
         // Runs the timers that move focus after a modal closes (e.g. a
         // modal's initial focus and the launcher's focus return).
         const runScheduledFocus = () =>
             act(() => {
-                jest.advanceTimersByTime(100);
+                rs.advanceTimersByTime(100);
             });
 
         // Runs animation frames as timeouts, so a frame the launcher schedules
         // when it closes runs before the timeout in which a newly opened
         // modal sets its initial focus.
         const runAnimationFramesAsTimeouts = () => {
-            jest.spyOn(window, "requestAnimationFrame").mockImplementation(
+            rs.spyOn(window, "requestAnimationFrame").mockImplementation(
                 (callback) =>
                     window.setTimeout(() => callback(performance.now()), 0),
             );
-            jest.spyOn(window, "cancelAnimationFrame").mockImplementation(
-                (id) => window.clearTimeout(id),
+            rs.spyOn(window, "cancelAnimationFrame").mockImplementation((id) =>
+                window.clearTimeout(id),
             );
         };
 
@@ -533,7 +533,7 @@ describe("DrawerLauncher", () => {
             const cancelButton = await screen.findByRole("button", {
                 name: "Cancel",
             });
-            const focusSpy = jest.spyOn(openButton, "focus");
+            const focusSpy = rs.spyOn(openButton, "focus");
 
             // Act
             await user.click(cancelButton);
@@ -715,7 +715,7 @@ describe("DrawerLauncher", () => {
             <DrawerLauncher
                 alignment="inlineEnd"
                 opened={true}
-                onClose={jest.fn()}
+                onClose={rs.fn()}
                 modal={<div role="dialog">dialog</div>}
                 testId="test-id-example"
             />,
@@ -731,7 +731,7 @@ describe("DrawerLauncher", () => {
     describe("Slide animations", () => {
         test("Modal closes with animation when animated=true", async () => {
             // Arrange
-            const onCloseMock = jest.fn();
+            const onCloseMock = rs.fn();
             render(
                 <DrawerLauncher
                     alignment="inlineEnd"
@@ -767,7 +767,7 @@ describe("DrawerLauncher", () => {
 
         test("Modal closes after the exit duration when timingDuration is not set", async () => {
             // Arrange
-            const onCloseMock = jest.fn();
+            const onCloseMock = rs.fn();
             render(
                 <DrawerLauncher
                     alignment="inlineEnd"
@@ -802,7 +802,7 @@ describe("DrawerLauncher", () => {
 
         test("Modal closes immediately when animated=false", async () => {
             // Arrange
-            const onCloseMock = jest.fn();
+            const onCloseMock = rs.fn();
             render(
                 <DrawerLauncher
                     alignment="inlineEnd"
@@ -830,7 +830,7 @@ describe("DrawerLauncher", () => {
 
         test("Modal shows exit animation when closing via backdrop click", async () => {
             // Arrange
-            const onCloseMock = jest.fn();
+            const onCloseMock = rs.fn();
             render(
                 <DrawerLauncher
                     alignment="inlineEnd"
@@ -865,7 +865,7 @@ describe("DrawerLauncher", () => {
 
         test("Modal shows exit animation when closing via escape key", async () => {
             // Arrange
-            const onCloseMock = jest.fn();
+            const onCloseMock = rs.fn();
             render(
                 <DrawerLauncher
                     alignment="inlineEnd"

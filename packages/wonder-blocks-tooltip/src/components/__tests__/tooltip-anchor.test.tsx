@@ -9,14 +9,14 @@ import {
     TooltipDisappearanceDelay,
 } from "../../util/constants";
 
-jest.mock("../../util/active-tracker");
+rs.mock("../../util/active-tracker");
 
 describe("TooltipAnchor", () => {
     beforeEach(async () => {
-        jest.spyOn(document, "addEventListener").mockRestore();
-        jest.spyOn(document, "removeEventListener").mockRestore();
-        jest.clearAllTimers();
-        jest.useFakeTimers();
+        rs.spyOn(document, "addEventListener").mockRestore();
+        rs.spyOn(document, "removeEventListener").mockRestore();
+        rs.clearAllTimers();
+        rs.useFakeTimers();
 
         const {default: ActiveTracker} = await import(
             "../../util/active-tracker"
@@ -31,7 +31,7 @@ describe("TooltipAnchor", () => {
 
     test("on mount, subscribes to focus and hover events", async () => {
         // Arrange
-        const addEventListenerSpy = jest.spyOn(
+        const addEventListenerSpy = rs.spyOn(
             HTMLElement.prototype,
             "addEventListener",
         );
@@ -69,7 +69,7 @@ describe("TooltipAnchor", () => {
 
     test("on unmount, unsubscribes from focus and hover events", async () => {
         // Arrange
-        const removeEventListenerSpy = jest.spyOn(
+        const removeEventListenerSpy = rs.spyOn(
             HTMLElement.prototype,
             "removeEventListener",
         );
@@ -108,7 +108,7 @@ describe("TooltipAnchor", () => {
 
     test("ref is properly set", async () => {
         // Arrange
-        const anchorRef = jest.fn();
+        const anchorRef = rs.fn();
 
         render(
             <TooltipAnchor
@@ -134,7 +134,7 @@ describe("TooltipAnchor", () => {
             render(
                 <TooltipAnchor
                     forceAnchorFocusivity={true}
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="ignore-this"
                 >
@@ -154,7 +154,7 @@ describe("TooltipAnchor", () => {
             render(
                 <TooltipAnchor
                     forceAnchorFocusivity={true}
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="ignore-this"
                 >
@@ -176,7 +176,7 @@ describe("TooltipAnchor", () => {
             render(
                 <TooltipAnchor
                     forceAnchorFocusivity={false}
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="ignore-this"
                 >
@@ -196,7 +196,7 @@ describe("TooltipAnchor", () => {
             const TestFixture = (props: any) => (
                 <TooltipAnchor
                     forceAnchorFocusivity={props.force}
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="ignore-this"
                 >
@@ -223,7 +223,7 @@ describe("TooltipAnchor", () => {
             const TestFixture = (props: any) => (
                 <TooltipAnchor
                     forceAnchorFocusivity={props.force}
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="ignore-this"
                 >
@@ -247,12 +247,12 @@ describe("TooltipAnchor", () => {
         test("active state was not stolen, delays set active", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
             );
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             // Let's tell the tooltip it isn't stealing and therefore it should
             // be using a delay to show the tooltip.
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
@@ -263,7 +263,7 @@ describe("TooltipAnchor", () => {
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -282,7 +282,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(activeState).toBe(true);
@@ -291,7 +291,7 @@ describe("TooltipAnchor", () => {
         test("active state was stolen, set active immediately", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
@@ -306,7 +306,7 @@ describe("TooltipAnchor", () => {
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -329,14 +329,14 @@ describe("TooltipAnchor", () => {
         test("active state was not stolen, active is set to false with delay", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             let activeState = false;
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -352,7 +352,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
@@ -362,7 +362,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipDisappearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(activeState).toBe(false);
@@ -371,9 +371,9 @@ describe("TooltipAnchor", () => {
         test("active state was not stolen, gives up active state", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
             );
@@ -383,7 +383,7 @@ describe("TooltipAnchor", () => {
             let activeState = false;
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -399,7 +399,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
@@ -409,7 +409,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipDisappearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(mockTracker.giveup).toHaveBeenCalledTimes(1);
@@ -418,14 +418,14 @@ describe("TooltipAnchor", () => {
         test("active state was stolen, active is set to false immediately", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             let activeState = false;
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -441,13 +441,13 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
             // Blur the anchor
             await ue.tab();
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(activeState).toBe(false);
@@ -456,9 +456,9 @@ describe("TooltipAnchor", () => {
         test("active state was stolen, so it does not have it to give up", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
             );
@@ -468,7 +468,7 @@ describe("TooltipAnchor", () => {
             let activeState = false;
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -483,7 +483,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
@@ -497,13 +497,13 @@ describe("TooltipAnchor", () => {
         test("if hovered, remains active", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             let activeState = false;
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -519,7 +519,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             timeoutSpy.mockClear();
             await ue.hover(await screen.findByText("Anchor Text"));
 
@@ -540,9 +540,9 @@ describe("TooltipAnchor", () => {
         test("active state was not stolen, delays set active", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
             );
@@ -556,7 +556,7 @@ describe("TooltipAnchor", () => {
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -574,7 +574,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(activeState).toBe(true);
@@ -583,7 +583,7 @@ describe("TooltipAnchor", () => {
         test("active state was stolen, set active immediately", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
@@ -598,7 +598,7 @@ describe("TooltipAnchor", () => {
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -620,14 +620,14 @@ describe("TooltipAnchor", () => {
         test("active state was not stolen, active is set to false with delay", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             let activeState = false;
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -642,7 +642,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
@@ -652,7 +652,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipDisappearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(activeState).toBe(false);
@@ -661,9 +661,9 @@ describe("TooltipAnchor", () => {
         test("active state was not stolen, gives up active state", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
             );
@@ -673,7 +673,7 @@ describe("TooltipAnchor", () => {
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -688,7 +688,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
@@ -698,7 +698,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipDisappearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(mockTracker.giveup).toHaveBeenCalledTimes(1);
@@ -707,14 +707,14 @@ describe("TooltipAnchor", () => {
         test("active state was stolen, active is set to false immediately", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTimeAsync,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             let activeState = false;
 
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -729,12 +729,12 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
             await ue.unhover(await screen.findByText("Anchor Text"));
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(activeState).toBe(false);
@@ -743,9 +743,9 @@ describe("TooltipAnchor", () => {
         test("active state was stolen, so it does not have it to give up", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             const {default: ActiveTracker} = await import(
                 "../../util/active-tracker"
             );
@@ -755,7 +755,7 @@ describe("TooltipAnchor", () => {
             let activeState = false;
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -769,7 +769,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(activeState).toBe(true);
 
             // Act
@@ -782,13 +782,13 @@ describe("TooltipAnchor", () => {
         test("if focused, remains active", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             let activeState = false;
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -802,7 +802,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             timeoutSpy.mockClear();
             // Focus the anchor
             await ue.tab();
@@ -825,13 +825,13 @@ describe("TooltipAnchor", () => {
         test("subscribes to keydown event on active", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
-            const spy = jest.spyOn(document, "addEventListener");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
+            const spy = rs.spyOn(document, "addEventListener");
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="tooltip-description"
                 >
@@ -845,7 +845,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(spy).toHaveBeenCalledTimes(1);
@@ -855,13 +855,13 @@ describe("TooltipAnchor", () => {
         test("does not subscribe to keydown event if already active", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
-            const spy = jest.spyOn(document, "addEventListener");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
+            const spy = rs.spyOn(document, "addEventListener");
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="tooltip-description"
                 >
@@ -875,7 +875,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             expect(spy).toHaveBeenCalledTimes(1);
             expect(spy).toHaveBeenLastCalledWith("keyup", expect.any(Function));
             spy.mockClear();
@@ -890,13 +890,13 @@ describe("TooltipAnchor", () => {
         test("unsubscribes from keydown event on inactive", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
-            const spy = jest.spyOn(document, "removeEventListener");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
+            const spy = rs.spyOn(document, "removeEventListener");
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="tooltip-description"
                 >
@@ -910,7 +910,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Act
             // Blur the anchor
@@ -919,7 +919,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipDisappearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(spy).toHaveBeenCalledTimes(1);
@@ -929,14 +929,14 @@ describe("TooltipAnchor", () => {
         test("unsubscribes from keydown event on unmount", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
 
-            const spy = jest.spyOn(document, "removeEventListener");
+            const spy = rs.spyOn(document, "removeEventListener");
             const {unmount} = render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="tooltip-description"
                 >
@@ -950,7 +950,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Act
             unmount();
@@ -963,13 +963,13 @@ describe("TooltipAnchor", () => {
         test("when active, escape dismisses tooltip", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             let activeState = false;
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={(active: any) => {
                         activeState = active;
                     }}
@@ -985,7 +985,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Act
             await ue.keyboard("{esc}");
@@ -993,7 +993,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipDisappearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(activeState).toBe(false);
@@ -1002,12 +1002,12 @@ describe("TooltipAnchor", () => {
         test("when active, escape stops event propagation", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: jest.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTime,
             });
-            const timeoutSpy = jest.spyOn(global, "setTimeout");
+            const timeoutSpy = rs.spyOn(global, "setTimeout");
             render(
                 <TooltipAnchor
-                    anchorRef={jest.fn()}
+                    anchorRef={rs.fn()}
                     onActiveChanged={() => {}}
                     aria-describedby="tooltip-description"
                 >
@@ -1021,9 +1021,9 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipAppearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
             const event: KeyboardEvent = document.createEvent("Event") as any;
-            const spyOnStopPropagation = jest.spyOn(event, "stopPropagation");
+            const spyOnStopPropagation = rs.spyOn(event, "stopPropagation");
             // @ts-expect-error [FEI-5019] - TS2540 - Cannot assign to 'key' because it is a read-only property.
             event.key = "Escape";
             event.initEvent("keyup", true, true);
@@ -1034,7 +1034,7 @@ describe("TooltipAnchor", () => {
                 expect.any(Function),
                 TooltipDisappearanceDelay,
             );
-            jest.runOnlyPendingTimers();
+            rs.runOnlyPendingTimers();
 
             // Assert
             expect(spyOnStopPropagation).toHaveBeenCalled();

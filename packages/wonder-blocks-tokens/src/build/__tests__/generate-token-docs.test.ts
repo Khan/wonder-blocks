@@ -170,7 +170,7 @@ describe("toCssVar", () => {
 describe("renderThemedTable", () => {
     it("should render a row per token with a value column per theme", () => {
         // Arrange
-        const getTokens = jest
+        const getTokens = rs
             .fn()
             .mockReturnValueOnce({foo: "default-foo", bar: "default-bar"})
             .mockReturnValueOnce({foo: "tb-foo", bar: "tb-bar"})
@@ -201,7 +201,7 @@ describe("renderThemedTable", () => {
 
     it("should omit the CSS Variable column when includeCssVar is false", () => {
         // Arrange
-        const getTokens = jest
+        const getTokens = rs
             .fn()
             .mockReturnValueOnce({foo: "default-foo"})
             .mockReturnValueOnce({foo: "tb-foo"})
@@ -231,7 +231,7 @@ describe("renderThemedTable", () => {
 
     it("should render `—` for tokens missing from a theme", () => {
         // Arrange
-        const getTokens = jest
+        const getTokens = rs
             .fn()
             .mockReturnValueOnce({shared: "default", onlyDefault: "d"})
             .mockReturnValueOnce({shared: "tb", onlyTb: "t"})
@@ -264,7 +264,7 @@ describe("renderThemedTable", () => {
 
     it("should flatten nested token objects into dot paths", () => {
         // Arrange
-        const getTokens = jest
+        const getTokens = rs
             .fn()
             .mockReturnValueOnce({color: {bg: "white"}})
             .mockReturnValueOnce({color: {bg: "white"}})

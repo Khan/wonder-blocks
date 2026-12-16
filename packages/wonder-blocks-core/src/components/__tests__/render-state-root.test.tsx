@@ -61,7 +61,7 @@ describe("RenderStateRoot", () => {
             );
 
         expect(underTest).toThrowErrorMatchingInlineSnapshot(
-            `"There's already a <RenderStateRoot> above this instance in the render tree.  This instance should be removed."`,
+            `[Error: There's already a <RenderStateRoot> above this instance in the render tree.  This instance should be removed.]`,
         );
     });
 
