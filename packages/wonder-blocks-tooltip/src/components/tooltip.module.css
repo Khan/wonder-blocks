@@ -26,6 +26,23 @@
         background-color: var(--wb-semanticColor-feedback-neutral-strong-background);
         border-color: var(--wb-semanticColor-feedback-neutral-strong-border);
         color: var(--wb-semanticColor-feedback-neutral-strong-text);
+
+        /* The tail. `Floating` renders it with floating-ui's
+         * `FloatingArrow`, which sets its colors as SVG presentation
+         * attributes, so any CSS rule overrides them. The `svg` fill paints
+         * the tail, the first path draws its border and the second path
+         * strokes the fill under that border. */
+        & > svg {
+            fill: var(--wb-semanticColor-feedback-neutral-strong-background);
+        }
+
+        & > svg > path:first-of-type {
+            stroke: var(--wb-semanticColor-feedback-neutral-strong-border);
+        }
+
+        & > svg > path:last-of-type {
+            stroke: var(--wb-semanticColor-feedback-neutral-strong-background);
+        }
     }
 
     /* A transparent area that covers the gap between the bubble and the
