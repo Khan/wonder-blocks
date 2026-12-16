@@ -11,6 +11,7 @@ import noInvalidTokenModifications from "./no-invalid-token-modifications";
 import noRawButton from "./no-raw-button";
 import noRawCheckboxInput from "./no-raw-checkbox-input";
 import noRawLink from "./no-raw-link";
+import noRawRadioInput from "./no-raw-radio-input";
 import noRawSearchInput from "./no-raw-search-input";
 import noRawSelect from "./no-raw-select";
 import noRawTextInput from "./no-raw-text-input";
@@ -30,6 +31,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-raw-button": noRawButton,
     "no-raw-checkbox-input": noRawCheckboxInput,
     "no-raw-link": noRawLink,
+    "no-raw-radio-input": noRawRadioInput,
     "no-raw-search-input": noRawSearchInput,
     "no-raw-select": noRawSelect,
     "no-raw-text-input": noRawTextInput,
