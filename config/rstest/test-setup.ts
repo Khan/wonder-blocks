@@ -1,4 +1,3 @@
-import {beforeEach, rs} from "@rstest/core";
 import {StyleSheetTestUtils} from "aphrodite";
 import {Headers, Request, Response} from "undici";
 

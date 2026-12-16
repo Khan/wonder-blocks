@@ -1,4 +1,3 @@
-import {describe, it} from "@rstest/core";
 import {Temporal} from "temporal-polyfill";
 import {es, fr} from "react-day-picker/locale";
 
