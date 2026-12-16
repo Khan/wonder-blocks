@@ -3,11 +3,7 @@ import {ESLintUtils} from "@typescript-eslint/utils";
 import type {TSESTree} from "@typescript-eslint/utils";
 
 import type {WonderBlocksPluginDocs} from "../types";
-import {
-    getAttributeStringValue,
-    hasAttribute,
-    hasSpreadAfterAttribute,
-} from "./jsx-utils";
+import {getStaticAttributeValue} from "./jsx-utils";
 import {createRawElementListeners} from "./raw-element-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
@@ -22,10 +18,7 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
  * `type`, since the spread might override it.
  */
 function isSearchInput(node: TSESTree.JSXOpeningElement): boolean {
-    if (!hasAttribute(node, "type") || hasSpreadAfterAttribute(node, "type")) {
-        return false;
-    }
-    return getAttributeStringValue(node, "type")?.toLowerCase() === "search";
+    return getStaticAttributeValue(node, "type")?.toLowerCase() === "search";
 }
 
 type Options = [];

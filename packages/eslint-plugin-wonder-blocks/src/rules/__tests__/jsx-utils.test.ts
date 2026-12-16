@@ -4,6 +4,7 @@ import {TSESTree} from "@typescript-eslint/utils";
 import {
     getAttributeStringValue,
     bodyTextRendersAsParagraph,
+    getStaticAttributeValue,
     hasAttribute,
     hasSpreadAfterAttribute,
 } from "../jsx-utils";
@@ -254,5 +255,77 @@ describe("bodyTextRendersAsParagraph", () => {
 
         // Assert
         expect(result).toBe(true);
+    });
+});
+
+describe("getStaticAttributeValue", () => {
+    it("returns the value of a string attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type="checkbox" />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe("checkbox");
+    });
+
+    it("returns the value when the spread comes before the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(
+            `<input {...props} type="checkbox" />`,
+        );
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe("checkbox");
+    });
+
+    it("returns null when a spread comes after the attribute", () => {
+        // Arrange
+        const node = parseOpeningElement(
+            `<input type="checkbox" {...props} />`,
+        );
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
+    });
+
+    it("returns null for a dynamic value", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input type={inputType} />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
+    });
+
+    it("returns null when the attribute is missing", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
+    });
+
+    it("returns null when the attribute is missing and there is a spread", () => {
+        // Arrange
+        const node = parseOpeningElement(`<input {...props} />`);
+
+        // Act
+        const result = getStaticAttributeValue(node, "type");
+
+        // Assert
+        expect(result).toBe(null);
     });
 });
