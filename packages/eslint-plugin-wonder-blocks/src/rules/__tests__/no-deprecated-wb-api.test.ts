@@ -55,6 +55,9 @@ ruleTester.run(ruleName, rule, {
         {
             code: `import * as layout from "@khanacademy/wonder-blocks-layout";\nconst x = <layout.Strut size={8} />;`,
         },
+        {
+            code: `import {Text} from "@khanacademy/wonder-blocks-core";`,
+        },
         // Non-deprecated exports with the `experimental` option
         {
             code: `import {View} from "@khanacademy/wonder-blocks-core";\nimport {TextField} from "@khanacademy/wonder-blocks-form";`,
@@ -145,6 +148,25 @@ ruleTester.run(ruleName, rule, {
             code: `export {LabeledTextField} from "@khanacademy/wonder-blocks-form";`,
             options: experimental,
             errors: [{messageId: "deprecatedExport"}],
+        },
+        {
+            code: `import {Text, View} from "@khanacademy/wonder-blocks-core";`,
+            options: experimental,
+            errors: [
+                {
+                    messageId: "deprecatedExport",
+                    data: {
+                        name: "Text",
+                        replacement:
+                            "Use `BodyText` or `Heading` from `@khanacademy/wonder-blocks-typography` instead. They apply the font tokens.",
+                    },
+                },
+            ],
+        },
+        {
+            code: `import * as core from "@khanacademy/wonder-blocks-core";\nconst x = <core.Text>Hi</core.Text>;`,
+            options: experimental,
+            errors: [{messageId: "deprecatedExport", line: 2}],
         },
         // Non-experimental entries are still reported with the option
         {

@@ -22,6 +22,7 @@ These APIs are only reported with the [`experimental`](#experimental) option:
 | `Strut` | `@khanacademy/wonder-blocks-layout` | the CSS `gap` property on a parent with a flex layout |
 | `Spring` | `@khanacademy/wonder-blocks-layout` | CSS flexbox or grid properties on the parent |
 | `LabeledTextField` | `@khanacademy/wonder-blocks-form` | `LabeledField` with `TextField` |
+| `Text` | `@khanacademy/wonder-blocks-core` | `BodyText` or `Heading` from `@khanacademy/wonder-blocks-typography` |
 
 Deprecated exports are reported where they're imported or re-exported, and
 where they're used through a namespace import (e.g. `core.Id`). Deprecated
