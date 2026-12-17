@@ -150,8 +150,12 @@ const parameters: Preview["parameters"] = {
             // Useful for MDX pages like "Using color".
             headingSelector: "h2, h3, h4",
             // Prevents including generic headings like "Stories" and "Usage".
+            // Pages can also wrap their content in `.toc-top-level-only` to
+            // only list their own `h2` headings, and skip the ones nested in
+            // components (e.g. the "Overview" page, where the component
+            // gallery has many headings).
             ignoreSelector:
-                ".docs-story h2, .docs-story h3, .sbdocs #stories, .sbdocs #usage, .sbdocs-subtitle",
+                ".docs-story h2, .docs-story h3, .sbdocs #stories, .sbdocs #usage, .sbdocs-subtitle, .toc-top-level-only :is(h3, h4), .toc-top-level-only * h2",
         },
         components: {
             // Override the default link component to use the WB Link component.

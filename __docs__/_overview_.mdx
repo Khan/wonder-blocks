@@ -6,7 +6,9 @@ import {OverviewBanner} from "./components/overview-banner";
 <Meta title="Overview" />
 
 export default function Layout({children}) {
-    return <main>{children}</main>;
+    // `toc-top-level-only` keeps the table of contents to the `h2` headings
+    // of this page, without the headings of the component gallery.
+    return <main className="toc-top-level-only">{children}</main>;
 }
 
 <OverviewBanner />
