@@ -47,8 +47,11 @@
 
     /* A transparent area that covers the gap between the bubble and the
      * anchor, so that the tooltip stays open while the pointer moves from the
-     * anchor to the bubble. Its size matches `BUBBLE_OFFSET` in
-     * `tooltip.tsx`. */
+     * anchor to the bubble.
+     *
+     * NOTE: The `20px` sizes below must match `BUBBLE_OFFSET` in
+     * `tooltip.tsx` (the distance between the anchor and the bubble). Update
+     * both together. */
     &.bridgeTop::before,
     &.bridgeBottom::before,
     &.bridgeLeft::before,
