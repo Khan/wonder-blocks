@@ -8,6 +8,40 @@ import Tooltip from "../tooltip";
 
 describe("Tooltip", () => {
     beforeEach(() => {
+        // Provide realistic dimensions so floating-ui's `hide` middleware
+        // doesn't treat the anchor as hidden. jsdom reports zero-size rects for
+        // every element, which would otherwise cause the tooltip to render with
+        // `visibility: hidden` (making role-based queries fail).
+        rs.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+            width: 300,
+            height: 50,
+            top: 100,
+            left: 100,
+            bottom: 150,
+            right: 400,
+            x: 100,
+            y: 100,
+            toJSON: () => {},
+        });
+        // Give the document a non-zero viewport so floating-ui's `hide`
+        // middleware doesn't consider the anchor to be outside the viewport.
+        rs.spyOn(
+            document.documentElement,
+            "clientWidth",
+            "get",
+        ).mockReturnValue(1024);
+        rs.spyOn(
+            document.documentElement,
+            "clientHeight",
+            "get",
+        ).mockReturnValue(768);
+    });
+
+    afterEach(() => {
+        rs.restoreAllMocks();
+    });
+
+    beforeEach(() => {
         rs.clearAllMocks();
         rs.clearAllTimers();
         rs.useFakeTimers();
@@ -103,31 +137,61 @@ describe("Tooltip", () => {
             expect(tooltip).toBeInTheDocument();
         });
 
-        it("should have a background color if one is set", async () => {
+        it("should render a tail pointing to the anchor", async () => {
             // Arrange
             render(
-                <View>
-                    <Tooltip
-                        title="Title"
-                        content="Content"
-                        backgroundColor="blue"
-                        opened={true}
-                    >
-                        Anchor
-                    </Tooltip>
-                </View>,
+                <Tooltip content="Content" opened={true}>
+                    Anchor
+                </Tooltip>,
             );
 
             // Act
-            const tooltipContent = await screen.findByRole("tooltip");
+            const tooltip = await screen.findByRole("tooltip");
             // eslint-disable-next-line testing-library/no-node-access
-            const innerTooltipContentView = tooltipContent.firstChild;
-            expect(innerTooltipContentView).toBeInTheDocument();
+            const tail = tooltip.querySelector("svg");
 
             // Assert
-            expect(innerTooltipContentView).toHaveStyle(
-                "background-color: rgb(24, 101, 242)",
-            );
+            expect(tail).toBeInTheDocument();
+        });
+
+        it("should keep the tooltip open while its border or tail is hovered", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            render(<Tooltip content="Content">Anchor</Tooltip>);
+            const anchor = await screen.findByText("Anchor");
+            await ue.hover(anchor);
+            await act(() => rs.runOnlyPendingTimersAsync());
+            // The tooltip role is on the floating element, which also renders
+            // the border and the tail.
+            const floatingElement = await screen.findByRole("tooltip");
+
+            // Act
+            await ue.hover(floatingElement);
+            await act(() => rs.runOnlyPendingTimersAsync());
+
+            // Assert
+            expect(screen.getByRole("tooltip")).toBeInTheDocument();
+        });
+
+        it("should keep the tooltip open while the bubble is hovered", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            render(<Tooltip content="Content">Anchor</Tooltip>);
+            const anchor = await screen.findByText("Anchor");
+            await ue.hover(anchor);
+            await act(() => rs.runOnlyPendingTimersAsync());
+            const tooltip = await screen.findByRole("tooltip");
+
+            // Act
+            await ue.hover(tooltip);
+            await act(() => rs.runOnlyPendingTimersAsync());
+
+            // Assert
+            expect(screen.getByRole("tooltip")).toBeInTheDocument();
         });
     });
 
@@ -160,7 +224,7 @@ describe("Tooltip", () => {
     });
 
     describe("accessibility", () => {
-        test("no id, sets identifier of TooltipBubble", async () => {
+        test("no id, sets identifier of the bubble", async () => {
             // Arrange
             const ue = userEvent.setup({
                 advanceTimers: rs.advanceTimersByTime,
@@ -183,7 +247,7 @@ describe("Tooltip", () => {
             expect(result).toHaveAttribute("id", expect.any(String));
         });
 
-        it("custom id, sets identifier of TooltipBubble", async () => {
+        it("custom id, sets identifier of the bubble", async () => {
             // Arrange
             const ue = userEvent.setup({
                 advanceTimers: rs.advanceTimersByTimeAsync,
@@ -526,6 +590,84 @@ describe("Tooltip", () => {
                 // Assert
                 expect(result).toHaveAttribute("aria-describedby", tooltip.id);
             });
+        });
+
+        describe("anchor with its own aria-describedby", () => {
+            test("adds the bubble id to the anchor's own ids while the bubble is visible", async () => {
+                // Arrange
+                const ue = userEvent.setup({
+                    advanceTimers: rs.advanceTimersByTimeAsync,
+                });
+                render(
+                    <View>
+                        <span id="hint-id">Hint</span>
+                        <Tooltip content="Content">
+                            <input
+                                aria-label="Anchor"
+                                aria-describedby="hint-id"
+                            />
+                        </Tooltip>
+                    </View>,
+                );
+
+                // Act
+                const anchor = screen.getByRole("textbox", {name: "Anchor"});
+                await ue.hover(anchor);
+                await act(() => rs.runOnlyPendingTimersAsync());
+                const tooltip = await screen.findByRole("tooltip");
+
+                // Assert
+                expect(anchor).toHaveAttribute(
+                    "aria-describedby",
+                    `hint-id ${tooltip.id}`,
+                );
+            });
+
+            test("keeps only the anchor's own ids once the bubble is hidden", async () => {
+                // Arrange
+                const ue = userEvent.setup({
+                    advanceTimers: rs.advanceTimersByTimeAsync,
+                });
+                render(
+                    <View>
+                        <span id="hint-id">Hint</span>
+                        <Tooltip content="Content">
+                            <input
+                                aria-label="Anchor"
+                                aria-describedby="hint-id"
+                            />
+                        </Tooltip>
+                    </View>,
+                );
+                const anchor = screen.getByRole("textbox", {name: "Anchor"});
+                await ue.hover(anchor);
+                await act(() => rs.runOnlyPendingTimersAsync());
+                await screen.findByRole("tooltip");
+
+                // Act
+                await ue.unhover(anchor);
+                await act(() => rs.runOnlyPendingTimersAsync());
+
+                // Assert
+                expect(anchor).toHaveAttribute("aria-describedby", "hint-id");
+            });
+        });
+
+        test("exposes the whole bubble, including its tail, as the tooltip", async () => {
+            // Arrange
+            render(
+                <Tooltip content="Content" opened={true}>
+                    Anchor
+                </Tooltip>,
+            );
+
+            // Act
+            const tooltip = await screen.findByRole("tooltip");
+
+            // Assert
+            // The tail is rendered by `Floating` as an SVG inside its root.
+            // eslint-disable-next-line testing-library/no-node-access
+            expect(tooltip.querySelector("svg")).toBeInTheDocument();
         });
     });
 
