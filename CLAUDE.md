@@ -309,7 +309,7 @@ The Storybook and unit testing sections of this file point to agent skills (`.ag
 | Unit testing (rstest) | `.agents/skills/unit-tests/SKILL.md` |
 
 - General conventions live in this `CLAUDE.md`
-- Agent skills exist for Wonder Blocks, Storybook, unit tests and the component spec → implementation workflow
+- Agent skills exist for Wonder Blocks, Storybook, unit tests, the component spec → implementation workflow, and code ↔ design alignment
 - When a rule changes in one place, update the other so they don't contradict each other
 
 ---
