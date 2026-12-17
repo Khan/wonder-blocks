@@ -11,7 +11,9 @@ import ComponentGallery from "./components/gallery/component-gallery";
 <Meta title="Overview" />
 
 export default function Layout({children}) {
-    return <main>{children}</main>;
+    // NOTE: The class name is used in `static/sb-styles/preview.css` to adjust
+    // the layout of this page.
+    return <main className="wb-overview">{children}</main>;
 }
 
 export const StyledImage = addStyle("img");

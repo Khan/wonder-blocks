@@ -58,6 +58,15 @@ html {
     text-decoration: underline;
 }
 
+/* Overview page: Storybook centers the docs content, which leaves a large gap
+ * between the sidebar and the content on wide screens. Align the content (and
+ * the TOC next to it) with the start of the docs area instead.
+ * NOTE: The wrapper uses `flex-direction: row-reverse`, so `flex-end` is the
+ * start (left side) of the row. */
+.sbdocs.sbdocs-wrapper:has(.wb-overview) {
+    justify-content: flex-end;
+}
+
 /* Give the automatic TOC column more width instead of awkward scrolling.
  * NOTE: There's no sizing token for layout widths like this one. */
 .sbdocs-toc--custom,
