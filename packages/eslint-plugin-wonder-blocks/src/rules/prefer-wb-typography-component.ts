@@ -19,7 +19,7 @@ type Options = [];
 type MessageIds = "rawParagraph" | "rawHeading" | "coreText";
 
 export default createRule<Options, MessageIds>({
-    name: "prefer-wb-typography",
+    name: "prefer-wb-typography-component",
     meta: {
         docs: {
             description:

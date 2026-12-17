@@ -1,6 +1,6 @@
 /**
  * This file demonstrates the wonder-blocks ESLint rule:
- * `@khanacademy/wonder-blocks/prefer-wb-typography`
+ * `@khanacademy/wonder-blocks/prefer-wb-typography-component`
  * Run `pnpm lint` in this directory to see the errors.
  */
 

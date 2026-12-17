@@ -1,4 +1,4 @@
-# prefer-wb-typography
+# prefer-wb-typography-component
 
 Disallow raw `<p>` and `<h1>`–`<h6>` elements, `addStyle` versions of them,
 and `Text` from `@khanacademy/wonder-blocks-core` in favor of Wonder Blocks

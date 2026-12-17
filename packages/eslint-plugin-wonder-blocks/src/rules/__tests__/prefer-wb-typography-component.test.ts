@@ -5,7 +5,7 @@ import {ruleTesterConfig} from "./rule-tester-config";
 
 const ruleTester = new RuleTester(ruleTesterConfig);
 
-const ruleName = "prefer-wb-typography";
+const ruleName = "prefer-wb-typography-component";
 const rule = rules[ruleName];
 
 ruleTester.run(ruleName, rule, {
