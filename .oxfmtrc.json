@@ -8,7 +8,11 @@
     "bracketSpacing": false,
     "arrowParens": "always",
     "ignorePatterns": [
-        "**/*.{json,jsonc,md,mdx,css,html,yml,yaml,svg,toml}",
+        "**/*.{json,jsonc,mdx,css,html,yml,yaml,svg,toml}",
+        // Markdown isn't formatted, except the CHANGELOG.md files that
+        // Changesets writes and formats with oxfmt.
+        "**/*.md",
+        "!**/CHANGELOG.md",
         ".claude",
         ".codex",
         ".cursor",
