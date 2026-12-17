@@ -1,53 +1,87 @@
 # prefer-announcer
 
-Disallow hand-made live regions (`aria-live`, `role="alert"`, `role="status"`
-or `role="log"`) in favor of `announceMessage` from Wonder Blocks Announcer.
+Disallow conditionally rendered live regions (`aria-live`, `role="alert"`,
+`role="status"` or `role="log"`), which mount with their content and often
+aren't announced. Use `announceMessage` from Wonder Blocks Announcer, or keep
+the live region rendered.
 
 ## Rule Details
 
-This rule flags elements that are made into live regions with `aria-live`, or
-with `role="alert"`, `role="status"` or `role="log"`. Hand-made live regions
-behave inconsistently across screen readers. For example, a live region that
-mounts at the same time as its content is often not announced at all.
+Screen readers watch live regions for changes. A live region has to be in the
+page before its content changes for the change to be announced. When a live
+region is rendered conditionally, it mounts at the same time as its content,
+so screen readers often don't announce it at all.
 
-`announceMessage` from `@khanacademy/wonder-blocks-announcer` handles this for
-you:
+This rule flags live regions that are rendered conditionally in the same
+expression:
 
-- **Reliable announcements**: messages go to live regions that are already in
-  the page, so screen readers announce them
-- **Timing**: messages are debounced, and the first one is delayed to work
-  around Safari/VoiceOver timing issues
-- **Modals**: when a Wonder Blocks modal is open, messages are announced from
-  inside the modal so screen readers can hear them
+- On the right side of `&&`, `||` or `??`
+- In either branch of a ternary (`? :`)
+- Returned from a `.map(...)` callback
+- Nested inside an element that's rendered in one of these ways
 
-The rule checks every element, including Wonder Blocks components like `View`
-and `BodyText` that pass these attributes through to the DOM.
+A live region is an element with `aria-live` (other than `"off"`), or with
+`role="alert"`, `role="status"` or `role="log"`. The rule checks every element,
+including Wonder Blocks components like `View` and `BodyText` that pass these
+attributes through to the DOM.
+
+There are two ways to fix it:
+
+- **Keep the live region rendered** and change only its content, for example
+  a wrapper around a conditional error message
+- **Use `announceMessage`** from `@khanacademy/wonder-blocks-announcer`. It
+  sends messages to live regions that are always in the page, debounces them,
+  works around Safari/VoiceOver timing issues, and announces from inside Wonder
+  Blocks modals
 
 These are not flagged:
 
-- `aria-live="off"`, since it isn't a live region
+- Live regions that are always rendered, even if their content is conditional
+- `aria-live="off"`, which turns announcements off, including for live region
+  roles (for example a chat log with `role="log" aria-live="off"`)
 - Other roles, like `role="region"`
 - Dynamic values (for example `role={role}`), since they can't be known
 - Attributes with spread props (for example `{...props}`) after them, since
   the spread might override them
 
+This rule can't see every case where a live region mounts with its content.
+For example, it doesn't follow early returns
+(`if (error) return <View role="alert">...`) or components whose root is a
+live region, like an `ErrorMessage` component that's rendered conditionally.
+
 ### Examples of **incorrect** code
 
 ```tsx
-<div aria-live="polite">{statusMessage}</div>
+{error && <View role="alert">{error}</View>}
 ```
 
 ```tsx
-<View role="alert">{errorMessage}</View>
+{isLoading ? <div role="status">Loading…</div> : <Results />}
 ```
 
 ```tsx
-<div role="status">Saved</div>
+{items.map((item) => (
+    <div key={item.id} aria-live="polite">
+        {item.message}
+    </div>
+))}
 ```
 
 ### Examples of **correct** code
 
-Call `announceMessage` when something changes that screen reader users need
+Keep the live region rendered, and change only what's inside it:
+
+```tsx
+<View aria-live="polite">
+    {error && <BodyText>{error}</BodyText>}
+</View>
+```
+
+```tsx
+<View role="status">{count} results</View>
+```
+
+Or call `announceMessage` when something changes that screen reader users need
 to hear about:
 
 ```tsx

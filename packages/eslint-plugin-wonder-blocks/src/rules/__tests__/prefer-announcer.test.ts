@@ -10,45 +10,46 @@ const rule = rules[ruleName];
 
 ruleTester.run(ruleName, rule, {
     valid: [
-        // Elements that aren't live regions
-        {code: `<div />`},
-        {code: `<div role="button" />`},
-        {code: `<View role="region" aria-label="Results" />`},
-        // aria-live="off" isn't a live region
-        {code: `<div aria-live="off" />`},
-        {code: `<div aria-live="OFF" />`},
+        // Live regions that are always rendered, with content that changes
+        {code: `<div aria-live="polite">{message}</div>`},
+        {code: `<View role="status">{count} results</View>`},
+        {code: `<ul role="log">{items}</ul>`},
+        {
+            code: `<div aria-live="polite">{error && <BodyText>{error}</BodyText>}</div>`,
+        },
+        {
+            code: `<View role="alert">{error ? <BodyText>{error}</BodyText> : null}</View>`,
+        },
+        {
+            code: `function C() { return <div role="status">{message}</div>; }`,
+        },
+        {code: `const C = () => <div role="alert">{error}</div>;`},
+        // Elements that aren't live regions, even when rendered conditionally
+        {code: `<>{show && <div />}</>`},
+        {code: `<>{show && <div role="button" />}</>`},
+        {code: `<>{show && <View role="region" aria-label="Results" />}</>`},
+        // aria-live="off" turns announcements off, including for live roles
+        {code: `<>{show && <div aria-live="off" />}</>`},
+        {code: `<>{show && <div aria-live="OFF" />}</>`},
+        {code: `<>{show && <ul role="log" aria-live="off" />}</>`},
         // Dynamic values can't be known
-        {code: `<div aria-live={politeness} />`},
-        {code: `<div role={role} />`},
+        {code: `<>{show && <div aria-live={politeness} />}</>`},
+        {code: `<>{show && <div role={role} />}</>`},
         // Spread props after the attribute might override it
-        {code: `<div role="alert" {...props} />`},
-        {code: `<div aria-live="polite" {...props} />`},
-        // Other aria attributes
-        {code: `<div aria-atomic="true" aria-relevant="additions" />`},
+        {code: `<>{show && <div role="alert" {...props} />}</>`},
+        // The condition itself isn't rendered
+        {code: `<>{(<div role="alert" />) ? a : b}</>`},
         // Roles that only mention a live region role later
-        {code: `<div role="presentation status" />`},
+        {code: `<>{show && <div role="presentation status" />}</>`},
+        // Callbacks other than .map
+        {
+            code: `items.forEach((item) => <div role="status">{item}</div>);`,
+        },
     ],
     invalid: [
+        // Rendered with &&, || and ??
         {
-            code: `<div aria-live="polite">{message}</div>`,
-            errors: [
-                {
-                    messageId: "preferAnnouncer",
-                    data: {attribute: `aria-live="polite"`},
-                },
-            ],
-        },
-        {
-            code: `<span aria-live="assertive" />`,
-            errors: [
-                {
-                    messageId: "preferAnnouncer",
-                    data: {attribute: `aria-live="assertive"`},
-                },
-            ],
-        },
-        {
-            code: `<div role="alert">{error}</div>`,
+            code: `<>{error && <div role="alert">{error}</div>}</>`,
             errors: [
                 {
                     messageId: "preferAnnouncer",
@@ -57,7 +58,26 @@ ruleTester.run(ruleName, rule, {
             ],
         },
         {
-            code: `<div role="status">Saved</div>`,
+            code: `<>{message || <span aria-live="assertive">Empty</span>}</>`,
+            errors: [
+                {
+                    messageId: "preferAnnouncer",
+                    data: {attribute: `aria-live="assertive"`},
+                },
+            ],
+        },
+        {
+            code: `<>{message ?? <div role="status">Loading</div>}</>`,
+            errors: [
+                {
+                    messageId: "preferAnnouncer",
+                    data: {attribute: `role="status"`},
+                },
+            ],
+        },
+        // Either branch of a ternary
+        {
+            code: `<>{isError ? <View role="status">Failed</View> : <Results />}</>`,
             errors: [
                 {
                     messageId: "preferAnnouncer",
@@ -66,13 +86,55 @@ ruleTester.run(ruleName, rule, {
             ],
         },
         {
-            code: `<ul role="log" />`,
+            code: `<>{isLoading ? <Spinner /> : <BodyText aria-live="polite">Done</BodyText>}</>`,
             errors: [
-                {messageId: "preferAnnouncer", data: {attribute: `role="log"`}},
+                {
+                    messageId: "preferAnnouncer",
+                    data: {attribute: `aria-live="polite"`},
+                },
+            ],
+        },
+        // A conditional return
+        {
+            code: `function C() { return isError ? <div role="alert">Failed</div> : null; }`,
+            errors: [
+                {
+                    messageId: "preferAnnouncer",
+                    data: {attribute: `role="alert"`},
+                },
+            ],
+        },
+        // Nested inside a conditionally rendered element
+        {
+            code: `<>{error && <View><div role="alert">{error}</div></View>}</>`,
+            errors: [
+                {
+                    messageId: "preferAnnouncer",
+                    data: {attribute: `role="alert"`},
+                },
             ],
         },
         {
-            code: `<div role={"alert"} />`,
+            code: `<>{error && (<><Icon /><div aria-live="polite">{error}</div></>)}</>`,
+            errors: [
+                {
+                    messageId: "preferAnnouncer",
+                    data: {attribute: `aria-live="polite"`},
+                },
+            ],
+        },
+        // Rendered from a .map callback
+        {
+            code: `<>{items.map((item) => <div key={item.id} role="status">{item.text}</div>)}</>`,
+            errors: [
+                {
+                    messageId: "preferAnnouncer",
+                    data: {attribute: `role="status"`},
+                },
+            ],
+        },
+        {
+            code: `<>{items.map(function (item) { return <div role="alert">{item}</div>; })}</>`,
             errors: [
                 {
                     messageId: "preferAnnouncer",
@@ -82,7 +144,7 @@ ruleTester.run(ruleName, rule, {
         },
         // Fallback roles: the first role is used
         {
-            code: `<div role="status alert" />`,
+            code: `<>{show && <div role="status alert" />}</>`,
             errors: [
                 {
                     messageId: "preferAnnouncer",
@@ -90,28 +152,15 @@ ruleTester.run(ruleName, rule, {
                 },
             ],
         },
-        // WB components that pass the attribute through to the DOM
         {
-            code: `<View role="alert">{error}</View>`,
+            code: `<>{show && <ul role={"log"} />}</>`,
             errors: [
-                {
-                    messageId: "preferAnnouncer",
-                    data: {attribute: `role="alert"`},
-                },
-            ],
-        },
-        {
-            code: `<BodyText aria-live="polite">{status}</BodyText>`,
-            errors: [
-                {
-                    messageId: "preferAnnouncer",
-                    data: {attribute: `aria-live="polite"`},
-                },
+                {messageId: "preferAnnouncer", data: {attribute: `role="log"`}},
             ],
         },
         // Spread props before the attribute don't override it
         {
-            code: `<div {...props} role="alert" />`,
+            code: `<>{show && <div {...props} role="alert" />}</>`,
             errors: [
                 {
                     messageId: "preferAnnouncer",
@@ -121,7 +170,7 @@ ruleTester.run(ruleName, rule, {
         },
         // An element with both is reported once
         {
-            code: `<div role="status" aria-live="polite" />`,
+            code: `<>{show && <div role="status" aria-live="polite" />}</>`,
             errors: [
                 {
                     messageId: "preferAnnouncer",

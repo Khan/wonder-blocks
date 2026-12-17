@@ -9,6 +9,7 @@ import * as React from "react";
 import {announceMessage} from "@khanacademy/wonder-blocks-announcer";
 import Button from "@khanacademy/wonder-blocks-button";
 import {View} from "@khanacademy/wonder-blocks-core";
+import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
 // ✅ Valid: announceMessage announces the message to screen readers
 export function ValidAnnouncerExample() {
@@ -19,17 +20,19 @@ export function ValidAnnouncerExample() {
     );
 }
 
-// ✅ Valid: aria-live="off" isn't a live region
-export function ValidAriaLiveOffExample() {
-    return <div aria-live="off">Not announced</div>;
+// ✅ Valid: the live region is always rendered, and only its content changes
+export function ValidPersistentLiveRegionExample({error}: {error?: string}) {
+    return (
+        <View aria-live="polite">{error && <BodyText>{error}</BodyText>}</View>
+    );
 }
 
-// ❌ Invalid: hand-made live region with aria-live
-export function InvalidAriaLiveExample({message}: {message: string}) {
-    return <div aria-live="polite">{message}</div>;
+// ❌ Invalid: the live region mounts with its content
+export function InvalidConditionalAlertExample({error}: {error?: string}) {
+    return <>{error && <View role="alert">{error}</View>}</>;
 }
 
-// ❌ Invalid: hand-made live region with role="alert"
-export function InvalidRoleAlertExample({error}: {error: string}) {
-    return <View role="alert">{error}</View>;
+// ❌ Invalid: the live region mounts with its content in a ternary
+export function InvalidTernaryStatusExample({isLoading}: {isLoading: boolean}) {
+    return isLoading ? <div role="status">Loading…</div> : <div>Done</div>;
 }
