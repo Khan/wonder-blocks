@@ -2,7 +2,7 @@ import * as React from "react";
 import {StyleSheet} from "aphrodite";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 
-import {expect, within, userEvent} from "storybook/test";
+import {expect, within, userEvent, waitFor} from "storybook/test";
 
 import magnifyingGlass from "@phosphor-icons/core/regular/magnifying-glass.svg";
 import info from "@phosphor-icons/core/regular/info.svg";
@@ -12,6 +12,7 @@ import Link from "@khanacademy/wonder-blocks-link";
 import {PropsFor, View} from "@khanacademy/wonder-blocks-core";
 import {TextField} from "@khanacademy/wonder-blocks-form";
 import IconButton from "@khanacademy/wonder-blocks-icon-button";
+import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
 import {OnePaneDialog, ModalLauncher} from "@khanacademy/wonder-blocks-modal";
 import {semanticColor, sizing} from "@khanacademy/wonder-blocks-tokens";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
@@ -127,14 +128,43 @@ Default.play = async ({canvasElement}) => {
 };
 
 /**
+ * A `TextField` with a tooltip, to use as the `field` of a `LabeledField`.
+ *
+ * `LabeledField` gives its `field` the `id` and `aria-describedby` that link
+ * the field to its label and helper text, along with state props such as
+ * `error`. Passing them along to the `TextField`, instead of giving them to
+ * `Tooltip`, keeps those links on the input. `Tooltip` then adds its own id to
+ * the input's `aria-describedby`.
+ */
+function TextFieldWithTooltip({
+    tooltip,
+    ...fieldProps
+}: PropsFor<typeof TextField> & {
+    /**
+     * The props for the `Tooltip` around the `TextField`.
+     */
+    tooltip: Omit<PropsFor<typeof Tooltip>, "children">;
+}) {
+    return (
+        <Tooltip {...tooltip}>
+            <TextField {...fieldProps} />
+        </Tooltip>
+    );
+}
+
+/**
  * In this example, we're no longer forcing the anchor root to be focusable,
  * since the text input can take focus. However, that needs a custom
  * accessibility implementation too (for that, we should use `useId`, but we'll
  * cheat here and give our own identifier).
  *
- * The tooltip is anchored to the text field itself rather than to a
- * `LabeledField` around it: anchor a tooltip to the element people interact
- * with.
+ * The tooltip is anchored to the text field inside a `LabeledField`, rather
+ * than to the `LabeledField` itself: anchor a tooltip to the element people
+ * interact with. To do that, the `field` passed to `LabeledField` is a
+ * component that renders the `Tooltip` and passes the props it gets from
+ * `LabeledField` along to the `TextField` (see `TextFieldWithTooltip` in the
+ * code below). The input is then described by both the `LabeledField`
+ * description and the tooltip.
  */
 export const ComplexAnchorAndTitle: StoryComponentType = {
     args: {
@@ -143,10 +173,24 @@ export const ComplexAnchorAndTitle: StoryComponentType = {
         id: "my-a11y-tooltip",
         title: "This tooltip has a title",
         content: "I'm at the bottom!",
-        children: (
-            <TextField aria-label="Some text" onChange={() => {}} value="" />
-        ),
     } as TooltipArgs,
+    render: function Render(args) {
+        const [value, setValue] = React.useState("");
+
+        return (
+            <LabeledField
+                label="Some text"
+                description="The tooltip is anchored to this text field."
+                field={
+                    <TextFieldWithTooltip
+                        tooltip={args}
+                        value={value}
+                        onChange={setValue}
+                    />
+                }
+            />
+        );
+    },
     play: async ({canvasElement}) => {
         // Arrange
         // NOTE: Using `body` here to work with React Portals.
@@ -161,6 +205,13 @@ export const ComplexAnchorAndTitle: StoryComponentType = {
         await expect(
             await canvas.findByText("This tooltip has a title"),
         ).toBeInTheDocument();
+        // The input keeps the description from `LabeledField` and gets the
+        // tooltip's content too, once the bubble is shown.
+        await waitFor(() =>
+            expect(field).toHaveAccessibleDescription(
+                "The tooltip is anchored to this text field. This tooltip has a title I'm at the bottom!",
+            ),
+        );
     },
     parameters: {
         chromatic: {
