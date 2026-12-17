@@ -2,16 +2,32 @@
  * Configuration of storybook addons.
  */
 import {addons} from "storybook/manager-api";
-import wonderBlocksTheme from "./wonder-blocks-theme";
-import wonderBlocksDarkTheme from "./wonder-blocks-dark-theme";
+import {THEME_DATA_ATTRIBUTE} from "@khanacademy/wonder-blocks-theming";
+import {getStorybookTheme} from "./storybook-theme";
 
 /**
- * Configures a custom theme to add some minor WB branding to our Storybook
- * instance.
+ * Applies the given Wonder Blocks theme to the Storybook UI.
+ *
+ * The theme is also set on the `<html>` element, so the WB tokens used in
+ * `static/sb-styles/manager.css` match the theme selected in the toolbar.
+ */
+function applyTheme(theme) {
+    const storybookTheme = getStorybookTheme(theme);
+    document.documentElement.setAttribute(
+        THEME_DATA_ATTRIBUTE,
+        theme ?? "thunderblocks",
+    );
+    return storybookTheme;
+}
+
+/**
+ * Configures a custom theme to add some WB branding to our Storybook
+ * instance. The theme is created from the WB tokens, so the Storybook UI looks
+ * like the theme selected in the "Theme" toolbar.
  * @see https://storybook.js.org/docs/react/configure/theming
  */
 addons.setConfig({
-    theme: wonderBlocksTheme,
+    theme: applyTheme(),
     sidebar: {
         showRoots: true,
     },
@@ -20,8 +36,6 @@ addons.setConfig({
 // Listen to theme changes and update the Storybook UI theme dynamically
 addons.register("theme", (api) => {
     api.on("globalsUpdated", ({globals}) => {
-        const {theme} = globals;
-        const storybookTheme = theme === "syl-dark" ? wonderBlocksDarkTheme : wonderBlocksTheme;
-        addons.setConfig({theme: storybookTheme});
+        addons.setConfig({theme: applyTheme(globals.theme)});
     });
 });

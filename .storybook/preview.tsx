@@ -1,6 +1,5 @@
 import * as React from "react";
-import wonderBlocksTheme from "./wonder-blocks-theme";
-import wonderBlocksDarkTheme from "./wonder-blocks-dark-theme";
+import {getStorybookTheme} from "./storybook-theme";
 import {Decorator} from "@storybook/react-vite";
 import {DocsContainer} from "@storybook/addon-docs/blocks";
 import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
@@ -86,9 +85,7 @@ function DocsContainerWithTheme({children, context, ...props}) {
         <DocsContainer
             context={context}
             {...props}
-            theme={
-                theme === "syl-dark" ? wonderBlocksDarkTheme : wonderBlocksTheme
-            }
+            theme={getStorybookTheme(theme)}
         >
             <ThemeSwitcher theme={theme}>{children}</ThemeSwitcher>
         </DocsContainer>
@@ -156,7 +153,6 @@ const parameters: Preview["parameters"] = {
             ignoreSelector:
                 ".docs-story h2, .docs-story h3, .sbdocs #stories, .sbdocs #usage, .sbdocs-subtitle",
         },
-        theme: wonderBlocksTheme,
         components: {
             // Override the default link component to use the WB Link component.
             a: Link,
