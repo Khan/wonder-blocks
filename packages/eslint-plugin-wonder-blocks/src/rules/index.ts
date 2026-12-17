@@ -13,6 +13,7 @@ import noRawButton from "./no-raw-button";
 import noRawCheckboxInput from "./no-raw-checkbox-input";
 import noRawHeading from "./no-raw-heading";
 import noRawLink from "./no-raw-link";
+import noRawParagraph from "./no-raw-paragraph";
 import noRawRadioInput from "./no-raw-radio-input";
 import noRawSearchInput from "./no-raw-search-input";
 import noRawSelect from "./no-raw-select";
@@ -36,6 +37,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-raw-checkbox-input": noRawCheckboxInput,
     "no-raw-heading": noRawHeading,
     "no-raw-link": noRawLink,
+    "no-raw-paragraph": noRawParagraph,
     "no-raw-radio-input": noRawRadioInput,
     "no-raw-search-input": noRawSearchInput,
     "no-raw-select": noRawSelect,
