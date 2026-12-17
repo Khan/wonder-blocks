@@ -26,6 +26,8 @@ To deprecate another token, add an entry to `DEPRECATED_EXPORTS` or
 
 ### Incorrect
 
+Using the deprecated `color` tokens:
+
 ```tsx
 import {StyleSheet} from "aphrodite";
 import {color} from "@khanacademy/wonder-blocks-tokens";
@@ -37,6 +39,8 @@ const styles = StyleSheet.create({
 });
 ```
 
+Using the deprecated `spacing` tokens:
+
 ```tsx
 import {StyleSheet} from "aphrodite";
 import {spacing} from "@khanacademy/wonder-blocks-tokens";
@@ -47,6 +51,9 @@ const styles = StyleSheet.create({
     },
 });
 ```
+
+Using the deprecated `semanticColor.status` tokens. `semanticColor` itself
+isn't deprecated, only its `status` group:
 
 ```tsx
 import {StyleSheet} from "aphrodite";
