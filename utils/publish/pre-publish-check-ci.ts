@@ -22,10 +22,9 @@ import {
 // Get the root folder; use the LICENSE file as our root anchor.
 const rootDir = ancesdir(__dirname, "LICENSE");
 
-// eslint-disable-next-line promise/catch-or-return
+// eslint-disable-next-line promise/catch-or-return, promise/always-return
 fg(path.join(rootDir, "packages", "*", "package.json")).then((pkgPaths) => {
     let allPassed = true;
-    // eslint-disable-next-line promise/always-return
     for (const pkgPath of pkgPaths) {
         // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
         const pkgJson = require(path.relative(__dirname, pkgPath));
@@ -42,7 +41,6 @@ fg(path.join(rootDir, "packages", "*", "package.json")).then((pkgPaths) => {
     }
 
     // Exit only after we've processed all the packages.
-    // eslint-disable-next-line promise/always-return
     if (!allPassed) {
         process.exit(1);
     }
