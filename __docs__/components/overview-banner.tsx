@@ -24,11 +24,6 @@ export function OverviewBanner() {
             {/* `sb-unstyled` opts the banner out of the Storybook docs styles
                 (e.g. the font size and color of paragraphs). */}
             <View className={`sb-unstyled ${styles.banner}`}>
-                <img
-                    alt=""
-                    className={styles.rule}
-                    src={`${assetPath}/rule.svg`}
-                />
                 <div className={styles.title}>Wonder Blocks Components</div>
                 {/* The illustration is decorative. */}
                 <img

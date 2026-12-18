@@ -19,17 +19,6 @@
     font-weight: var(--wb-font-weight-semi);
 }
 
-/* The exported line includes its 2px stroke (and round caps), so it starts
- * 1px before the line in the design (x=100, y=100). */
-.rule {
-    position: absolute;
-    inset-block-start: calc(99 * var(--px));
-    inset-inline-start: calc(99 * var(--px));
-    display: block;
-    inline-size: calc(1722 * var(--px));
-    block-size: calc(2 * var(--px));
-}
-
 .title {
     position: absolute;
 
