@@ -224,10 +224,9 @@ export const RightAligned: StoryComponentType = {
  */
 export const TruncatedOpener: StoryComponentType = {
     args: {
-        // Narrow enough to truncate the label in every theme, but wide enough
-        // to show part of it before the ellipsis (themes like thunderblocks
-        // add padding around the label).
-        style: {width: 140},
+        // Narrow enough to truncate the label, but wide enough to show part
+        // of it before the ellipsis (e.g. in the thunderblocks theme).
+        style: {width: 160},
     } as Partial<PropsFor<typeof ActionMenu>>,
 };
 

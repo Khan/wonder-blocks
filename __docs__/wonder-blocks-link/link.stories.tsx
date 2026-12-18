@@ -274,16 +274,10 @@ export const StartAndEndIcons: StoryComponentType = {
  * recommended to use inline links within paragraphs and sentences.
  */
 export const Inline: StoryComponentType = {
-    render: (args, {globals}) => (
-        <BodyText
-            style={{
-                // Wraps the external link between "external" and "link". The
-                // themes use fonts with different widths (Lato in "default",
-                // Plus Jakarta Sans in the others), so each needs its own
-                // width for the line to break there.
-                width: globals.theme === "default" ? 536 : 564,
-            }}
-        >
+    render: () => (
+        // NOTE: This width wraps the external link between "external" and
+        // "link" with the Plus Jakarta Sans font (e.g. the thunderblocks theme).
+        <BodyText style={{width: 564}}>
             This is an inline{" "}
             <Link href="#link" inline={true}>
                 regular link
