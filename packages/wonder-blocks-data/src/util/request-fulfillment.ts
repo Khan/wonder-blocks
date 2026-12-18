@@ -55,9 +55,16 @@ export class RequestFulfillment {
         /**
          * We don't have an inflight request, so let's set one up.
          */
-        // We call the handler inside a promise so that a handler that throws
-        // gives an error result, just like one that rejects.
-        const request = new Promise<TData>((resolve) => resolve(handler()))
+        // A handler that throws gives an error result, just like one that
+        // rejects. We don't wrap the call in a new promise to get that, as
+        // the extra ticks that takes would delay every result.
+        let handled: Promise<TData>;
+        try {
+            handled = handler();
+        } catch (error) {
+            handled = Promise.reject(error);
+        }
+        const request = handled
             .then(
                 (data: TData): Result<TData> => ({
                     status: "success",
