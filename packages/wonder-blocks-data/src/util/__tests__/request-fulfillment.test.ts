@@ -66,6 +66,23 @@ describe("RequestFulfillment", () => {
             });
         });
 
+        it("should resolve to an error result when the handler throws", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const error = new Error("OH NO!");
+            const fakeRequestHandler = () => {
+                throw error;
+            };
+
+            // Act
+            const result = await requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toStrictEqual({status: "error", error});
+        });
+
         it("should resolve to an error result when the handler rejects with nothing", async () => {
             // Arrange
             const requestFulfillment = new RequestFulfillment();
