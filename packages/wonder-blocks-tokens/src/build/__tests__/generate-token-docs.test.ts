@@ -174,7 +174,8 @@ describe("renderThemedTable", () => {
             .fn()
             .mockReturnValueOnce({foo: "default-foo", bar: "default-bar"})
             .mockReturnValueOnce({foo: "tb-foo", bar: "tb-bar"})
-            .mockReturnValueOnce({foo: "syl-dark-foo", bar: "syl-dark-bar"});
+            .mockReturnValueOnce({foo: "syl-dark-foo", bar: "syl-dark-bar"})
+            .mockReturnValueOnce({foo: "lofi-foo", bar: "lofi-bar"});
         const group = {
             id: "demo",
             title: "Demo",
@@ -191,10 +192,10 @@ describe("renderThemedTable", () => {
         // Assert
         expect(result).toBe(
             [
-                "| Token | CSS Variable | Default | Thunderblocks | Syl Dark |",
-                "| --- | --- | --- | --- | --- |",
-                "| `demo.foo` | `--wb-demo-foo` | `default-foo` | `tb-foo` | `syl-dark-foo` |",
-                "| `demo.bar` | `--wb-demo-bar` | `default-bar` | `tb-bar` | `syl-dark-bar` |",
+                "| Token | CSS Variable | Default | Thunderblocks | Syl Dark | LoFi |",
+                "| --- | --- | --- | --- | --- | --- |",
+                "| `demo.foo` | `--wb-demo-foo` | `default-foo` | `tb-foo` | `syl-dark-foo` | `lofi-foo` |",
+                "| `demo.bar` | `--wb-demo-bar` | `default-bar` | `tb-bar` | `syl-dark-bar` | `lofi-bar` |",
             ].join("\n"),
         );
     });
@@ -205,7 +206,8 @@ describe("renderThemedTable", () => {
             .fn()
             .mockReturnValueOnce({foo: "default-foo"})
             .mockReturnValueOnce({foo: "tb-foo"})
-            .mockReturnValueOnce({foo: "syl-dark-foo"});
+            .mockReturnValueOnce({foo: "syl-dark-foo"})
+            .mockReturnValueOnce({foo: "lofi-foo"});
         const group = {
             id: "demo",
             title: "Demo",
@@ -222,9 +224,9 @@ describe("renderThemedTable", () => {
         // Assert
         expect(result).toBe(
             [
-                "| Token | Default | Thunderblocks | Syl Dark |",
-                "| --- | --- | --- | --- |",
-                "| `demo.foo` | `default-foo` | `tb-foo` | `syl-dark-foo` |",
+                "| Token | Default | Thunderblocks | Syl Dark | LoFi |",
+                "| --- | --- | --- | --- | --- |",
+                "| `demo.foo` | `default-foo` | `tb-foo` | `syl-dark-foo` | `lofi-foo` |",
             ].join("\n"),
         );
     });
@@ -235,7 +237,8 @@ describe("renderThemedTable", () => {
             .fn()
             .mockReturnValueOnce({shared: "default", onlyDefault: "d"})
             .mockReturnValueOnce({shared: "tb", onlyTb: "t"})
-            .mockReturnValueOnce({shared: "syl-dark", onlySylDark: "s"});
+            .mockReturnValueOnce({shared: "syl-dark", onlySylDark: "s"})
+            .mockReturnValueOnce({shared: "lofi", onlyLofi: "l"});
         const group = {
             id: "demo",
             title: "Demo",
@@ -252,12 +255,13 @@ describe("renderThemedTable", () => {
         // Assert
         expect(result).toBe(
             [
-                "| Token | Default | Thunderblocks | Syl Dark |",
-                "| --- | --- | --- | --- |",
-                "| `demo.shared` | `default` | `tb` | `syl-dark` |",
-                "| `demo.onlyDefault` | `d` | — | — |",
-                "| `demo.onlyTb` | — | `t` | — |",
-                "| `demo.onlySylDark` | — | — | `s` |",
+                "| Token | Default | Thunderblocks | Syl Dark | LoFi |",
+                "| --- | --- | --- | --- | --- |",
+                "| `demo.shared` | `default` | `tb` | `syl-dark` | `lofi` |",
+                "| `demo.onlyDefault` | `d` | — | — | — |",
+                "| `demo.onlyTb` | — | `t` | — | — |",
+                "| `demo.onlySylDark` | — | — | `s` | — |",
+                "| `demo.onlyLofi` | — | — | — | `l` |",
             ].join("\n"),
         );
     });
@@ -268,7 +272,8 @@ describe("renderThemedTable", () => {
             .fn()
             .mockReturnValueOnce({color: {bg: "white"}})
             .mockReturnValueOnce({color: {bg: "white"}})
-            .mockReturnValueOnce({color: {bg: "black"}});
+            .mockReturnValueOnce({color: {bg: "black"}})
+            .mockReturnValueOnce({color: {bg: "white"}});
         const group = {
             id: "demo",
             title: "Demo",
@@ -285,9 +290,9 @@ describe("renderThemedTable", () => {
         // Assert
         expect(result).toBe(
             [
-                "| Token | CSS Variable | Default | Thunderblocks | Syl Dark |",
-                "| --- | --- | --- | --- | --- |",
-                "| `semanticColor.color.bg` | `--wb-semanticColor-color-bg` | `white` | `white` | `black` |",
+                "| Token | CSS Variable | Default | Thunderblocks | Syl Dark | LoFi |",
+                "| --- | --- | --- | --- | --- | --- |",
+                "| `semanticColor.color.bg` | `--wb-semanticColor-color-bg` | `white` | `white` | `black` | `white` |",
             ].join("\n"),
         );
     });

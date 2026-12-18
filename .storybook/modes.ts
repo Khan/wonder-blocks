@@ -27,6 +27,9 @@ export const allModes = {
     themeSylDark: {
         theme: "syl-dark",
     },
+    themeLofi: {
+        theme: "lofi",
+    },
     // NOTE: This will go away when we fully remove the light variants.
     dark: {
         background: "neutralStrong",

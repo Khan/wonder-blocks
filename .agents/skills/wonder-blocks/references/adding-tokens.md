@@ -39,17 +39,21 @@ engineers use the same names. Before adding tokens:
 
 ## Where values go across themes
 
-The WB themes are `default` (legacy), `thunderblocks` (SYL Light) and
-`syl-dark`. They live in `packages/wonder-blocks-tokens/src/theme/semantic/`:
+The WB themes are `default` (legacy), `thunderblocks` (SYL Light), `syl-dark`
+and `lofi`. They live in `packages/wonder-blocks-tokens/src/theme/semantic/`:
 
 - `semantic-color.ts`: default theme. `semantic-color-thunderblocks.ts` merges
   on top of it, and `semantic-color-syl-dark.ts` merges on top of thunderblocks.
+- `semantic-color-lofi.ts`: LoFi (grayscale) theme. It passes its own `core`
+  tokens to `createSemanticColor` from `semantic-color-thunderblocks.ts`, so the
+  component tokens follow the thunderblocks mappings. Only add overrides when
+  the LoFi values differ from what those mappings produce.
 - If the default theme uses the same values as SYL Light, define them **once**
   in `semantic-color.ts`, using the thunderblocks primitives it already imports
   as `thunderBlocksColor`. Don't duplicate them in
   `semantic-color-thunderblocks.ts`.
 - Only add overrides in themes whose values differ (e.g. SYL Dark).
-- Skip Figma modes that aren't WB themes (e.g. Legacy Dark, LoFi).
+- Skip Figma modes that aren't WB themes (e.g. Legacy Dark).
 
 ## Checklist
 

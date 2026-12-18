@@ -41,7 +41,7 @@
     "test:coverage": "pnpm run test:common && pnpm run test:unit --coverage",
     "test:storybook": "vitest --project=storybook",
     "test:storybook:ci": "vitest run --project=storybook --shard=1/3 && vitest run --project=storybook --shard=2/3 && vitest run --project=storybook --shard=3/3",
-    "test:storybook:themes": "VITE_WB_THEME=default vitest run --project=storybook && VITE_WB_THEME=thunderblocks vitest run --project=storybook && VITE_WB_THEME=syl-dark vitest run --project=storybook",
+    "test:storybook:themes": "VITE_WB_THEME=default vitest run --project=storybook && VITE_WB_THEME=thunderblocks vitest run --project=storybook && VITE_WB_THEME=syl-dark vitest run --project=storybook && VITE_WB_THEME=lofi vitest run --project=storybook",
     "test": "pnpm run test:unit && pnpm run test:common",
     "test:unit": "rstest run",
     "test:watch": "rstest watch",

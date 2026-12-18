@@ -1,1 +1,6 @@
-export type SupportedThemes = "default" | "dark" | "thunderblocks" | "syl-dark";
+export type SupportedThemes =
+    | "default"
+    | "dark"
+    | "thunderblocks"
+    | "syl-dark"
+    | "lofi";
