@@ -8,6 +8,7 @@ import noHardcodedColor from "./no-hardcoded-color";
 import noHeadingInAccordionHeader from "./no-heading-in-accordion-header";
 import noInvalidBodyTextChildren from "./no-invalid-bodytext-children";
 import noInvalidBodyTextParent from "./no-invalid-bodytext-parent";
+import noInternalWbToken from "./no-internal-wb-token";
 import noInvalidTokenModifications from "./no-invalid-token-modifications";
 import noRawButton from "./no-raw-button";
 import noRawCheckboxInput from "./no-raw-checkbox-input";
@@ -28,6 +29,7 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-excessive-bodytext-children": noExcessiveBodyTextChildren,
     "no-hardcoded-color": noHardcodedColor,
     "no-heading-in-accordion-header": noHeadingInAccordionHeader,
+    "no-internal-wb-token": noInternalWbToken,
     "no-invalid-bodytext-children": noInvalidBodyTextChildren,
     "no-invalid-bodytext-parent": noInvalidBodyTextParent,
     "no-invalid-token-modifications": noInvalidTokenModifications,

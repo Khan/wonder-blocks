@@ -227,6 +227,9 @@ module.exports = {
         ],
         "@khanacademy/wonder-blocks/require-logical-properties-for-rtl":
             "error",
+        // Internal tokens are meant for Wonder Blocks components, so they're
+        // valid in this repo.
+        "@khanacademy/wonder-blocks/no-internal-wb-token": "off",
 
         /**
          * TypeScript rules

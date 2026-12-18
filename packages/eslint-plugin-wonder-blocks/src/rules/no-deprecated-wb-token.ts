@@ -1,13 +1,16 @@
 import {ESLintUtils} from "@typescript-eslint/utils";
 
-import type {TSESLint, TSESTree} from "@typescript-eslint/utils";
+import type {TSESTree} from "@typescript-eslint/utils";
 
 import type {WonderBlocksPluginDocs} from "../types";
+import {findImportedBinding, getStaticKeyName} from "./import-utils";
 import {
-    findImportedBinding,
-    getStaticKeyName,
-    getStaticPropertyName,
-} from "./import-utils";
+    TOKENS_PACKAGE,
+    checkTokenPath,
+    getExportUse,
+    isInTypeQuery,
+} from "./token-utils";
+import type {TokenPath} from "./token-utils";
 
 const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
     (name) =>
@@ -17,26 +20,12 @@ const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
 type Options = [];
 type MessageIds = "deprecatedToken";
 
-const TOKENS_PACKAGE = "@khanacademy/wonder-blocks-tokens";
-
 /**
  * A deprecated export of `@khanacademy/wonder-blocks-tokens`.
  */
 type DeprecatedExport = {
     /** The name of the export. */
     exportName: string;
-    /** What to use instead, shown in the lint message. */
-    replacement: string;
-};
-
-/**
- * A deprecated group of tokens inside an export, e.g. `semanticColor.status`.
- */
-type DeprecatedPath = {
-    /** The name of the export the group belongs to. */
-    exportName: string;
-    /** The name of the group's key in the export. */
-    key: string;
     /** What to use instead, shown in the lint message. */
     replacement: string;
 };
@@ -53,52 +42,13 @@ const DEPRECATED_EXPORTS: ReadonlyArray<DeprecatedExport> = [
     },
 ];
 
-const DEPRECATED_PATHS: ReadonlyArray<DeprecatedPath> = [
+const DEPRECATED_PATHS: ReadonlyArray<TokenPath> = [
     {
         exportName: "semanticColor",
         key: "status",
         replacement: "Use `semanticColor.feedback` tokens instead.",
     },
 ];
-
-/**
- * Whether `node` is only used as a type, e.g. `keyof typeof spacing`.
- */
-function isInTypeQuery(node: TSESTree.Node): boolean {
-    let current: TSESTree.Node | undefined = node.parent;
-    while (current) {
-        if (current.type === "TSTypeQuery") {
-            return true;
-        }
-        current = current.parent;
-    }
-    return false;
-}
-
-/**
- * Get the expression that a reference to an import evaluates to as the given
- * export: the identifier itself for a named import, or the `tokens.foo`
- * member for a namespace import. Returns null if a namespace reference
- * doesn't access `exportName`.
- */
-function getExportUse(
-    identifier: TSESTree.Node,
-    exportName: string,
-    viaNamespace: boolean,
-): TSESTree.Node | null {
-    if (!viaNamespace) {
-        return identifier;
-    }
-    const parent = identifier.parent;
-    if (
-        parent?.type === "MemberExpression" &&
-        parent.object === identifier &&
-        getStaticPropertyName(parent) === exportName
-    ) {
-        return parent;
-    }
-    return null;
-}
 
 export default createRule<Options, MessageIds>({
     name: "no-deprecated-wb-token",
@@ -193,123 +143,13 @@ export default createRule<Options, MessageIds>({
             }
         }
 
-        /**
-         * Report a use of a deprecated group inside an export: `node` is an
-         * expression that evaluates to the export, e.g. `semanticColor`.
-         */
-        function checkPathUse(node: TSESTree.Node, entry: DeprecatedPath) {
-            const parent = node.parent;
-            const name = `${entry.exportName}.${entry.key}`;
-
-            // semanticColor.status / semanticColor["status"]
-            if (
-                parent?.type === "MemberExpression" &&
-                parent.object === node &&
-                getStaticPropertyName(parent) === entry.key
-            ) {
-                report(parent, name, entry.replacement);
-                return;
-            }
-
-            // const {status} = semanticColor;
-            if (
-                parent?.type === "VariableDeclarator" &&
-                parent.init === node &&
-                parent.id.type === "ObjectPattern"
-            ) {
-                for (const property of parent.id.properties) {
-                    if (getStaticKeyName(property) === entry.key) {
-                        report(property, name, entry.replacement);
-                    }
-                }
-            }
-        }
-
-        /**
-         * Follow an export destructured from a namespace import, e.g.
-         * `const {semanticColor} = tokens;`, and check its uses.
-         */
-        function checkDestructuredExport(
-            identifier: TSESTree.Node,
-            entry: DeprecatedPath,
-        ) {
-            const parent = identifier.parent;
-            if (
-                parent?.type !== "VariableDeclarator" ||
-                parent.init !== identifier ||
-                parent.id.type !== "ObjectPattern"
-            ) {
-                return;
-            }
-            const declared = sourceCode.getDeclaredVariables(parent);
-            for (const property of parent.id.properties) {
-                if (
-                    property.type !== "Property" ||
-                    getStaticKeyName(property) !== entry.exportName
-                ) {
-                    continue;
-                }
-                const value =
-                    property.value.type === "AssignmentPattern"
-                        ? property.value.left
-                        : property.value;
-                if (value.type !== "Identifier") {
-                    continue;
-                }
-                const variable = declared.find((v) => v.name === value.name);
-                for (const reference of variable?.references ?? []) {
-                    if (!isInTypeQuery(reference.identifier)) {
-                        checkPathUse(reference.identifier, entry);
-                    }
-                }
-            }
-        }
-
-        /**
-         * Check the variables bound to the export a deprecated group is in.
-         */
-        function checkPath(entry: DeprecatedPath) {
-            const binding = findImportedBinding(
-                sourceCode,
-                TOKENS_PACKAGE,
-                entry.exportName,
-            );
-            const check = (
-                variables: Array<TSESLint.Scope.Variable>,
-                viaNamespace: boolean,
-            ) => {
-                for (const variable of variables) {
-                    for (const reference of variable.references) {
-                        if (isInTypeQuery(reference.identifier)) {
-                            continue;
-                        }
-                        const use = getExportUse(
-                            reference.identifier,
-                            entry.exportName,
-                            viaNamespace,
-                        );
-                        if (use) {
-                            checkPathUse(use, entry);
-                        } else if (viaNamespace) {
-                            checkDestructuredExport(
-                                reference.identifier,
-                                entry,
-                            );
-                        }
-                    }
-                }
-            };
-            check(binding.named, false);
-            check(binding.namespace, true);
-        }
-
         return {
             Program() {
                 for (const entry of DEPRECATED_EXPORTS) {
                     checkExport(entry);
                 }
                 for (const entry of DEPRECATED_PATHS) {
-                    checkPath(entry);
+                    checkTokenPath(sourceCode, entry, report);
                 }
             },
 
