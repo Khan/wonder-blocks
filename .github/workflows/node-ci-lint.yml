@@ -44,7 +44,7 @@ jobs:
               run: pnpm format:check
 
             - name: Stylelint
-              if: always() # CSS Modules migration: lint CSS files alongside oxlint
+              if: always()
               run: pnpm lint:css
 
             - name: Typecheck

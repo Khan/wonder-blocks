@@ -1,8 +1,9 @@
 {
     "$schema": "./node_modules/oxlint/configuration_schema.json",
-    // Only the rules listed here run. They match what our ESLint config
-    // enabled, so oxlint's default categories are turned off.
-    "categories": {"correctness": "off"},
+    // oxlint's correctness rules, plus the rules listed below, which match
+    // what our ESLint config enabled. New correctness rules turn on when
+    // oxlint is upgraded.
+    "categories": {"correctness": "error"},
     "plugins": [
         "eslint",
         "typescript",
@@ -151,6 +152,32 @@
         "**/*.module.css.d.ts"
     ],
     "rules": {
+        // Correctness rules that existing code doesn't pass yet. To turn one
+        // on, fix its violations and remove it from this list.
+        "eslint/no-constant-binary-expression": "off",
+        "jest/expect-expect": "off",
+        "jest/no-conditional-expect": "off",
+        "jest/no-disabled-tests": "off",
+        "jest/no-standalone-expect": "off",
+        "jest/require-to-throw-message": "off",
+        "jest/valid-title": "off",
+        "jsdoc/check-tag-names": "off",
+        "jsx-a11y/control-has-associated-label": "off",
+        "jsx-a11y/no-autofocus": "off",
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "react/immutability": "off",
+        "react/jsx-key": "off",
+        "react/no-find-dom-node": "off",
+        "react/preserve-manual-memoization": "off",
+        "react/purity": "off",
+        "react/refs": "off",
+        "react/set-state-in-effect": "off",
+        "react/static-components": "off",
+        // The native version also flags our own components, like
+        // <View role="tab">, so we use the ESLint plugin's version
+        // (jsx-a11y-js/role-has-required-aria-props) instead.
+        "jsx-a11y/role-has-required-aria-props": "off",
+
         // ESLint core rules (from eslint:recommended,
         // @khanacademy/eslint-config and our own config)
         "constructor-super": "error",

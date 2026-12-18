@@ -36,6 +36,7 @@ describe("AccordionSectionHeader", () => {
             // oxlint-disable-next-line jsx-a11y/heading-has-content, jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
             <AccordionSectionHeader
                 id="accordion-section-header"
+                tag="h3"
                 header="Title"
                 caretPosition="end"
                 cornerKind="square"
@@ -45,7 +46,6 @@ describe("AccordionSectionHeader", () => {
                 sectionContentUniqueId="section-content-unique-id"
                 isFirstSection={false}
                 isLastSection={false}
-                tag="h3"
             />,
         );
 
