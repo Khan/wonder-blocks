@@ -773,7 +773,7 @@ describe("#useCachedEffect", () => {
                 expect(refetched).toHaveProperty("status", "error");
             });
 
-            it("should throw when the handler throws instead of returning a promise", async () => {
+            it("should return a promise of an error result when the handler throws", async () => {
                 // Arrange
                 const error = new Error("OH NO!");
                 const fakeHandler = rs
@@ -785,10 +785,10 @@ describe("#useCachedEffect", () => {
                 const {result} = await renderSettledHook(fakeHandler);
 
                 // Act
-                const underTest = () => result.current[1]();
+                const refetched = await act(() => result.current[1]());
 
                 // Assert
-                expect(underTest).toThrow(error);
+                expect(refetched).toStrictEqual(Status.error(error));
             });
 
             it("should resolve with an aborted result when called with a function from before the requestId changed", async () => {

@@ -139,8 +139,6 @@ const DefaultScope = "useCachedEffect";
  * @returns The current result, and a function to refetch it.
  * @throws {DataError} From the refetch function, if the fetch policy is
  * `FetchPolicy.CacheOnly`.
- * @throws From the refetch function, whatever the handler throws, if the
- * handler throws instead of returning a promise.
  */
 export const useCachedEffect = <TData extends ValidCacheData>(
     requestId: string,
