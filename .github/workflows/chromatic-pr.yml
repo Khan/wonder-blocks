@@ -86,7 +86,7 @@ jobs:
             # Run the a11y suite once per theme in parallel so every story is
             # audited under each theme without tripling wall-clock time.
             matrix:
-                theme: [default, thunderblocks, syl-dark]
+                theme: [default, thunderblocks, syl-dark, lofi]
         steps:
             # Install Playwright system dependencies before checkout/secure-network
             # so we don't need to allowlist Ubuntu package domains.
