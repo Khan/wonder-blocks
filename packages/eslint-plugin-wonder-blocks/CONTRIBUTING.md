@@ -14,6 +14,11 @@ pnpm gen:lint-rule no-foo-bar --description "Disallow the use of foo bar."
 It will generate and update the necessary files related to adding a new lint
 rule including tests, documentation, and example files.
 
+New rules are enabled only in the `experimental` config, so they don't add new
+errors for existing codebases that use `strict` or `recommended`. Move a rule
+to `strict` or `recommended` (and update the README table) once the codebases
+that use those configs are ready for it.
+
 ### 2. Fill in the TODOs
 
 Every placeholder in the generated files is tagged `TODO(no-foo-bar):` so you

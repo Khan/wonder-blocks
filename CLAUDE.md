@@ -205,6 +205,7 @@ We document Wonder Blocks components using Storybook. Documentation includes:
 
 - The stories should showcase the different ways a component can be used
 - The comment block before a story declaration can be used to document more about a specific prop or behavior highlighted in the example
+- Use `StyleSheet.create` keys for styles in stories and docs examples, not inline style objects (`style={{...}}`). People and agents copy these examples into app code
 - Snapshot stories should include scenarios and state sheets for showing the different variations and states of a component
 
 ### Accessibility Guidelines and Descriptions

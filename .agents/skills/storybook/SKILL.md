@@ -88,6 +88,7 @@ title: "Packages / Button / Testing / Snapshots / ActivityButton"
   * Stories for testing purposes only
   * Stories that don't have any visual differences from other stories
 * **Avoid including specific background colors in Stories** so that we can dynamically change the background in Storybook using the Storybook background control in the toolbar. Let users control the background through Storybook's built-in controls.
+* **Use `StyleSheet.create` for styles in stories and docs examples**, not inline style objects (`style={{...}}`), even for a single property. People and agents copy these examples into app code, and styles in `StyleSheet.create` can be statically extracted at build time after the CSS Modules migration. See "Styling with aphrodite" in `.agents/skills/wonder-blocks/SKILL.md`.
 
 ### Basic Story Structure
 
@@ -153,13 +154,19 @@ render: (args) => {
  */
 export const Kinds: StoryComponentType = {
     render: () => (
-        <View style={{gap: sizing.size_160}}>
+        <View style={styles.row}>
             <Button onClick={() => {}}>Primary</Button>
             <Button kind="secondary" onClick={() => {}}>Secondary</Button>
             <Button kind="tertiary" onClick={() => {}}>Tertiary</Button>
         </View>
     ),
 };
+
+const styles = StyleSheet.create({
+    row: {
+        gap: sizing.size_160,
+    },
+});
 ```
 
 ## JSDoc Documentation
@@ -515,6 +522,7 @@ export const BrowserBehaviorTest: StoryComponentType = {
 - ❌ **Don't mix testing snapshots with documentation stories** - Use `title: "Packages / Button / Testing / Snapshots"` with `tags: ["!autodocs"]` for snapshot stories
 - ❌ **Don't forget to disable snapshots** - Add `chromatic: {disableSnapshot: true}` for interaction tests and playtesting stories
 - ❌ **Don't use `React.FC`** - Use `(props: Props) =>` instead
+- ❌ **Don't use inline style objects** - Use `style={styles.row}` with a `StyleSheet.create` key instead of `style={{...}}`
 
 ## Best Practices Summary
 

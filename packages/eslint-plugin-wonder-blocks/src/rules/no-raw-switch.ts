@@ -1,0 +1,62 @@
+import {ESLintUtils} from "@typescript-eslint/utils";
+
+import type {TSESTree} from "@typescript-eslint/utils";
+
+import type {WonderBlocksPluginDocs} from "../types";
+import {getStaticAttributeValue} from "./jsx-utils";
+import {createRawElementListeners} from "./raw-element-utils";
+
+const createRule = ESLintUtils.RuleCreator<WonderBlocksPluginDocs>(
+    (name) =>
+        `https://github.com/Khan/wonder-blocks/blob/main/packages/eslint-plugin-wonder-blocks/docs/${name}.md`,
+);
+
+/**
+ * Returns true if the element is a checkbox input with `role="switch"` that
+ * WB Switch can replace.
+ *
+ * Inputs with a dynamic `type` or `role` (e.g. `role={role}`) aren't
+ * reported, since they can't be known. Inputs with spread props (e.g.
+ * `{...props}`) after the `type` or `role` aren't reported either, since the
+ * spread might override them.
+ */
+function isSwitchInput(node: TSESTree.JSXOpeningElement): boolean {
+    const type = getStaticAttributeValue(node, "type");
+    const role = getStaticAttributeValue(node, "role");
+    return (
+        type?.toLowerCase() === "checkbox" && role?.toLowerCase() === "switch"
+    );
+}
+
+type Options = [];
+type MessageIds = "noRawSwitch";
+
+export default createRule<Options, MessageIds>({
+    name: "no-raw-switch",
+    meta: {
+        docs: {
+            description:
+                'Disallow raw <input type="checkbox" role="switch"> elements and addStyle("input") switches in favor of Wonder Blocks Switch.',
+            recommended: false,
+        },
+        messages: {
+            noRawSwitch:
+                "Avoid '{{element}}' for switches. Use Wonder Blocks Switch. It provides on/off styles, an optional icon, focus styles and theme support.",
+        },
+        schema: [],
+        type: "suggestion",
+    },
+    create(context) {
+        return createRawElementListeners(["input"], ({node, displayName}) => {
+            if (!isSwitchInput(node)) {
+                return;
+            }
+            context.report({
+                node,
+                messageId: "noRawSwitch",
+                data: {element: displayName},
+            });
+        });
+    },
+    defaultOptions: [],
+});
