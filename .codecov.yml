@@ -25,6 +25,8 @@ ignore:
   - "packages/**/*.typestest.ts"
   - "packages/**/types.js"
   - "packages/**/*.typestest.js"
+  # The eslint-plugin-wonder-blocks demo files aren't code under test.
+  - "packages/eslint-plugin-wonder-blocks/demo/**"
   # Test files aren't code under test. Keep them out of the coverage numbers
   # in case a coverage report includes them.
   - "**/__tests__/**"
