@@ -24,9 +24,13 @@ flagged.
 
 ### Examples of **incorrect** code
 
+A raw heading element:
+
 ```tsx
 <h2 className="title">Unit 1</h2>
 ```
+
+A component created with `addStyle` for a heading element:
 
 ```tsx
 import {addStyle} from "@khanacademy/wonder-blocks-core";
@@ -40,6 +44,8 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
+`Heading` with the same `tag` and a `size`:
+
 ```tsx
 import {Heading} from "@khanacademy/wonder-blocks-typography";
 
@@ -48,6 +54,8 @@ import {Heading} from "@khanacademy/wonder-blocks-typography";
 </Heading>
 ```
 
+`Heading` with a `size` and `weight` picked separately from the `tag`:
+
 ```tsx
 import {Heading} from "@khanacademy/wonder-blocks-typography";
 
@@ -55,12 +63,6 @@ import {Heading} from "@khanacademy/wonder-blocks-typography";
     Lesson 1
 </Heading>
 ```
-
-## When Not To Use It
-
-In code that hasn't moved to Wonder Blocks typography yet, or for content
-rendered from other sources (for example Markdown or rich text) that WB
-components can't wrap.
 
 ## Further Reading
 
