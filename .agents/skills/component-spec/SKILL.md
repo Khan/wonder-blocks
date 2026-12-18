@@ -136,7 +136,8 @@ code. Follow `CLAUDE.md` for conventions.
 Run these, not just the first two:
 
 ```sh
-pnpm lint            # or eslint on the changed paths
+pnpm lint            # oxlint, on the whole repo
+pnpm format:check    # oxfmt
 pnpm typecheck
 pnpm build:types     # also compiles the tests; catches missing tsconfig references
 pnpm test:unit packages/wonder-blocks-<name>
@@ -166,7 +167,9 @@ review (typography styles, the border radius, long words) lives in the
   state, when deciding whether to call `onChange`, so a value that matches
   nothing can still be corrected by user input.
 - **Lint disables**: use `// eslint-disable-next-line <rule> -- <reason>` on
-  the line that needs it, never a file-wide disable.
+  the line that needs it, never a file-wide disable. oxlint reads these
+  comments. Use the rule name oxlint reports, e.g. `react-js/no-deprecated`
+  for a rule it runs through a JS plugin.
 - **Icon props**: accept a `React.ReactElement` (`PhosphorIcon` / `Icon`)
   and render it as passed, so consumers can add an `aria-label`. Don't also
   accept a bare asset.

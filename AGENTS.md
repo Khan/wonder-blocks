@@ -75,7 +75,7 @@ For full setup (clone, run locally, configure `mcp.json`), see [Installing the M
 
 - **Packages:** `packages/wonder-blocks-*/` – each package has `src/`, exports in `src/index.ts`.
 - **Stories & docs:** `__docs__/` – all Storybook stories and MDX live here, grouped by package (e.g. `__docs__/wonder-blocks-button/`).
-- **Conventions:** See `CLAUDE.md` for coding standards and component patterns. Use `pnpm lint` and `pnpm typecheck` before submitting.
+- **Conventions:** See `CLAUDE.md` for coding standards and component patterns. Use `pnpm lint`, `pnpm format` and `pnpm typecheck` before submitting.
 - **Styling:** Component styles are CSS Modules (colocated `*.module.css` files), not Aphrodite. See [Styling Wonder Blocks Components](__docs__/styling-wonder-blocks-components.mdx) for the conventions, and run `pnpm lint:css` before submitting.
 - **Agent skills:** `.agents/skills/storybook/SKILL.md` (for `*.stories.tsx`), `.agents/skills/unit-tests/SKILL.md` (for `*.test.ts(x)`), `.agents/skills/component-spec/SKILL.md` (for taking a new component from spec to a PR stack), `.agents/skills/verify/SKILL.md` (for checking a change before calling it done).
 
@@ -87,6 +87,7 @@ For full setup (clone, run locally, configure `mcp.json`), see [Installing the M
 | `pnpm start`      | Start Storybook (and MCP) on 6061 |
 | `pnpm build`      | Build all packages               |
 | `pnpm lint`       | Lint                             |
+| `pnpm format`     | Format files                     |
 | `pnpm typecheck`  | Type check                       |
 | `pnpm test:unit`  | Run unit tests (rstest)          |
 | `pnpm test:storybook` | Run Storybook/Vitest tests  |

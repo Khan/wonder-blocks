@@ -1,7 +1,13 @@
 {
-  "$schema": "https://unpkg.com/@changesets/config@2/schema.json",
+  "$schema": "https://unpkg.com/@changesets/config@4/schema.json",
   "changelog": "@changesets/cli/changelog",
-  "commit": ["@changesets/cli/commit", { "skipCI": false }],
+  "commit": [
+    "@changesets/cli/commit",
+    {
+      "skipCI": false
+    }
+  ],
+  "format": "oxfmt",
   "linked": [],
   "access": "public",
   "baseBranch": "main",
@@ -10,5 +16,9 @@
   "ignore": [],
   "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
     "updateInternalDependents": "always"
+  },
+  "privatePackages": {
+    "version": true,
+    "tag": false
   }
 }

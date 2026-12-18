@@ -364,7 +364,12 @@ export const ReactElementInChildren: StoryComponentType = {
                     horizontalRule="none"
                     styles={{
                         root: {
-                            borderTop: `1px solid ${semanticColor.core.border.neutral.subtle}`,
+                            borderTop: `${border.width.thin} solid ${semanticColor.core.border.neutral.subtle}`,
+                            // Some themes (e.g. thunderblocks) round the
+                            // corners of cells, which would bend the ends of
+                            // the line. The section already clips its own
+                            // corners, so the cell doesn't need them.
+                            borderRadius: 0,
                         },
                     }}
                 />

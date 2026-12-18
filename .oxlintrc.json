@@ -1,0 +1,669 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    // oxlint's correctness rules, plus the rules listed below, which match
+    // what our ESLint config enabled. New correctness rules turn on when
+    // oxlint is upgraded.
+    "categories": {"correctness": "error"},
+    "plugins": [
+        "eslint",
+        "typescript",
+        "react",
+        "jsx-a11y",
+        "import",
+        "jest",
+        "jsdoc",
+        "promise"
+    ],
+    // ESLint plugins oxlint runs through its JS plugin support. Plugins whose
+    // names oxlint reserves for its native rules get a `-js` alias.
+    "jsPlugins": [
+        "@khanacademy/eslint-plugin",
+        "@khanacademy/eslint-plugin-wonder-blocks",
+        "eslint-plugin-monorepo",
+        "eslint-plugin-storybook",
+        "eslint-plugin-testing-library",
+        // The aliased plugins below are only for rules oxlint doesn't have
+        // natively yet. Every other rule from these plugins uses oxlint's
+        // native version. When oxlint ports one of these rules, switch it
+        // to the native name, and drop an alias once no rule uses it.
+        //
+        // ESLint core: `camelcase`. ESLint only exposes its core rules
+        // through `eslint/use-at-your-own-risk`, so a small wrapper turns
+        // them into a plugin.
+        {"name": "eslint-js", "specifier": "./build-settings/oxlint-eslint-core-rules.cjs"},
+        // `order`, `no-restricted-paths` and `no-useless-path-segments`.
+        {"name": "import-js", "specifier": "eslint-plugin-import"},
+        // `valid-types`.
+        {"name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc"},
+        // `role-has-required-aria-props`. oxlint has a native version, but
+        // it flags our own components (e.g. `<View role="tab">`), which the
+        // ESLint plugin's version doesn't.
+        {"name": "jsx-a11y-js", "specifier": "eslint-plugin-jsx-a11y"},
+        // `no-deprecated`, `no-typos`, `prop-types`, `forbid-prop-types` and
+        // `sort-comp`.
+        {"name": "react-js", "specifier": "eslint-plugin-react"}
+    ],
+    "env": {"browser": true, "node": true, "es2022": true, "jest": true},
+    "globals": {
+        // from node_modules/@types/react/index.d.ts
+        "JSX": "readonly",
+        // from node_modules/typescript/lib/lib.dom.d.ts
+        "DOMHighResTimeStamp": "readonly",
+        "RequestInfo": "readonly",
+        "RequestInit": "readonly",
+        // from types/assets.d.ts
+        "PhosphorBold": "readonly",
+        "PhosphorFill": "readonly",
+        "PhosphorRegular": "readonly",
+        // from types/utility.d.ts
+        "Empty": "readonly",
+        "ObjMap": "readonly",
+        "SpreadType": "readonly"
+    },
+    "settings": {
+        "react": {"version": "18.2"},
+        "jsx-a11y": {
+            "polymorphicPropName": "tag",
+            "components": {
+                "Link": "a",
+                "Button": "button",
+                "IconButton": "button",
+                "TextArea": "textarea",
+                "TextField": "input",
+                "SingleSelect": "select",
+                "MultiSelect": "select",
+                "StyledA": "a",
+                "StyledButton": "button",
+                "StyledImg": "img",
+                "StyledSvg": "svg",
+                "StyledUl": "ul",
+                "StyledOl": "ol",
+                "StyledLi": "li",
+                "StyledSpan": "span",
+                "StyledDiv": "div",
+                "StyledSection": "section",
+                "StyledHeader": "header",
+                "StyledFooter": "footer",
+                "StyledBlockquote": "blockquote",
+                "StyledForm": "form",
+                "StyledOutput": "output",
+                "StyledIframe": "iframe",
+                "StyledHr": "hr",
+                "StyledP": "p",
+                "StyledFieldset": "fieldset",
+                "StyledLegend": "legend",
+                "StyledCaption": "caption",
+                "StyledPre": "pre",
+                "StyledSup": "sup",
+                "StyledMark": "mark",
+                "StyledTable": "table",
+                "StyledTr": "tr",
+                "StyledTd": "td",
+                "StyledTh": "th",
+                "StyledDl": "dl",
+                "StyledDt": "dt",
+                "StyledDd": "dd"
+            },
+            "attributes": {
+                "for": [
+                    "htmlFor",
+                    "for"
+                ]
+            }
+        },
+        // Used by the import-js rules.
+        "import/resolver": {
+            "typescript": {
+                "project": [
+                    "packages/*/tsconfig.json",
+                    "packages/tsconfig-shared.json"
+                ],
+                "extensions": [
+                    ".js",
+                    ".jsx",
+                    ".ts",
+                    ".tsx"
+                ],
+                "moduleDirectory": [
+                    "node_modules"
+                ]
+            },
+            "node": {
+                "project": [
+                    "packages/*/tsconfig.json",
+                    "packages/tsconfig-shared.json"
+                ],
+                "extensions": [
+                    ".js",
+                    ".jsx",
+                    ".ts",
+                    ".tsx"
+                ],
+                "moduleDirectory": [
+                    "node_modules"
+                ]
+            }
+        },
+        "import/extensions": [".js", ".jsx", ".ts", ".tsx"]
+    },
+    "ignorePatterns": [
+        // ESLint didn't lint dotfiles and folders, or .cjs/.mjs/.cts/.mts
+        // files.
+        "**/.*",
+        "**/*.{cjs,mjs,cts,mts}",
+        "**/dist",
+        "coverage",
+        "coverage-ts",
+        "storybook-static",
+        "config",
+        "types",
+        // The demo files break the rules on purpose.
+        "packages/eslint-plugin-wonder-blocks/demo",
+        // auto-generated util type files
+        "utils/**/*.d.ts",
+        // Generated by `pnpm gen:css-types` (typed-css-modules) via the
+        // `prebuild` /
+        // `pretypecheck` hooks. Never checked in.
+        "**/*.module.css.d.ts"
+    ],
+    "rules": {
+        // Correctness rules that existing code doesn't pass yet. To turn one
+        // on, fix its violations and remove it from this list.
+        "eslint/no-constant-binary-expression": "off",
+        "jest/expect-expect": "off",
+        "jest/no-conditional-expect": "off",
+        "jest/no-disabled-tests": "off",
+        "jest/no-standalone-expect": "off",
+        "jest/require-to-throw-message": "off",
+        "jest/valid-title": "off",
+        "jsdoc/check-tag-names": "off",
+        "jsx-a11y/control-has-associated-label": "off",
+        "jsx-a11y/no-autofocus": "off",
+        "jsx-a11y/prefer-tag-over-role": "off",
+        "react/immutability": "off",
+        "react/jsx-key": "off",
+        "react/no-find-dom-node": "off",
+        "react/preserve-manual-memoization": "off",
+        "react/purity": "off",
+        "react/refs": "off",
+        "react/set-state-in-effect": "off",
+        "react/static-components": "off",
+        // The native version also flags our own components, like
+        // <View role="tab">, so we use the ESLint plugin's version
+        // (jsx-a11y-js/role-has-required-aria-props) instead.
+        "jsx-a11y/role-has-required-aria-props": "off",
+
+        // ESLint core rules (from eslint:recommended,
+        // @khanacademy/eslint-config and our own config)
+        "constructor-super": "error",
+        "curly": "error",
+        "eqeqeq": [
+            "error",
+            "always",
+            {
+                "null": "ignore"
+            }
+        ],
+        "for-direction": "error",
+        "guard-for-in": "error",
+        "max-lines": [
+            "error",
+            1000
+        ],
+        "no-alert": "error",
+        "no-array-constructor": "error",
+        "no-async-promise-executor": "error",
+        "no-compare-neg-zero": "error",
+        "no-cond-assign": "error",
+        "no-console": "error",
+        "no-const-assign": "error",
+        "no-constant-condition": "error",
+        "no-control-regex": "error",
+        "no-debugger": "error",
+        "no-delete-var": "error",
+        "no-dupe-class-members": "error",
+        "no-dupe-else-if": "error",
+        "no-dupe-keys": "error",
+        "no-duplicate-case": "error",
+        "no-empty": "error",
+        "no-empty-character-class": "error",
+        "no-empty-pattern": "error",
+        "no-ex-assign": "error",
+        "no-extra-bind": "error",
+        "no-extra-boolean-cast": "error",
+        "no-fallthrough": "error",
+        "no-global-assign": "error",
+        "no-inner-declarations": "error",
+        "no-invalid-regexp": "error",
+        "no-irregular-whitespace": "error",
+        "no-loss-of-precision": "error",
+        "no-misleading-character-class": "error",
+        "no-new": "error",
+        "no-new-func": "error",
+        "no-nonoctal-decimal-escape": "error",
+        "no-object-constructor": "error",
+        "no-prototype-builtins": "error",
+        "no-regex-spaces": "error",
+        "no-self-assign": "error",
+        "no-shadow-restricted-names": "error",
+        "no-sparse-arrays": "error",
+        "no-this-before-super": "error",
+        "no-throw-literal": "error",
+        "no-undef": "error",
+        "no-unexpected-multiline": "error",
+        "no-unreachable": "error",
+        "no-unsafe-finally": "error",
+        "no-unsafe-optional-chaining": "error",
+        "no-unused-expressions": "error",
+        "no-unused-labels": "error",
+        "no-unused-vars": [
+            "error",
+            {
+                "args": "none",
+                "caughtErrors": "none",
+                "varsIgnorePattern": "^_*$"
+            }
+        ],
+        "no-useless-backreference": "error",
+        "no-useless-call": "error",
+        "no-useless-catch": "error",
+        "no-useless-escape": "error",
+        "no-var": "error",
+        "no-with": "error",
+        "one-var": [
+            "error",
+            "never"
+        ],
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
+        "require-yield": "error",
+        "use-isnan": "error",
+        "valid-typeof": "error",
+        // ESLint core rules oxlint doesn't implement yet, loaded from ESLint
+        // itself (see build-settings/oxlint-eslint-core-rules.cjs)
+        "eslint-js/camelcase": [
+            "error",
+            {
+                "properties": "never",
+                "allow": [
+                    "^UNSAFE_"
+                ]
+            }
+        ],
+        // typescript-eslint rules (from plugin:@typescript-eslint/recommended
+        // and our own config)
+        "typescript/ban-ts-comment": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-enum-initializers": "error",
+        "typescript/prefer-literal-enum-member": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/triple-slash-reference": "error",
+        // Replaces our `no-restricted-syntax` rule for `React.FC`.
+        "typescript/no-restricted-types": [
+            "error",
+            {
+                "types": {
+                    "React.FC": {
+                        "message": "Use of React.FC<Props> is disallowed, use the following alternative: https://khanacademy.atlassian.net/wiki/spaces/ENG/pages/2201682693/TypeScript+for+Flow+Developers#Functional-Components"
+                    }
+                }
+            }
+        ],
+        // React and React Hooks rules
+        "react/exhaustive-deps": "error",
+        "react/jsx-handler-names": "error",
+        "react/jsx-no-duplicate-props": "error",
+        "react/jsx-no-undef": "error",
+        "react/no-children-prop": "error",
+        "react/no-did-mount-set-state": "error",
+        "react/no-did-update-set-state": "error",
+        "react/no-direct-mutation-state": "error",
+        "react/no-string-refs": "error",
+        "react/no-this-in-sfc": "error",
+        "react/no-unescaped-entities": "error",
+        "react/no-unsafe": "warn",
+        "react/react-in-jsx-scope": "error",
+        "react/require-render-return": "error",
+        "react/rules-of-hooks": "error",
+        "react/self-closing-comp": "error",
+        // eslint-plugin-react rules oxlint doesn't implement yet
+        "react-js/forbid-prop-types": [
+            "error",
+            {
+                "forbid": [
+                    "array",
+                    "object"
+                ]
+            }
+        ],
+        "react-js/no-deprecated": "error",
+        "react-js/no-typos": "error",
+        "react-js/prop-types": "error",
+        "react-js/sort-comp": [
+            "error",
+            {
+                "order": [
+                    "type-annotations",
+                    "static-methods",
+                    "lifecycle",
+                    "everything-else",
+                    "render"
+                ]
+            }
+        ],
+        // jsx-a11y rules (from @khanacademy/eslint-config/a11y)
+        "jsx-a11y/alt-text": "error",
+        "jsx-a11y/anchor-ambiguous-text": "error",
+        "jsx-a11y/anchor-has-content": "error",
+        "jsx-a11y/anchor-is-valid": [
+            "error",
+            {
+                "components": [
+                    "Link"
+                ],
+                "specialLink": [
+                    "to"
+                ]
+            }
+        ],
+        "jsx-a11y/aria-activedescendant-has-tabindex": "error",
+        "jsx-a11y/aria-props": "error",
+        "jsx-a11y/aria-proptypes": "error",
+        "jsx-a11y/aria-role": [
+            "error",
+            {
+                "ignoreNonDOM": true
+            }
+        ],
+        "jsx-a11y/aria-unsupported-elements": "error",
+        "jsx-a11y/autocomplete-valid": "error",
+        "jsx-a11y/click-events-have-key-events": "error",
+        "jsx-a11y/heading-has-content": "error",
+        "jsx-a11y/html-has-lang": "error",
+        "jsx-a11y/iframe-has-title": "error",
+        "jsx-a11y/img-redundant-alt": "error",
+        "jsx-a11y/interactive-supports-focus": [
+            "error",
+            {
+                "tabbable": [
+                    "button",
+                    "checkbox",
+                    "link",
+                    "progressbar",
+                    "searchbox",
+                    "slider",
+                    "spinbutton",
+                    "switch",
+                    "textbox"
+                ]
+            }
+        ],
+        "jsx-a11y/label-has-associated-control": [
+            "error",
+            {
+                "depth": 3
+            }
+        ],
+        "jsx-a11y/lang": "error",
+        "jsx-a11y/media-has-caption": "error",
+        "jsx-a11y/mouse-events-have-key-events": "error",
+        "jsx-a11y/no-access-key": "error",
+        "jsx-a11y/no-aria-hidden-on-focusable": "error",
+        "jsx-a11y/no-distracting-elements": "error",
+        "jsx-a11y/no-interactive-element-to-noninteractive-role": "error",
+        "jsx-a11y/no-noninteractive-element-interactions": [
+            "error",
+            {
+                "body": [
+                    "onError",
+                    "onLoad"
+                ],
+                "iframe": [
+                    "onError",
+                    "onLoad"
+                ],
+                "img": [
+                    "onError",
+                    "onLoad"
+                ]
+            }
+        ],
+        "jsx-a11y/no-noninteractive-element-to-interactive-role": "error",
+        "jsx-a11y/no-noninteractive-tabindex": [
+            "error",
+            {
+                "tags": [],
+                "roles": [
+                    "tabpanel"
+                ]
+            }
+        ],
+        "jsx-a11y/no-redundant-roles": "error",
+        "jsx-a11y/no-static-element-interactions": "error",
+        "jsx-a11y/role-supports-aria-props": "error",
+        "jsx-a11y/scope": "error",
+        "jsx-a11y/tabindex-no-positive": "error",
+        // eslint-plugin-jsx-a11y rules that oxlint implements differently
+        // oxlint's version also checks custom components (e.g.
+        // `<ClickableBehavior role="checkbox">`), and `<input type="checkbox"
+        // role="switch">`.
+        "jsx-a11y-js/role-has-required-aria-props": "error",
+        // import rules
+        "import/default": "error",
+        // Unlike eslint-plugin-import, oxlint checks every extension, so the
+        // non-JS ones we import (assets, CSS Modules) are listed.
+        "import/extensions": [
+            "error",
+            "never",
+            {
+                "ignorePackages": true,
+                "pattern": {
+                    "json": "always",
+                    "svg": "always",
+                    "css": "always",
+                    "png": "always"
+                }
+            }
+        ],
+        "import/first": "error",
+        "import/newline-after-import": "error",
+        "import/no-absolute-path": "error",
+        "import/no-commonjs": "error",
+        "import/no-duplicates": "error",
+        "import/no-named-as-default": "error",
+        "import/no-named-as-default-member": "error",
+        "import/no-named-default": "error",
+        "import/no-self-import": "error",
+        "import/no-unassigned-import": "error",
+        // eslint-plugin-import rules oxlint doesn't implement yet
+        "import-js/no-restricted-paths": [
+            "error",
+            {
+                "zones": [
+                    {
+                        "target": "./packages/(?!.*test.js).*",
+                        "from": "utils"
+                    },
+                    {
+                        "target": "./packages/wonder-blocks.*",
+                        "from": "./shared-unpackaged"
+                    }
+                ]
+            }
+        ],
+        "import-js/no-useless-path-segments": "error",
+        "import-js/order": [
+            "error",
+            {
+                "groups": [
+                    "builtin",
+                    "external"
+                ],
+                "distinctGroup": true,
+                "named": false,
+                "warnOnUnassignedImports": false
+            }
+        ],
+        // jest rules
+        "jest/no-focused-tests": "error",
+        // eslint-plugin-jsdoc rules oxlint doesn't implement yet
+        "jsdoc-js/valid-types": "error",
+        // promise rules
+        "promise/always-return": "error",
+        "promise/catch-or-return": "error",
+        "promise/no-new-statics": "error",
+        "promise/no-return-in-finally": "error",
+        "promise/no-return-wrap": "error",
+        "promise/param-names": "error",
+        // monorepo rules
+        "monorepo/no-internal-import": "error",
+        // testing-library rules (from plugin:testing-library/react)
+        "testing-library/await-async-events": [
+            "error",
+            {
+                "eventModule": "userEvent"
+            }
+        ],
+        "testing-library/await-async-queries": "error",
+        "testing-library/no-await-sync-events": [
+            "error",
+            {
+                "eventModules": [
+                    "fire-event"
+                ]
+            }
+        ],
+        "testing-library/no-await-sync-queries": "error",
+        "testing-library/no-container": "error",
+        "testing-library/no-debugging-utils": "warn",
+        "testing-library/no-dom-import": [
+            "error",
+            "react"
+        ],
+        "testing-library/no-global-regexp-flag-in-query": "error",
+        "testing-library/no-manual-cleanup": "error",
+        "testing-library/no-node-access": "error",
+        "testing-library/no-promise-in-fire-event": "error",
+        "testing-library/no-render-in-lifecycle": "error",
+        "testing-library/no-unnecessary-act": "error",
+        "testing-library/no-wait-for-multiple-assertions": "error",
+        "testing-library/no-wait-for-side-effects": "error",
+        "testing-library/no-wait-for-snapshot": "error",
+        "testing-library/prefer-find-by": "error",
+        "testing-library/prefer-presence-queries": "error",
+        "testing-library/prefer-query-by-disappearance": "error",
+        "testing-library/prefer-screen-queries": "error",
+        "testing-library/prefer-user-event": "error",
+        // @khanacademy/eslint-plugin rules
+        "@khanacademy/aphrodite-add-style-variable-name": "error",
+        "@khanacademy/jest-await-async-matchers": [
+            "error",
+            {
+                "matchers": [
+                    "toHaveNoA11yViolations"
+                ]
+            }
+        ],
+        "@khanacademy/ts-no-error-suppressions": "error",
+        // @khanacademy/eslint-plugin-wonder-blocks rules (from its strict
+        // config)
+        "@khanacademy/wonder-blocks/no-custom-tab-role": "error",
+        "@khanacademy/wonder-blocks/no-deprecated-wb-api": "error",
+        "@khanacademy/wonder-blocks/no-excessive-bodytext-children": "error",
+        "@khanacademy/wonder-blocks/no-hardcoded-color": "error",
+        "@khanacademy/wonder-blocks/no-heading-in-accordion-header": "error",
+        "@khanacademy/wonder-blocks/no-invalid-bodytext-children": "error",
+        "@khanacademy/wonder-blocks/no-invalid-bodytext-parent": "error",
+        "@khanacademy/wonder-blocks/no-invalid-token-modifications": "error",
+        "@khanacademy/wonder-blocks/no-raw-button": "error",
+        "@khanacademy/wonder-blocks/prefer-semantic-color-over-graphics-palette": "error",
+        "@khanacademy/wonder-blocks/require-logical-properties-for-rtl": "error"
+    },
+    "overrides": [
+        {
+            // TypeScript reports these in .ts/.tsx files, so typescript-eslint
+            // only turned them on for JS.
+            "files": ["**/*.{js,jsx}"],
+            "rules": {
+                "getter-return": "error",
+                "no-class-assign": "error",
+                "no-func-assign": "error",
+                "no-import-assign": "error",
+                "no-obj-calls": "error",
+                "no-redeclare": "error",
+                "no-setter-return": "error",
+                "no-unsafe-negation": "error",
+                "no-new-native-nonconstructor": "error",
+                "prefer-rest-params": "off"
+            }
+        },
+        {
+            "files": ["build-settings/*.ts"],
+            "rules": {
+                "no-console": "off"
+            }
+        },
+        {
+            "files": ["utils/*.js"],
+            "rules": {
+                "import/no-commonjs": "off"
+            }
+        },
+        {
+            // Wonder Blocks still uses `Id` in its own components, some of
+            // which are class components that can't call `useId`.
+            "files": ["packages/**/src/**"],
+            "rules": {
+                "@khanacademy/wonder-blocks/no-deprecated-wb-api": "off"
+            }
+        },
+        {
+            "files": ["**/*.test.*"],
+            "rules": {
+                "max-lines": "off",
+                "no-undef": "off",
+                "typescript/no-require-imports": "off",
+                "@khanacademy/wonder-blocks/no-raw-button": "off"
+            }
+        },
+        {
+            // Rules from plugin:storybook/recommended
+            "files": ["**/*.stories.{ts,tsx}"],
+            "rules": {
+                "storybook/await-interactions": "error",
+                "storybook/context-in-play-function": "error",
+                "storybook/default-exports": "error",
+                "storybook/hierarchy-separator": "warn",
+                "storybook/no-redundant-story-name": "warn",
+                "storybook/no-renderer-packages": "error",
+                "storybook/prefer-pascal-case": "warn",
+                "storybook/static-csf-properties": "error",
+                "storybook/story-exports": "error",
+                "storybook/use-storybook-expect": "error",
+                "storybook/use-storybook-testing-library": "error",
+                "testing-library/no-await-sync-events": "off"
+            }
+        },
+        {
+            "files": ["**/*.typestest.*"],
+            "rules": {
+                "typescript/no-require-imports": "off",
+                "no-unused-expressions": "off",
+                "no-unused-vars": "off"
+            }
+        }
+    ]
+}

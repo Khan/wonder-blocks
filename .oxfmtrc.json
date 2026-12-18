@@ -1,0 +1,25 @@
+{
+    "$schema": "./node_modules/oxfmt/configuration_schema.json",
+    "printWidth": 80,
+    "tabWidth": 4,
+    "semi": true,
+    "singleQuote": false,
+    "trailingComma": "all",
+    "bracketSpacing": false,
+    "arrowParens": "always",
+    "ignorePatterns": [
+        "**/*.{json,jsonc,mdx,css,html,yml,yaml,svg,toml}",
+        // Markdown isn't formatted, except the CHANGELOG.md files that
+        // Changesets writes and formats with oxfmt.
+        "**/*.md",
+        "!**/CHANGELOG.md",
+        ".claude",
+        ".codex",
+        ".cursor",
+        ".pi",
+        "coverage",
+        "coverage-ts",
+        "dist",
+        "storybook-static"
+    ]
+}

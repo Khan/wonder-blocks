@@ -1,12 +1,16 @@
 {
     "editor.renderWhitespace": "boundary",
     "editor.codeActionsOnSave": {
-        "source.fixAll.eslint": "explicit"
+        "source.fixAll.oxc": "explicit"
     },
-    "eslint.enable": true,
     "files.trimTrailingWhitespace": true,
     "js/ts.validate.enabled": true,
     "js/ts.format.enabled": false,
+    // Format JS/TS with oxfmt (`oxc.oxc-vscode`), using .oxfmtrc.json.
+    "[javascript][javascriptreact][typescript][typescriptreact]": {
+        "editor.defaultFormatter": "oxc.oxc-vscode",
+        "editor.formatOnSave": true
+    },
     "js/ts.tsdk.path": "node_modules/typescript/lib",
     "js/ts.tsserver.experimental.enableProjectDiagnostics": true,
     "files.associations": {

@@ -17,14 +17,12 @@
 let g:ale_linters = {
 \   'javascript': [
 \       'typescript',
-\       'eslint',
+\       'oxlint',
 \   ],
 \}
 
 let g:ale_fixers = {
 \   'javascript': [
-\       'eslint',
-\       'prettier_eslint',
 \       'trim_whitespace',
 \       'remove_trailing_lines',
 \   ],
