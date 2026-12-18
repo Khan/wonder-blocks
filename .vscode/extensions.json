@@ -10,6 +10,9 @@
         // oxc for oxlint diagnostics and oxfmt formatting on save
         "oxc.oxc-vscode",
 
+        // oxc for oxfmt formatting on save
+        "oxc.oxc-vscode",
+
         // GitLens because it is awesome
         "eamodio.gitlens",
 

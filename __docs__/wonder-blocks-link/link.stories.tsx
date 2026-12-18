@@ -275,7 +275,9 @@ export const StartAndEndIcons: StoryComponentType = {
  */
 export const Inline: StoryComponentType = {
     render: () => (
-        <BodyText style={{width: 530}}>
+        // NOTE: This width wraps the external link between "external" and
+        // "link" with the Plus Jakarta Sans font (e.g. the thunderblocks theme).
+        <BodyText style={{width: 564}}>
             This is an inline{" "}
             <Link href="#link" inline={true}>
                 regular link

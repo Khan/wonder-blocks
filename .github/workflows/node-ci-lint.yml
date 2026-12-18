@@ -43,6 +43,12 @@ jobs:
               if: always()
               run: pnpm format:check
 
+            # oxfmt checks the whole repo in well under a second, so there's
+            # no need for a limited run on just the changed files.
+            - name: Format
+              if: always()
+              run: pnpm format:check
+
             - name: Stylelint
               if: always()
               run: pnpm lint:css
