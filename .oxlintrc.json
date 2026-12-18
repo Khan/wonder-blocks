@@ -22,10 +22,25 @@
         "eslint-plugin-monorepo",
         "eslint-plugin-storybook",
         "eslint-plugin-testing-library",
+        // The aliased plugins below are only for rules oxlint doesn't have
+        // natively yet. Every other rule from these plugins uses oxlint's
+        // native version. When oxlint ports one of these rules, switch it
+        // to the native name, and drop an alias once no rule uses it.
+        //
+        // ESLint core: `camelcase`. ESLint only exposes its core rules
+        // through `eslint/use-at-your-own-risk`, so a small wrapper turns
+        // them into a plugin.
         {"name": "eslint-js", "specifier": "./build-settings/oxlint-eslint-core-rules.cjs"},
+        // `order`, `no-restricted-paths` and `no-useless-path-segments`.
         {"name": "import-js", "specifier": "eslint-plugin-import"},
+        // `valid-types`.
         {"name": "jsdoc-js", "specifier": "eslint-plugin-jsdoc"},
+        // `role-has-required-aria-props`. oxlint has a native version, but
+        // it flags our own components (e.g. `<View role="tab">`), which the
+        // ESLint plugin's version doesn't.
         {"name": "jsx-a11y-js", "specifier": "eslint-plugin-jsx-a11y"},
+        // `no-deprecated`, `no-typos`, `prop-types`, `forbid-prop-types` and
+        // `sort-comp`.
         {"name": "react-js", "specifier": "eslint-plugin-react"}
     ],
     "env": {"browser": true, "node": true, "es2022": true, "jest": true},
