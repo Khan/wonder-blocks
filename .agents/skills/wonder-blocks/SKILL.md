@@ -94,8 +94,11 @@ are written as CSS Modules instead (see `__docs__/styling-wonder-blocks-componen
 using aphrodite for now: it's supported temporarily, until consumers are converted to
 CSS Modules.
 
-App code uses aphrodite for scoped CSS. Never use inline style objects for complex styles —
-define them with `StyleSheet.create` so they're type-safe and mergeable.
+App code uses aphrodite for scoped CSS. Define styles with `StyleSheet.create`, even
+for a single property. Don't pass inline style objects (`style={{...}}`) to WB
+components or `View`. After the CSS Modules migration, styles in `StyleSheet.create`
+can be statically extracted at build time, while inline style objects end up as
+inline styles.
 
 ```tsx
 import {StyleSheet} from "aphrodite";
@@ -116,7 +119,28 @@ const styles = StyleSheet.create({
 });
 ```
 
+```tsx
+// ✅ correct
+<View style={styles.actions}>...</View>
+
+const styles = StyleSheet.create({
+    actions: {
+        flexDirection: "row",
+        gap: sizing.size_080,
+    },
+});
+
+// ❌ avoid
+<View style={{flexDirection: "row", gap: sizing.size_080}}>...</View>
+```
+
+- Keep style values static. For conditional styles, define each variant as its own
+  key and pick between them, instead of building a style object at render time.
 - Apply multiple styles with an array: `style={[styles.base, isActive && styles.active]}`.
+- Only use an inline style for a value that is computed at runtime and can't be
+  known ahead of time (a measured position, for example).
+- Follow this in docs and examples too (Storybook stories, MDX pages, ESLint rule
+  docs, code snippets in skills): agents and people copy those examples.
 
 - Avoid applying too many custom styles to a Wonder Blocks component. Layout related properties
 are okay like `margin`, but prefer using props for choosing supported variants.

@@ -1,8 +1,7 @@
 import {
+    applyExperimentalConfigPatch,
     applyReadmePatch,
-    applyRecommendedConfigPatch,
     applyRulesIndexPatch,
-    applyStrictConfigPatch,
 } from "../patches";
 
 // Minimal fixtures that match the regex patterns each patch function expects.
@@ -32,27 +31,12 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
 export {rules};
 `;
 
-const RECOMMENDED_CONFIG_EMPTY_SRC = `export default {
-    plugins: ["@khanacademy/wonder-blocks"],
-    rules: {},
-};
-`;
-
-const RECOMMENDED_CONFIG_WITH_CONTENT_SRC = `export default {
-    plugins: ["@khanacademy/wonder-blocks"],
-    rules: {
-        // TODO(no-existing-rule): Decide if the rule is strict or recommended.
-        // "@khanacademy/wonder-blocks/no-existing-rule": "error",
-    },
-};
-`;
-
-const STRICT_CONFIG_SRC = `import recommended from "./recommended";
+const EXPERIMENTAL_CONFIG_SRC = `import strict from "./strict";
 
 export default {
-    ...recommended,
+    ...strict,
     rules: {
-        ...recommended.rules,
+        ...strict.rules,
         "@khanacademy/wonder-blocks/no-existing-rule": "error",
     },
 };
@@ -60,9 +44,9 @@ export default {
 
 const README_SRC = `## Rules
 
-| Rule | Enabled in \`recommended\`| Enabled in \`strict\` |
-|------|-------------------------|---------------------|
-| [\`no-existing-rule\`](docs/no-existing-rule.md)| |✅|
+| Rule | Enabled in \`recommended\`| Enabled in \`strict\` | Enabled in \`experimental\` |
+|------|-------------------------|---------------------|---------------------------|
+| [\`no-existing-rule\`](docs/no-existing-rule.md)| |✅|✅|
 `;
 
 describe("applyRulesIndexPatch", () => {
@@ -131,64 +115,36 @@ describe("applyRulesIndexPatch", () => {
     });
 });
 
-describe("applyRecommendedConfigPatch", () => {
-    it("should add the TODO comment when expanding an empty rules object", () => {
+describe("applyExperimentalConfigPatch", () => {
+    it("should enable the new rule", () => {
         // Arrange
         const ruleName = "no-new-rule";
 
         // Act
-        const result = applyRecommendedConfigPatch(
-            RECOMMENDED_CONFIG_EMPTY_SRC,
-            ruleName,
-        );
-
-        // Assert
-        expect(result).toContain("TODO(no-new-rule):");
-    });
-
-    it("should add the rule entry when expanding an empty rules object", () => {
-        // Arrange
-        const ruleName = "no-new-rule";
-
-        // Act
-        const result = applyRecommendedConfigPatch(
-            RECOMMENDED_CONFIG_EMPTY_SRC,
+        const result = applyExperimentalConfigPatch(
+            EXPERIMENTAL_CONFIG_SRC,
             ruleName,
         );
 
         // Assert
         expect(result).toContain(
-            `// "@khanacademy/wonder-blocks/no-new-rule": "error",`,
+            `        "@khanacademy/wonder-blocks/no-new-rule": "error",\n    },`,
         );
     });
 
-    it("should append the TODO comment when rules already has content", () => {
+    it("should keep the existing rules", () => {
         // Arrange
         const ruleName = "no-new-rule";
 
         // Act
-        const result = applyRecommendedConfigPatch(
-            RECOMMENDED_CONFIG_WITH_CONTENT_SRC,
-            ruleName,
-        );
-
-        // Assert
-        expect(result).toContain("TODO(no-new-rule):");
-    });
-
-    it("should append the rule entry when rules already has content", () => {
-        // Arrange
-        const ruleName = "no-new-rule";
-
-        // Act
-        const result = applyRecommendedConfigPatch(
-            RECOMMENDED_CONFIG_WITH_CONTENT_SRC,
+        const result = applyExperimentalConfigPatch(
+            EXPERIMENTAL_CONFIG_SRC,
             ruleName,
         );
 
         // Assert
         expect(result).toContain(
-            `// "@khanacademy/wonder-blocks/no-new-rule": "error",`,
+            `"@khanacademy/wonder-blocks/no-existing-rule": "error",`,
         );
     });
 
@@ -198,48 +154,7 @@ describe("applyRecommendedConfigPatch", () => {
 
         // Act
         const underTest = () =>
-            applyRecommendedConfigPatch(
-                RECOMMENDED_CONFIG_WITH_CONTENT_SRC,
-                ruleName,
-            );
-
-        // Assert
-        expect(underTest).toThrow(`"no-existing-rule" already appears`);
-    });
-});
-
-describe("applyStrictConfigPatch", () => {
-    it("should add the TODO comment for the new rule", () => {
-        // Arrange
-        const ruleName = "no-new-rule";
-
-        // Act
-        const result = applyStrictConfigPatch(STRICT_CONFIG_SRC, ruleName);
-
-        // Assert
-        expect(result).toContain("TODO(no-new-rule):");
-    });
-
-    it("should add the rule entry for the new rule", () => {
-        // Arrange
-        const ruleName = "no-new-rule";
-
-        // Act
-        const result = applyStrictConfigPatch(STRICT_CONFIG_SRC, ruleName);
-
-        // Assert
-        expect(result).toContain(
-            `// "@khanacademy/wonder-blocks/no-new-rule": "error",`,
-        );
-    });
-
-    it("should throw if the rule already exists", () => {
-        // Arrange
-        const ruleName = "no-existing-rule";
-
-        // Act
-        const underTest = () =>
-            applyStrictConfigPatch(STRICT_CONFIG_SRC, ruleName);
+            applyExperimentalConfigPatch(EXPERIMENTAL_CONFIG_SRC, ruleName);
 
         // Assert
         expect(underTest).toThrow(`"no-existing-rule" already appears`);
@@ -256,7 +171,7 @@ describe("applyReadmePatch", () => {
 
         // Assert
         expect(result).toContain(
-            "| [`no-new-rule`](docs/no-new-rule.md)| TODO(no-new-rule) | TODO(no-new-rule) |",
+            "| [`no-new-rule`](docs/no-new-rule.md)| | |✅|",
         );
     });
 
