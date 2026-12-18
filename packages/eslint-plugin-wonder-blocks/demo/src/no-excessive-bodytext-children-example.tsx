@@ -25,8 +25,8 @@ export function ValidFewChildren() {
 export function ValidTextNodes() {
     return (
         <BodyText>
-            Some text <strong>bold</strong> more text <em>emphasis</em> and
-            more text <span>inline</span> even more text <code>code</code> and
+            Some text <strong>bold</strong> more text <em>emphasis</em> and more
+            text <span>inline</span> even more text <code>code</code> and
             finally <a href="#">a link</a>.
         </BodyText>
     );

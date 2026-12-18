@@ -18,9 +18,8 @@ describe("TooltipAnchor", () => {
         rs.clearAllTimers();
         rs.useFakeTimers();
 
-        const {default: ActiveTracker} = await import(
-            "../../util/active-tracker"
-        );
+        const {default: ActiveTracker} =
+            await import("../../util/active-tracker");
         // We know there's one global instance of this import, so let's
         // reset it.
         // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
@@ -249,9 +248,8 @@ describe("TooltipAnchor", () => {
             const ue = userEvent.setup({
                 advanceTimers: rs.advanceTimersByTime,
             });
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             const timeoutSpy = rs.spyOn(global, "setTimeout");
             // Let's tell the tooltip it isn't stealing and therefore it should
             // be using a delay to show the tooltip.
@@ -293,9 +291,8 @@ describe("TooltipAnchor", () => {
             const ue = userEvent.setup({
                 advanceTimers: rs.advanceTimersByTime,
             });
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             // Let's tell the tooltip it is stealing and therefore it should
             // not be using a delay to show the tooltip.
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
@@ -374,9 +371,8 @@ describe("TooltipAnchor", () => {
                 advanceTimers: rs.advanceTimersByTimeAsync,
             });
             const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
             const mockTracker = ActiveTracker.mock.instances[0];
 
@@ -459,9 +455,8 @@ describe("TooltipAnchor", () => {
                 advanceTimers: rs.advanceTimersByTime,
             });
             const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
             const mockTracker = ActiveTracker.mock.instances[0];
             // Arrange
@@ -543,9 +538,8 @@ describe("TooltipAnchor", () => {
                 advanceTimers: rs.advanceTimersByTime,
             });
             const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             // Let's tell the tooltip it isn't stealing and therefore it should
             // be using a delay to show the tooltip.
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
@@ -585,9 +579,8 @@ describe("TooltipAnchor", () => {
             const ue = userEvent.setup({
                 advanceTimers: rs.advanceTimersByTime,
             });
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             // Let's tell the tooltip it is stealing and therefore it should
             // not be using a delay to show the tooltip.
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
@@ -664,9 +657,8 @@ describe("TooltipAnchor", () => {
                 advanceTimers: rs.advanceTimersByTimeAsync,
             });
             const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
             const mockTracker = ActiveTracker.mock.instances[0];
             let activeState = false;
@@ -746,9 +738,8 @@ describe("TooltipAnchor", () => {
                 advanceTimers: rs.advanceTimersByTime,
             });
             const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const {default: ActiveTracker} = await import(
-                "../../util/active-tracker"
-            );
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
             // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
             const mockTracker = ActiveTracker.mock.instances[0];
             // Arrange

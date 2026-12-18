@@ -100,6 +100,9 @@ module.exports = {
         SpreadType: false,
     },
     rules: {
+        // Formatting is checked by oxfmt (`pnpm format:check`), not Prettier.
+        "prettier/prettier": "off",
+
         "no-restricted-syntax": [
             "error",
             {

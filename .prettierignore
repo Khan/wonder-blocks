@@ -1,7 +1,0 @@
-*.json
-*.md
-docs
-*.css
-coverage
-dist
-storybook-static

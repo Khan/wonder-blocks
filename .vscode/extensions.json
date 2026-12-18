@@ -10,6 +10,9 @@
         // ESLint for eslint error and suppression support
         "dbaeumer.vscode-eslint",
 
+        // oxc for oxfmt formatting on save
+        "oxc.oxc-vscode",
+
         // GitLens because it is awesome
         "eamodio.gitlens",
 
