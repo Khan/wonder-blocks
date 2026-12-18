@@ -50,14 +50,23 @@ export class RequestFulfillment {
         /**
          * We don't have an inflight request, so let's set one up.
          */
-        const request = handler()
+        // A handler that throws gives an error result, just like one that
+        // rejects. We don't wrap the call in a new promise to get that, as
+        // the extra ticks that takes would delay every result.
+        let handled: Promise<TData>;
+        try {
+            handled = handler();
+        } catch (error) {
+            handled = Promise.reject(error);
+        }
+        const request = handled
             .then((data: TData): Result<TData> => ({
                 status: "success",
                 data,
             }))
-            .catch((error: string | Error): Result<TData> => {
+            .catch((error?: string | Error | null): Result<TData> => {
                 const actualError =
-                    typeof error === "string"
+                    typeof error === "string" || error == null
                         ? new DataError("Request failed", DataErrors.Unknown, {
                               metadata: {
                                   unexpectedError: error,
@@ -83,7 +92,11 @@ export class RequestFulfillment {
                 };
             })
             .finally(() => {
-                delete this._requests[id];
+                // If the request was aborted, a newer request may be tracked
+                // under this ID by now; that one is not ours to remove.
+                if (this._requests[id] === request) {
+                    delete this._requests[id];
+                }
             });
 
         // Store the request in our cache.

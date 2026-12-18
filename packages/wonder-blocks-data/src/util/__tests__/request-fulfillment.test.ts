@@ -66,6 +66,62 @@ describe("RequestFulfillment", () => {
             });
         });
 
+        it("should resolve to an error result when the handler throws", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const error = new Error("OH NO!");
+            const fakeRequestHandler = () => {
+                throw error;
+            };
+
+            // Act
+            const result = await requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toStrictEqual({status: "error", error});
+        });
+
+        it("should resolve to an error result when the handler rejects with nothing", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = () => Promise.reject(undefined);
+
+            // Act
+            const result = await requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toHaveProperty("status", "error");
+        });
+
+        it("should keep tracking a request made after an abort when the aborted request ends", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs
+                .fn()
+                .mockResolvedValueOnce("ABORTED")
+                .mockReturnValue(new Promise(() => {}));
+            const aborted = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+            requestFulfillment.abort("ID");
+            const promise = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+            await aborted;
+
+            // Act
+            const result = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toBe(promise);
+        });
+
         it("should reuse inflight requests", () => {
             // Arrange
             const requestFulfillment = new RequestFulfillment();
