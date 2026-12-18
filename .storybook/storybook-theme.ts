@@ -8,6 +8,12 @@ import {
     tokenValue,
 } from "@khanacademy/wonder-blocks-tokens";
 
+/**
+ * The Wonder Blocks theme the site uses by default: the initial value of the
+ * "Theme" toolbar, used by both the preview and the manager UI.
+ */
+export const DEFAULT_WB_THEME = "thunderblocks";
+
 const {background, foreground} = semanticColor.core;
 const borderColor = semanticColor.core.border;
 
@@ -104,9 +110,9 @@ const cache = new Map<string, ThemeVars>();
  * the "Theme" toolbar.
  *
  * @param wbTheme The Wonder Blocks theme (e.g. `"thunderblocks"`). Defaults to
- * `"thunderblocks"`, the initial theme of the site (see `preview.tsx`).
+ * `DEFAULT_WB_THEME`, the initial theme of the site.
  */
-export function getStorybookTheme(wbTheme = "thunderblocks"): ThemeVars {
+export function getStorybookTheme(wbTheme = DEFAULT_WB_THEME): ThemeVars {
     const cached = cache.get(wbTheme);
     if (cached) {
         return cached;

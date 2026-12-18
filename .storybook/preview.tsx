@@ -1,5 +1,5 @@
 import * as React from "react";
-import {getStorybookTheme} from "./storybook-theme";
+import {DEFAULT_WB_THEME, getStorybookTheme} from "./storybook-theme";
 import {Decorator} from "@storybook/react-vite";
 import {DocsContainer} from "@storybook/addon-docs/blocks";
 import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
@@ -438,8 +438,8 @@ const preview: Preview = {
         // re-renders every story under the given theme so axe's
         // color-contrast and any theme-specific markup are audited correctly.
         // When unset (local runs and the Storybook UI), the site uses the
-        // "thunderblocks" theme by default.
-        theme: import.meta.env.VITE_WB_THEME || "thunderblocks",
+        // default theme (`DEFAULT_WB_THEME`, "thunderblocks").
+        theme: import.meta.env.VITE_WB_THEME || DEFAULT_WB_THEME,
     },
 };
 

@@ -3,7 +3,7 @@
  */
 import {addons} from "storybook/manager-api";
 import {THEME_DATA_ATTRIBUTE} from "@khanacademy/wonder-blocks-theming";
-import {getStorybookTheme} from "./storybook-theme";
+import {DEFAULT_WB_THEME, getStorybookTheme} from "./storybook-theme";
 
 /**
  * Applies the given Wonder Blocks theme to the Storybook UI.
@@ -15,7 +15,7 @@ function applyTheme(theme) {
     const storybookTheme = getStorybookTheme(theme);
     document.documentElement.setAttribute(
         THEME_DATA_ATTRIBUTE,
-        theme ?? "thunderblocks",
+        theme ?? DEFAULT_WB_THEME,
     );
     return storybookTheme;
 }
