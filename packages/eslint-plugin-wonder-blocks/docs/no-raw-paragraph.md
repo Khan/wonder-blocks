@@ -23,9 +23,13 @@ flagged.
 
 ### Examples of **incorrect** code
 
+A raw paragraph element:
+
 ```tsx
 <p>Practice makes progress.</p>
 ```
+
+A component created with `addStyle("p")`:
 
 ```tsx
 import {addStyle} from "@khanacademy/wonder-blocks-core";
@@ -39,11 +43,15 @@ function MyComponent() {
 
 ### Examples of **correct** code
 
+`BodyText`, which renders a `<p>` by default:
+
 ```tsx
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
 <BodyText>Practice makes progress.</BodyText>
 ```
+
+`BodyText` with its `tag` prop, for inline text:
 
 ```tsx
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
@@ -52,12 +60,6 @@ import {BodyText} from "@khanacademy/wonder-blocks-typography";
     Updated today
 </BodyText>
 ```
-
-## When Not To Use It
-
-In code that hasn't moved to Wonder Blocks typography yet, or for content
-rendered from other sources (for example Markdown or rich text) that WB
-components can't wrap.
 
 ## Further Reading
 
