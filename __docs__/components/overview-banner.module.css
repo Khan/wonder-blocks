@@ -19,7 +19,9 @@
     font-weight: var(--wb-font-weight-semi);
 }
 
-.title {
+/* Qualified with `.banner` so the size of the artwork wins over the styles of
+ * the `Heading` size, whatever order the stylesheets load in. */
+.banner .title {
     position: absolute;
 
     /* The title is aligned to the bottom of its box in the design (y=692). */
@@ -27,6 +29,7 @@
     inset-inline-start: calc(100 * var(--px));
     inline-size: calc(1130 * var(--px));
     margin: 0;
+    color: inherit;
     font-size: calc(132 * var(--px));
     line-height: calc(132 * 1.1 * var(--px));
 }
