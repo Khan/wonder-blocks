@@ -9,7 +9,7 @@ import {getStorybookTheme} from "./storybook-theme";
  * Applies the given Wonder Blocks theme to the Storybook UI.
  *
  * The theme is also set on the `<html>` element, so the WB tokens used in
- * `static/sb-styles/manager.css` match the theme selected in the toolbar.
+ * `manager-head.html` match the theme selected in the toolbar.
  */
 function applyTheme(theme) {
     const storybookTheme = getStorybookTheme(theme);
