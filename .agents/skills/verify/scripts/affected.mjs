@@ -68,10 +68,20 @@ const walk = (dir, match) =>
               .filter((f) => match.test(f) && !IGNORED.test(f))
         : [];
 
-// Lint: changed source files. Dot-folders are skipped because ESLint ignores
-// them by default and warns when they're passed explicitly.
+// Lint (oxlint): changed source files. Dot-folders are skipped because oxlint
+// ignores them and reports "No files found to lint" when that's all it gets.
 const lintFiles = existing.filter(
     (f) => SOURCE.test(f) && !IGNORED.test(f) && !f.startsWith("."),
+);
+
+// Format (oxfmt): changed source files, including dot-folders such as
+// `.agents/` that oxfmt does check. The folders `.oxfmtrc.json` ignores are
+// left out, since oxfmt exits 2 when every file it's given is ignored.
+const formatFiles = existing.filter(
+    (f) =>
+        SOURCE.test(f) &&
+        !IGNORED.test(f) &&
+        !/^\.(claude|codex|cursor|pi)\//.test(f),
 );
 
 // Stylelint: changed CSS (CSS Modules and shared stylesheets).
@@ -90,9 +100,7 @@ const unitFiles = existing.filter(
         !TYPETEST.test(f),
 );
 
-const packages = [
-    ...new Set(changed.map(packageOf).filter(Boolean)),
-].sort();
+const packages = [...new Set(changed.map(packageOf).filter(Boolean))].sort();
 
 // Packages whose shipped code changed (needs a changeset). Tests and type
 // tests don't ship, so they don't count.
@@ -152,7 +160,8 @@ if (releasePackages.length > 0) {
 const prerequisites = [
     {
         file: "packages/eslint-plugin-wonder-blocks/dist/index.js",
-        neededFor: "lint (ESLint loads the repo's own plugin from dist/)",
+        neededFor:
+            "lint (oxlint loads the repo's own ESLint plugin from dist/)",
         needed: lintFiles.length > 0,
     },
     {
@@ -160,7 +169,9 @@ const prerequisites = [
         neededFor:
             "stylelint and Storybook (both read the generated token CSS)",
         needed:
-            cssFiles.length > 0 || stories.size > 0 || visualTriggers.length > 0,
+            cssFiles.length > 0 ||
+            stories.size > 0 ||
+            visualTriggers.length > 0,
     },
 ]
     .filter((p) => p.needed && !fs.existsSync(p.file))
@@ -190,6 +201,7 @@ console.log(
                 missing: prerequisites,
             },
             lintFiles,
+            formatFiles,
             cssFiles,
             unitFiles,
             typetestTargets,

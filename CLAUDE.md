@@ -264,7 +264,7 @@ packages/wonder-blocks-*/
 
 **Don't use `pnpx` or `npx` to run commands.**
 
-**Verifying changes:** before declaring work done, committing or opening a PR, run the `verify` skill (`/verify` in Claude Code; `.agents/skills/verify/SKILL.md`). It runs ESLint, stylelint, typecheck, related unit tests (rstest) and type tests, affected Storybook tests, a changeset check (a missing changeset fails), and a visual check of affected stories when rendering code changed.
+**Verifying changes:** before declaring work done, committing or opening a PR, run the `verify` skill (`/verify` in Claude Code; `.agents/skills/verify/SKILL.md`). It runs oxlint, oxfmt, stylelint, typecheck (tsrs), related unit tests (rstest) and type tests, affected Storybook tests, a changeset check (a missing changeset fails), and a visual check of affected stories when rendering code changed.
 
 ---
 

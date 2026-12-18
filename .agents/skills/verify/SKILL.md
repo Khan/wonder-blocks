@@ -2,13 +2,13 @@
 name: verify
 description: >
   Verify that changes to Wonder Blocks are correct before declaring work done,
-  committing, or opening a PR. Runs ESLint, stylelint, typecheck, related unit tests (rstest), type
-  tests, a changeset check, affected Storybook tests (with a11y checks), and a
+  committing, or opening a PR. Runs oxlint, oxfmt, stylelint, typecheck (tsrs),
+  related unit tests (rstest), type tests, a changeset check, affected Storybook tests (with a11y checks), and a
   visual check of affected stories when rendering code changed. Use after
   modifying files under `packages/` or `__docs__/`, or when the user runs
   `/verify`. Accepts `--full`, `--no-visual` and `--base <ref>`.
 context: fork
-allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm build), Bash(pnpm lint:ci:*), Bash(pnpm stylelint:*), Bash(pnpm typecheck), Bash(pnpm test:unit:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
+allowed-tools: Bash(node .agents/skills/verify/scripts/*), Bash(git diff:*), Bash(git status:*), Bash(git fetch origin main), Bash(pnpm build), Bash(pnpm lint:*), Bash(pnpm format:check:*), Bash(pnpm stylelint:*), Bash(pnpm typecheck), Bash(pnpm test:unit:*), Bash(pnpm typetest:*), Bash(pnpm vitest run:*), Bash(pnpm test), Bash(pnpm test:storybook:ci), Bash(curl -s http://localhost:6061/*), Read
 ---
 
 # Verify
@@ -28,7 +28,7 @@ the report: the caller treats each one differently.
 | skipped | Deliberately not run (not needed, or the fast checks failed) | none, or re-run after fixing |
 
 Only report ✅ for a check you actually ran in this session. Don't swap in a
-weaker substitute (e.g. ESLint without the repo's plugin) and call it a pass.
+weaker substitute (e.g. oxlint without the repo's JS plugins) and call it a pass.
 If you use one to get partial signal, mark the row ⚠️ and say what it covered.
 
 ## Arguments
@@ -51,7 +51,7 @@ node .agents/skills/verify/scripts/affected.mjs
 | Field | Use |
 |---|---|
 | `build.missing` | Build output the checks need that isn't there |
-| `lintFiles`, `cssFiles`, `unitFiles`, `typetestTargets`, `stories` | Inputs for each check |
+| `lintFiles`, `formatFiles`, `cssFiles`, `unitFiles`, `typetestTargets`, `stories` | Inputs for each check |
 | `visual.needed` | Whether the visual check runs |
 | `changeset.status` | `present`, `not-needed`, `missing` or `missing-empty` |
 | `notes` | Pass these on as warnings |
@@ -66,8 +66,8 @@ the evidence.
 
 ## Step 2: Prerequisites
 
-If `build.needed` is true, run `pnpm build` once before any check. ESLint
-loads the repo's own plugin from its `dist/`, and stylelint and Storybook
+If `build.needed` is true, run `pnpm build` once before any check. oxlint
+loads the repo's own ESLint plugin from its `dist/`, and stylelint and Storybook
 read the generated token CSS, so without the build they fail before checking
 anything.
 The output is git-ignored and an incremental build is quick. If the build
@@ -81,8 +81,17 @@ the caller sees all quick problems in one pass instead of one per round
 trip. Skip a check only when its input list is empty.
 
 ```bash
-pnpm lint:ci <lintFiles...>
+pnpm lint <lintFiles...>
 ```
+
+```bash
+pnpm format:check <formatFiles...>
+```
+
+`pnpm lint` is oxlint, with the repo's ESLint plugins loaded as JS plugins.
+`pnpm format:check` is oxfmt, which CI also runs. A formatting failure is a
+❌ with the fix `pnpm format <files>`. If oxfmt says "Expected at least one
+target file", every file was in its ignore list: report the row as skipped.
 
 ```bash
 pnpm stylelint --max-warnings 0 <cssFiles...>
@@ -97,7 +106,7 @@ design-token usage, logical properties and so on; CI runs it with
 pnpm typecheck
 ```
 
-(`pnpm typecheck` first regenerates the CSS Module type declarations, so a
+(`pnpm typecheck` runs tsrs. It first regenerates the CSS Module type declarations, so a
 class name used in TSX but missing from the CSS shows up here.)
 
 ```bash
@@ -160,14 +169,17 @@ try it once.
    ```
 
    (`--url` if Storybook is on another port.) Each story gets `default` and
-   `focus` (after one Tab) shots. The first story per file also gets `rtl`
-   and `syl-dark`. The script falls back to any installed Chromium if
+   `focus` (after one Tab) shots, in Storybook's default theme
+   (`thunderblocks`). The first story per file also gets `rtl`, `classic`
+   (the original Wonder Blocks theme) and `syl-dark`. The script falls back to any installed Chromium if
    Playwright's expected build is missing.
 3. Look at every screenshot. If they all show the same error overlay, it's
    ⚠️ env (usually missing build output). Otherwise check for:
    - Broken or empty rendering, overlapping or clipped content.
    - A missing or wrong focus indicator in the `focus` shots.
    - RTL: layout mirrored, icons and spacing on the correct side.
+   - `classic`: the change still looks right in the original theme, which
+     consumers still ship.
    - `syl-dark`: readable text, no hard-coded light colors.
    - Whether the change is visible where the user expects it, in the themes
      where it applies.
@@ -186,7 +198,8 @@ Base: <base> · Packages: <packages>
 |---|---|---|
 | Intent | `git diff` | ✅ matches description |
 | Build | `pnpm build` | ✅ (was missing ESLint plugin dist) |
-| Lint | `pnpm lint:ci …` | ✅ |
+| Lint | `pnpm lint …` | ✅ |
+| Format | `pnpm format:check …` | ✅ |
 | Stylelint | `pnpm stylelint …` | ✅ |
 | Types | `pnpm typecheck` | ❌ 1 error |
 | Unit tests | `pnpm test:unit --related …` | ✅ 16 passed |
@@ -216,6 +229,7 @@ Overall result:
 
 ## `--full` mode
 
-Run Step 1 and Step 2, then `pnpm test` (unit tests, build, lint, typecheck, alex), `pnpm lint:css`,
+Run Step 1 and Step 2, then `pnpm test` (unit tests, build, lint, format
+check, typecheck, alex), `pnpm lint:css`,
 `pnpm typetest`, the changeset check, `pnpm test:storybook:ci`, and the
 visual check from the plan. Report in the same shape.

@@ -5,8 +5,9 @@
  *
  * For each story file it takes up to `--per-file` stories (default 3). Every
  * story gets a default screenshot and a keyboard-focus screenshot (after one
- * Tab press). The first story of each file also gets RTL and `syl-dark`
- * screenshots. Console errors and page errors are collected per story.
+ * Tab press), both in Storybook's default theme (`thunderblocks`). The first
+ * story of each file also gets RTL, classic Wonder Blocks (`theme:default`)
+ * and `syl-dark` screenshots. Console errors and page errors are collected per story.
  *
  * Writes PNGs and a `summary.json` to `--out`, and prints the summary.
  *
@@ -47,9 +48,7 @@ try {
     process.exit(2);
 }
 
-const entries = Object.values(index.entries).filter(
-    (e) => e.type === "story",
-);
+const entries = Object.values(index.entries).filter((e) => e.type === "story");
 
 // Requests the Storybook dev server makes for itself that 404 on every
 // story; they say nothing about the change being checked.
@@ -61,6 +60,7 @@ const variants = (isFirst) => [
     ...(isFirst
         ? [
               {name: "rtl", globals: "direction:rtl"},
+              {name: "classic", globals: "theme:default"},
               {name: "syl-dark", globals: "theme:syl-dark"},
           ]
         : []),
@@ -88,9 +88,16 @@ const launchBrowser = async () => {
                 fs
                     .readdirSync(dir)
                     .filter((d) => /^chromium(_headless_shell)?-\d+$/.test(d))
-                    .sort((a, b) => Number(b.split("-")[1]) - Number(a.split("-")[1]))
+                    .sort(
+                        (a, b) =>
+                            Number(b.split("-")[1]) - Number(a.split("-")[1]),
+                    )
                     .flatMap((d) => [
-                        path.join(dir, d, "chrome-headless-shell-linux64/chrome-headless-shell"),
+                        path.join(
+                            dir,
+                            d,
+                            "chrome-headless-shell-linux64/chrome-headless-shell",
+                        ),
                         path.join(dir, d, "chrome-linux/chrome"),
                         path.join(dir, d, "chrome-linux64/chrome"),
                     ]),
