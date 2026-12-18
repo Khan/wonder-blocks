@@ -66,6 +66,62 @@ describe("RequestFulfillment", () => {
             });
         });
 
+        it("should resolve to an error result when the handler throws", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const error = new Error("OH NO!");
+            const fakeRequestHandler = () => {
+                throw error;
+            };
+
+            // Act
+            const result = await requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toStrictEqual({status: "error", error});
+        });
+
+        it("should resolve to an error result when the handler rejects with nothing", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = () => Promise.reject(undefined);
+
+            // Act
+            const result = await requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toHaveProperty("status", "error");
+        });
+
+        it("should keep tracking a request made after an abort when the aborted request ends", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs
+                .fn()
+                .mockResolvedValueOnce("ABORTED")
+                .mockReturnValue(new Promise(() => {}));
+            const aborted = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+            requestFulfillment.abort("ID");
+            const promise = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+            await aborted;
+
+            // Act
+            const result = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toBe(promise);
+        });
+
         it("should reuse inflight requests", () => {
             // Arrange
             const requestFulfillment = new RequestFulfillment();
@@ -190,6 +246,42 @@ describe("RequestFulfillment", () => {
 
             // Assert
             expect(result).not.toBe(promise);
+        });
+    });
+
+    describe("#refulfill when aborted", () => {
+        it("should resolve a waiting request to an aborted result", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs.fn().mockResolvedValue("DATA!");
+            requestFulfillment.fulfill("ID", {handler: fakeRequestHandler});
+            const promise = requestFulfillment.refulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Act
+            requestFulfillment.abort("ID");
+            const result = await promise;
+
+            // Assert
+            expect(result).toStrictEqual({status: "aborted"});
+        });
+
+        it("should not make the waiting request", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs.fn().mockResolvedValue("DATA!");
+            requestFulfillment.fulfill("ID", {handler: fakeRequestHandler});
+            const promise = requestFulfillment.refulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Act
+            requestFulfillment.abort("ID");
+            await promise;
+
+            // Assert
+            expect(fakeRequestHandler).toHaveBeenCalledTimes(1);
         });
     });
 

@@ -55,16 +55,18 @@ export class RequestFulfillment {
         /**
          * We don't have an inflight request, so let's set one up.
          */
-        const request = handler()
+        // We call the handler inside a promise so that a handler that throws
+        // gives an error result, just like one that rejects.
+        const request = new Promise<TData>((resolve) => resolve(handler()))
             .then(
                 (data: TData): Result<TData> => ({
                     status: "success",
                     data,
                 }),
             )
-            .catch((error: string | Error): Result<TData> => {
+            .catch((error?: string | Error | null): Result<TData> => {
                 const actualError =
-                    typeof error === "string"
+                    typeof error === "string" || error == null
                         ? new DataError("Request failed", DataErrors.Unknown, {
                               metadata: {
                                   unexpectedError: error,
@@ -90,7 +92,11 @@ export class RequestFulfillment {
                 };
             })
             .finally(() => {
-                delete this._requests[id];
+                // If the request was aborted, a newer request may be tracked
+                // under this ID by now; that one is not ours to remove.
+                if (this._requests[id] === request) {
+                    delete this._requests[id];
+                }
             });
 
         // Store the request in our cache.
@@ -132,14 +138,21 @@ export class RequestFulfillment {
             return queued;
         }
 
-        const request = inflight.then(() => {
-            if (this._queuedRequests[id] === request) {
-                delete this._queuedRequests[id];
+        const startRequest = (): Promise<Result<TData>> | Result<TData> => {
+            if (this._queuedRequests[id] !== request) {
+                // We were aborted while waiting.
+                return {status: "aborted"};
             }
+            delete this._queuedRequests[id];
             // If something else has started a request since the inflight
             // one ended, this shares it; it still started after this call.
             return this.fulfill(id, options);
-        });
+        };
+        // However the inflight request ended, we start the new one.
+        const request: Promise<Result<TData>> = inflight.then(
+            startRequest,
+            startRequest,
+        );
         this._queuedRequests[id] = request;
         return request;
     };

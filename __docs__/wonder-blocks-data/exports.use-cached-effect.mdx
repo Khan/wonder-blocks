@@ -18,9 +18,9 @@ The hook returns an array containing the current state of the request (including
 
 ## Refetching
 
-Call `refetch` when you have reason to think the data has changed, such as after a mutation. It always makes a request that starts after the call, so the data it fetches is never older than the call. If a request for the given `requestId` is already inflight, the new request starts once that one ends, and calls made while waiting share that one new request.
+Call `refetch` when you have reason to think the data has changed, such as after a mutation. It always makes a request that starts after the call, so the data it fetches is never older than the call. If a request for the given `requestId` is already inflight, the new request starts once that one ends, and calls made while waiting share that one new request. The hook still updates with the result of the inflight request when it ends, and then again with the result of the new one.
 
-`refetch` returns a promise that you can await to know when the refetch is done. The promise resolves with the most recent result, once the hook has updated with it (or called `onResultChanged`). If you call `refetch` again before an earlier call has resolved, both promises resolve with the result of the later request.
+`refetch` returns a promise that you can await to know when the refetch is done. The promise resolves with the most recent result, once that result is cached and the hook has asked for a re-render (or called `onResultChanged`). The component may not have rendered again when your code continues, so use the result the promise gives you rather than the one the hook returned earlier. If you call `refetch` again before an earlier call has resolved, both promises resolve with the result of the later request.
 
 ```ts
 const [result, refetch] = useCachedEffect("my-request", fetchMyData);
@@ -34,7 +34,7 @@ const handleSave = async () => {
 };
 ```
 
-The promise never rejects. A request that fails resolves with an `error` result, just as the hook returns it. If the hook stops caring about the request before it ends (the `requestId` or `fetchPolicy` changes, or the component unmounts), the promise resolves with an `aborted` result. A refetch that is inflight when `skip` becomes `true` still completes.
+The promise never rejects. A request that fails resolves with an `error` result, just as the hook returns it. The promise resolves with an `aborted` result, without waiting for the request to end, when the hook stops caring about the request: the `requestId` or `fetchPolicy` changes, or the component unmounts. Calling a `refetch` function from before such a change, or after the component unmounts, also gives an `aborted` result and makes no request. A refetch that is inflight when `skip` becomes `true` still completes.
 
 With `FetchPolicy.CacheOnly`, there is nothing to fetch, so calling `refetch` throws.
 
