@@ -84,6 +84,13 @@ const DEPRECATED_EXPORTS: ReadonlyArray<DeprecatedExport> = [
             "Use `LabeledField` from `@khanacademy/wonder-blocks-labeled-field` with `TextField` instead.",
         experimental: true,
     },
+    {
+        source: "@khanacademy/wonder-blocks-core",
+        exportName: "Text",
+        replacement:
+            "Use `BodyText` or `Heading` from `@khanacademy/wonder-blocks-typography` instead. These components apply font tokens for styling.",
+        experimental: true,
+    },
 ];
 
 const DEPRECATED_PROPS: ReadonlyArray<DeprecatedProp> = [

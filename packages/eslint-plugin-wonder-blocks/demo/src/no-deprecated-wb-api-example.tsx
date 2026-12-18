@@ -6,9 +6,11 @@
 
 import * as React from "react";
 
-// ❌ Invalid: `Id` is deprecated
-import {Id} from "@khanacademy/wonder-blocks-core";
+// ❌ Invalid: `Id` is deprecated, and `Text` is deprecated in the
+// `experimental` config
+import {Id, Text} from "@khanacademy/wonder-blocks-core";
 import {TextArea} from "@khanacademy/wonder-blocks-form";
+import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
 // ✅ Valid: React's useId hook and TextArea's autoResize prop
 export function ValidExample() {
@@ -19,6 +21,11 @@ export function ValidExample() {
     );
 }
 
+// ✅ Valid: BodyText applies the font tokens
+export function ValidBodyTextExample() {
+    return <BodyText>Practice makes progress.</BodyText>;
+}
+
 export function InvalidIdExample() {
     return <Id>{(id) => <input id={id} />}</Id>;
 }
@@ -27,4 +34,8 @@ export function InvalidIdExample() {
 export function InvalidTextAreaExample() {
     const [value, setValue] = React.useState("");
     return <TextArea value={value} onChange={setValue} resizeType="vertical" />;
+}
+
+export function InvalidTextExample() {
+    return <Text>Practice makes progress.</Text>;
 }
