@@ -236,6 +236,9 @@ export const semanticColor = mergeTheme(createSemanticColor(core), {
         primary: color.gray_05,
         secondary: color.gray_90,
     },
+    mastery: {
+        primary: color.gray_10,
+    },
     learning: {
         math: {
             foreground: {

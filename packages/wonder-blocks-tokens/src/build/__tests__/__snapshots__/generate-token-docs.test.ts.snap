@@ -734,7 +734,7 @@ import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 | \`semanticColor.link.disabled\` | \`--wb-semanticColor-link-disabled\` | \`#b8b9bb\` | \`#CBCBCD\` | \`#717279\` | \`#CBCBCD\` |
 | \`semanticColor.khanmigo.primary\` | \`--wb-semanticColor-khanmigo-primary\` | \`#5f1e5c\` | \`#5f1e5c\` | \`#5f1e5c\` | \`#252531\` |
 | \`semanticColor.khanmigo.secondary\` | \`--wb-semanticColor-khanmigo-secondary\` | \`#f2edf2\` | \`#f2edf2\` | \`#f2edf2\` | \`#F6F6F6\` |
-| \`semanticColor.mastery.primary\` | \`--wb-semanticColor-mastery-primary\` | \`#9059ff\` | \`#9059ff\` | \`#9059ff\` | \`#9059ff\` |
+| \`semanticColor.mastery.primary\` | \`--wb-semanticColor-mastery-primary\` | \`#9059ff\` | \`#9059ff\` | \`#9059ff\` | \`#4A4C53\` |
 | \`semanticColor.dataVisualization.heatmap.mastery.background.band_000\` | \`--wb-semanticColor-dataVisualization-heatmap-mastery-background-band_000\` | \`#F97F7F\` | \`#F97F7F\` | \`#E22D2D\` | \`rgba(21,21,33,0.00)\` |
 | \`semanticColor.dataVisualization.heatmap.mastery.background.band_010\` | \`--wb-semanticColor-dataVisualization-heatmap-mastery-background-band_010\` | \`#FBB1B1\` | \`#FBB1B1\` | \`#BE2626\` | \`rgba(21,21,33,0.10)\` |
 | \`semanticColor.dataVisualization.heatmap.mastery.background.band_020\` | \`--wb-semanticColor-dataVisualization-heatmap-mastery-background-band_020\` | \`#FEBFB1\` | \`#FEBFB1\` | \`#C8481A\` | \`rgba(21,21,33,0.20)\` |
