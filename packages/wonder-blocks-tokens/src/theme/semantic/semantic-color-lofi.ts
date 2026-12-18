@@ -58,8 +58,10 @@ const core: SemanticColorCore = {
         },
         instructive: {
             subtle: color.gray_80,
-            default: color.gray_30,
-            strong: color.gray_10,
+            // NOTE: Darker than the LoFi Figma tokens (gray_30 / gray_10) so
+            // that white text on primary buttons meets WCAG AA contrast.
+            default: color.gray_10,
+            strong: color.gray_05,
         },
         neutral: {
             subtle: color.gray_80,
@@ -97,8 +99,11 @@ const core: SemanticColorCore = {
     foreground: {
         instructive: {
             subtle: color.gray_50,
-            default: color.gray_30,
-            strong: color.gray_10,
+            // NOTE: Darker than the LoFi Figma tokens (gray_30 / gray_10) so
+            // that text meets WCAG AA contrast on white and on the subtle
+            // gray backgrounds.
+            default: color.gray_10,
+            strong: color.gray_05,
         },
         neutral: {
             subtle: color.gray_20,
@@ -107,8 +112,11 @@ const core: SemanticColorCore = {
         },
         critical: {
             subtle: color.gray_50,
-            default: color.gray_20,
-            strong: color.gray_10,
+            // NOTE: Darker than the LoFi Figma tokens (gray_20 / gray_10) so
+            // that text meets WCAG AA contrast on the critical subtle
+            // background.
+            default: color.gray_10,
+            strong: color.gray_05,
         },
         success: {
             subtle: color.gray_50,
@@ -142,7 +150,9 @@ const core: SemanticColorCore = {
         chonky: {
             instructive: {
                 subtle: color.gray_60,
-                default: color.gray_10,
+                // NOTE: Darker than the LoFi Figma tokens (gray_10) to keep
+                // the shadow darker than the (darker) instructive background.
+                default: color.gray_05,
             },
             neutral: {
                 subtle: color.gray_60,
@@ -291,7 +301,9 @@ export const semanticColor = mergeTheme(createSemanticColor(core), {
             gems: {
                 subtle: color.gray_60,
                 default: color.gray_30,
-                strong: color.gray_20,
+                // NOTE: Darker than the LoFi Figma tokens (gray_20) so that
+                // text meets WCAG AA contrast on the gems background.
+                strong: color.gray_10,
             },
             streaks: {
                 subtle: color.gray_60,
