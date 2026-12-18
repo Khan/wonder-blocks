@@ -86,8 +86,8 @@ For full setup (clone, run locally, configure `mcp.json`), see [Installing the M
 | `pnpm install`    | Install dependencies             |
 | `pnpm start`      | Start Storybook (and MCP) on 6061 |
 | `pnpm build`      | Build all packages               |
-| `pnpm lint`       | Lint (oxlint)                    |
-| `pnpm format`     | Format JS/TS files (oxfmt)       |
+| `pnpm lint`       | Lint                             |
+| `pnpm format`     | Format files                     |
 | `pnpm typecheck`  | Type check                       |
 | `pnpm test:unit`  | Run unit tests (rstest)          |
 | `pnpm test:storybook` | Run Storybook/Vitest tests  |

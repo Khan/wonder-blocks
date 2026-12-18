@@ -25,23 +25,6 @@ jobs:
               uses: ./.github/actions/shared-node-cache
               timeout-minutes: 5
 
-            - name: Get All Changed Files
-              uses: Khan/actions@get-changed-files-v3
-              id: changed
-
-            - id: js-ts-files
-              name: Find .js, .ts changed files
-              uses: Khan/actions@filter-files-v3
-              with:
-                  changed-files: ${{ steps.changed.outputs.files }}
-                  extensions: ".js,.jsx,.ts,.tsx"
-
-            - id: typecheck-reset
-              uses: Khan/actions@filter-files-v3
-              name: Files that would trigger a typecheck run
-              with:
-                  changed-files: ${{ steps.changed.outputs.files }}
-                  files: ".pnpm-lock.yaml"
             - name: Build .js bundles
               run: pnpm build
 
@@ -65,8 +48,7 @@ jobs:
               run: pnpm lint:css
 
             - name: Typecheck
-              if: always() # always run this check until we update the lint config
-              # if: steps.js-ts-files.outputs.filtered != '[]' || steps.typecheck-reset.outputs.filtered != '[]'
+              if: always()
               run: pnpm typecheck
 
             - name: Check package.json files
