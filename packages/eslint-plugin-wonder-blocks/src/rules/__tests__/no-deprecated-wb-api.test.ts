@@ -158,7 +158,7 @@ ruleTester.run(ruleName, rule, {
                     data: {
                         name: "Text",
                         replacement:
-                            "Use `BodyText` or `Heading` from `@khanacademy/wonder-blocks-typography` instead. They apply the font tokens.",
+                            "Use `BodyText` or `Heading` from `@khanacademy/wonder-blocks-typography` instead. These components apply font tokens for styling.",
                     },
                 },
             ],

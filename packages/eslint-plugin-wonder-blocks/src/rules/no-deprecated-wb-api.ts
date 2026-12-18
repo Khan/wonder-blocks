@@ -88,7 +88,7 @@ const DEPRECATED_EXPORTS: ReadonlyArray<DeprecatedExport> = [
         source: "@khanacademy/wonder-blocks-core",
         exportName: "Text",
         replacement:
-            "Use `BodyText` or `Heading` from `@khanacademy/wonder-blocks-typography` instead. They apply the font tokens.",
+            "Use `BodyText` or `Heading` from `@khanacademy/wonder-blocks-typography` instead. These components apply font tokens for styling.",
         experimental: true,
     },
 ];
