@@ -16,6 +16,10 @@ export default {
     parameters: {
         chromatic: {
             modes: {...allThemeModes, small: allModes.small},
+            // The tabs and the dropdown fade in when they're rendered. Capture
+            // the end of the animation, so the snapshots don't show them
+            // half-transparent.
+            pauseAnimationAtEnd: true,
         },
         a11y: {
             config: {
