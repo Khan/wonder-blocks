@@ -28,6 +28,9 @@ const allPoliciesBut = (
 ) => allPolicies.filter((p: any) => !policies.includes(p));
 
 describe("#useCachedEffect", () => {
+    // What the fake cache holds, by request ID.
+    let fakeCache: Record<string, any> = {};
+
     beforeEach(() => {
         rs.resetAllMocks();
 
@@ -43,6 +46,7 @@ describe("#useCachedEffect", () => {
 
         // We need the cache to work a little so that we get our result.
         const cache: Record<string, any> = {};
+        fakeCache = cache;
         rs.spyOn(UseSharedCache, "useSharedCache").mockImplementation(
             (id: any, _: any, defaultValue: any) => {
                 const setCache = React.useCallback(
@@ -51,6 +55,9 @@ describe("#useCachedEffect", () => {
                 );
                 return [cache[id] ?? defaultValue, setCache];
             },
+        );
+        rs.spyOn(UseSharedCache.SharedCache, "get").mockImplementation(
+            (_: any, id: any) => cache[id],
         );
     });
 
@@ -268,13 +275,616 @@ describe("#useCachedEffect", () => {
                 );
                 fakeHandler.mockClear();
                 await act(() => response);
-                act(refetch);
+                act(() => {
+                    void refetch();
+                });
                 await act(() => response);
 
                 // Assert
                 expect(fakeHandler).toHaveBeenCalledTimes(1);
             },
         );
+
+        describe("refetch", () => {
+            /**
+             * Render the hook and wait for its initial request to settle.
+             *
+             * @param fakeHandler The handler for the hook to use.
+             * @param options Options for the hook.
+             * @returns The hook render result.
+             */
+            const renderSettledHook = async (
+                fakeHandler: () => Promise<string>,
+                options: Parameters<typeof useCachedEffect<string>>[2] = {},
+            ) => {
+                const hook = clientRenderHook(
+                    ({requestId}: {requestId: string}) =>
+                        useCachedEffect(requestId, fakeHandler, options),
+                    {initialProps: {requestId: "ID"}},
+                );
+                await act(async () => {
+                    await RequestFulfillment.Default.fulfill(
+                        `ID|${options.scope ?? "useCachedEffect"}`,
+                        {handler: fakeHandler},
+                    );
+                });
+                return hook;
+            };
+
+            it("should return a promise of the refetched result", async () => {
+                // Arrange
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockResolvedValueOnce("DATA2");
+                const {result} = await renderSettledHook(fakeHandler);
+
+                // Act
+                const refetched = await act(() => result.current[1]());
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.success("DATA2"));
+            });
+
+            it("should return a promise of an error result when the refetch fails", async () => {
+                // Arrange
+                const error = new Error("OH NO!");
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockRejectedValueOnce(error);
+                const {result} = await renderSettledHook(fakeHandler);
+
+                // Act
+                const refetched = await act(() => result.current[1]());
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.error(error));
+            });
+
+            it("should return the refetched result from the hook once rendered", async () => {
+                // Arrange
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockResolvedValueOnce("DATA2");
+                const {result} = await renderSettledHook(fakeHandler);
+
+                // Act
+                await act(() => result.current[1]());
+
+                // Assert
+                expect(result.current[0]).toStrictEqual(
+                    Status.success("DATA2"),
+                );
+            });
+
+            /**
+             * Let the current tick end.
+             *
+             * Refetches made in the same tick share a request, so tests
+             * that need separate requests have to let the tick end between
+             * them.
+             */
+            const endTick = () => act(() => Promise.resolve());
+
+            /**
+             * Make a handler whose requests are resolved by the test.
+             *
+             * @returns The handler, and a function for each request made so
+             * far, in the order they were made, that resolves that request.
+             */
+            const makeDeferredHandler = () => {
+                const resolvers: Array<(data: string) => void> = [];
+                const handler = rs.fn(
+                    () =>
+                        new Promise<string>((resolve) => {
+                            resolvers.push(resolve);
+                        }),
+                );
+                return {handler, resolvers};
+            };
+
+            it("should make a new request when one is already inflight", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const {result} = clientRenderHook(() =>
+                    useCachedEffect("ID", handler),
+                );
+                await act(async () => resolvers[0]("DATA1"));
+                act(() => {
+                    void result.current[1]();
+                });
+                await endTick();
+
+                // Act
+                act(() => {
+                    void result.current[1]();
+                });
+
+                // Assert
+                expect(handler).toHaveBeenCalledTimes(3);
+            });
+
+            it("should share one request between refetches made in the same tick", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const {result} = clientRenderHook(() =>
+                    useCachedEffect("ID", handler),
+                );
+                await act(async () => resolvers[0]("DATA1"));
+
+                // Act
+                act(() => {
+                    void result.current[1]();
+                    void result.current[1]();
+                });
+
+                // Assert
+                expect(handler).toHaveBeenCalledTimes(2);
+            });
+
+            it("should apply the result of each request when they end in the order they were made", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const onResultChanged = rs.fn();
+                const {result} = clientRenderHook(() =>
+                    useCachedEffect("ID", handler, {onResultChanged}),
+                );
+                await act(async () => resolvers[0]("DATA1"));
+                act(() => {
+                    void result.current[1]();
+                });
+                await endTick();
+                act(() => {
+                    void result.current[1]();
+                });
+
+                // Act
+                await act(async () => resolvers[1]("EARLIER"));
+                await act(async () => resolvers[2]("LATER"));
+
+                // Assert
+                expect(onResultChanged.mock.calls).toStrictEqual([
+                    [Status.success("DATA1")],
+                    [Status.success("EARLIER")],
+                    [Status.success("LATER")],
+                ]);
+            });
+
+            it("should not apply the result of a request that ends after a newer request", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const onResultChanged = rs.fn();
+                const {result} = clientRenderHook(() =>
+                    useCachedEffect("ID", handler, {onResultChanged}),
+                );
+                await act(async () => resolvers[0]("DATA1"));
+                act(() => {
+                    void result.current[1]();
+                });
+                await endTick();
+                act(() => {
+                    void result.current[1]();
+                });
+
+                // Act
+                await act(async () => resolvers[2]("LATER"));
+                await act(async () => resolvers[1]("EARLIER"));
+
+                // Assert
+                expect(onResultChanged.mock.calls).toStrictEqual([
+                    [Status.success("DATA1")],
+                    [Status.success("LATER")],
+                ]);
+            });
+
+            it("should return the result of the newest request when an older request ends after it", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const {result} = clientRenderHook(() =>
+                    useCachedEffect("ID", handler),
+                );
+                await act(async () => resolvers[0]("DATA1"));
+                act(() => {
+                    void result.current[1]();
+                });
+                await endTick();
+                act(() => {
+                    void result.current[1]();
+                });
+
+                // Act
+                await act(async () => resolvers[2]("LATER"));
+                await act(async () => resolvers[1]("EARLIER"));
+
+                // Assert
+                expect(result.current[0]).toStrictEqual(
+                    Status.success("LATER"),
+                );
+            });
+
+            it.each(allPoliciesBut(FetchPolicy.CacheOnly))(
+                "should give a hook the cached result when its request ends after a newer request from another hook for FetchPolicy.%s",
+                async (fetchPolicy: any) => {
+                    // Arrange
+                    const {handler, resolvers} = makeDeferredHandler();
+                    const older = clientRenderHook(() =>
+                        useCachedEffect("ID", handler, {fetchPolicy}),
+                    );
+                    await endTick();
+                    const newer = clientRenderHook(() =>
+                        useCachedEffect("ID", handler, {
+                            fetchPolicy: FetchPolicy.NetworkOnly,
+                        }),
+                    );
+                    act(() => {
+                        void newer.result.current[1]();
+                    });
+
+                    // Act
+                    await act(async () => resolvers[1]("NEWER"));
+                    await act(async () => resolvers[0]("OLDER"));
+
+                    // Assert
+                    expect(older.result.current[0]).toStrictEqual(
+                        Status.success("NEWER"),
+                    );
+                },
+            );
+
+            it("should call onResultChanged with the cached result when the request ends after a newer request from another hook", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const onResultChanged = rs.fn();
+                clientRenderHook(() =>
+                    useCachedEffect("ID", handler, {onResultChanged}),
+                );
+                await endTick();
+                const newer = clientRenderHook(() =>
+                    useCachedEffect("ID", handler, {
+                        fetchPolicy: FetchPolicy.NetworkOnly,
+                    }),
+                );
+                act(() => {
+                    void newer.result.current[1]();
+                });
+
+                // Act
+                await act(async () => resolvers[1]("NEWER"));
+                await act(async () => resolvers[0]("OLDER"));
+
+                // Assert
+                expect(onResultChanged.mock.calls).toStrictEqual([
+                    [Status.success("NEWER")],
+                ]);
+            });
+
+            it("should resolve an earlier refetch with the result of its own request", async () => {
+                // Arrange
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockResolvedValueOnce("STALE")
+                    .mockResolvedValueOnce("FRESH");
+                const {result} = await renderSettledHook(fakeHandler);
+
+                // Act
+                const refetched = await act(() => {
+                    const earlier = result.current[1]();
+                    void result.current[1]();
+                    return earlier;
+                });
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.success("STALE"));
+            });
+
+            it("should share one request between hooks that refetch one after another", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const first = clientRenderHook(() =>
+                    useCachedEffect("ID", handler),
+                );
+                const second = clientRenderHook(() =>
+                    useCachedEffect("ID", handler),
+                );
+                await act(async () => resolvers[0]("DATA1"));
+
+                // Act
+                act(() => {
+                    void first.result.current[1]();
+                    void second.result.current[1]();
+                });
+
+                // Assert
+                expect(handler).toHaveBeenCalledTimes(2);
+            });
+
+            it.each(["first", "second"] as const)(
+                "should return the refetched result from the %s of two hooks that share a refetch request",
+                async (which) => {
+                    // Arrange
+                    const {handler, resolvers} = makeDeferredHandler();
+                    const hooks = {
+                        first: clientRenderHook(() =>
+                            useCachedEffect("ID", handler),
+                        ),
+                        second: clientRenderHook(() =>
+                            useCachedEffect("ID", handler),
+                        ),
+                    };
+                    await act(async () => resolvers[0]("DATA1"));
+                    act(() => {
+                        void hooks.first.result.current[1]();
+                        void hooks.second.result.current[1]();
+                    });
+
+                    // Act
+                    await act(async () => resolvers[1]("DATA2"));
+
+                    // Assert
+                    expect(hooks[which].result.current[0]).toStrictEqual(
+                        Status.success("DATA2"),
+                    );
+                },
+            );
+
+            it.each(allPoliciesBut(FetchPolicy.CacheOnly))(
+                "should fetch again when a request ends after a newer request and the cache has since been cleared for FetchPolicy.%s",
+                async (fetchPolicy: any) => {
+                    // Arrange
+                    const {handler, resolvers} = makeDeferredHandler();
+                    const {result} = clientRenderHook(() =>
+                        useCachedEffect("ID", handler, {fetchPolicy}),
+                    );
+                    await act(async () => resolvers[0]("DATA1"));
+                    act(() => {
+                        void result.current[1]();
+                    });
+                    await endTick();
+                    act(() => {
+                        void result.current[1]();
+                    });
+                    await act(async () => resolvers[2]("LATER"));
+                    delete fakeCache["ID"];
+
+                    // Act
+                    await act(async () => resolvers[1]("EARLIER"));
+
+                    // Assert
+                    expect(handler).toHaveBeenCalledTimes(4);
+                },
+            );
+
+            it("should resolve with the refetched result when refetch is called from the effect of a child in strict mode", async () => {
+                // Arrange
+                const fakeHandler = rs.fn().mockResolvedValue("DATA");
+                const refetched: Array<Promise<unknown>> = [];
+                const Child = ({
+                    refetch,
+                }: {
+                    refetch: () => Promise<unknown>;
+                }) => {
+                    React.useEffect(() => {
+                        refetched.push(refetch());
+                    }, [refetch]);
+                    return null;
+                };
+                const Parent = () => {
+                    const [, refetch] = useCachedEffect("ID", fakeHandler);
+                    return <Child refetch={refetch} />;
+                };
+
+                // Act
+                render(
+                    <React.StrictMode>
+                        <Parent />
+                    </React.StrictMode>,
+                );
+                const result = await act(() => refetched.at(-1));
+
+                // Assert
+                expect(result).toStrictEqual(Status.success("DATA"));
+            });
+
+            it("should not abort the request when skip becomes true and a refetch is sharing the request the hook made", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const {result, rerender} = clientRenderHook(
+                    ({skip}: {skip: boolean}) =>
+                        useCachedEffect("ID", handler, {skip}),
+                    {initialProps: {skip: false}},
+                );
+                let promise: Promise<unknown> | undefined;
+                act(() => {
+                    promise = result.current[1]();
+                });
+                rerender({skip: true});
+
+                // Act
+                const refetched = await act(() => {
+                    resolvers[0]("DATA");
+                    return promise;
+                });
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.success("DATA"));
+            });
+
+            it("should resolve with an aborted result when the fetchPolicy changes", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const {result, rerender} = clientRenderHook(
+                    ({fetchPolicy}: {fetchPolicy: any}) =>
+                        useCachedEffect("ID", handler, {fetchPolicy}),
+                    {
+                        initialProps: {
+                            fetchPolicy: FetchPolicy.CacheBeforeNetwork,
+                        },
+                    },
+                );
+                await act(async () => resolvers[0]("DATA1"));
+                let promise: Promise<unknown> | undefined;
+                act(() => {
+                    promise = result.current[1]();
+                });
+
+                // Act
+                rerender({fetchPolicy: FetchPolicy.CacheAndNetwork});
+                const refetched = await act(() => promise);
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.aborted());
+            });
+
+            it("should return the initial result while a refetch made during the initial request is pending", async () => {
+                // Arrange
+                const {handler, resolvers} = makeDeferredHandler();
+                const {result} = clientRenderHook(() =>
+                    useCachedEffect("ID", handler),
+                );
+                await endTick();
+
+                // Act
+                act(() => {
+                    void result.current[1]();
+                });
+                await act(async () => resolvers[0]("DATA1"));
+
+                // Assert
+                expect(result.current[0]).toStrictEqual(
+                    Status.success("DATA1"),
+                );
+            });
+
+            it("should return a promise of an error result when the handler rejects with nothing", async () => {
+                // Arrange
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockRejectedValueOnce(undefined);
+                const {result} = await renderSettledHook(fakeHandler);
+
+                // Act
+                const refetched = await act(() => result.current[1]());
+
+                // Assert
+                expect(refetched).toHaveProperty("status", "error");
+            });
+
+            it("should return a promise of an error result when the handler throws", async () => {
+                // Arrange
+                const error = new Error("OH NO!");
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockImplementationOnce(() => {
+                        throw error;
+                    });
+                const {result} = await renderSettledHook(fakeHandler);
+
+                // Act
+                const refetched = await act(() => result.current[1]());
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.error(error));
+            });
+
+            it("should resolve with an aborted result when called with a function from before the requestId changed", async () => {
+                // Arrange
+                const fakeHandler = rs.fn().mockResolvedValue("DATA");
+                const {result, rerender} = await renderSettledHook(fakeHandler);
+                const staleRefetch = result.current[1];
+                rerender({requestId: "ID2"});
+
+                // Act
+                const refetched = await act(() => staleRefetch());
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.aborted());
+            });
+
+            it("should resolve with an aborted result when the hook unmounts", async () => {
+                // Arrange
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockReturnValueOnce(new Promise(() => {}));
+                const {result, unmount} = await renderSettledHook(fakeHandler);
+
+                // Act
+                let promise: Promise<unknown> | undefined;
+                act(() => {
+                    promise = result.current[1]();
+                });
+                unmount();
+                // The request never ends, so this only resolves if the hook
+                // gives up on it.
+                const refetched = await promise;
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.aborted());
+            });
+
+            it("should resolve with an aborted result when the requestId changes", async () => {
+                // Arrange
+                const fakeHandler = rs
+                    .fn()
+                    .mockResolvedValueOnce("DATA1")
+                    .mockReturnValueOnce(new Promise(() => {}))
+                    .mockReturnValue(new Promise(() => {}));
+                const {result, rerender} = await renderSettledHook(fakeHandler);
+
+                // Act
+                let promise: Promise<unknown> | undefined;
+                act(() => {
+                    promise = result.current[1]();
+                });
+                rerender({requestId: "ID2"});
+                // The request never ends, so this only resolves if the hook
+                // gives up on it.
+                const refetched = await promise;
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.aborted());
+            });
+
+            it("should not abort an inflight refetch when skip becomes true", async () => {
+                // Arrange
+                let resolveInitial: (value: string) => void = () => {};
+                const fakeHandler = rs
+                    .fn()
+                    .mockReturnValueOnce(
+                        new Promise<string>((resolve) => {
+                            resolveInitial = resolve;
+                        }),
+                    )
+                    .mockResolvedValueOnce("DATA2");
+                // The initial request is still inflight when we refetch, so
+                // that the hook's own fetch is what skip cancels.
+                const {result, rerender} = clientRenderHook(
+                    ({skip}: {skip: boolean}) =>
+                        useCachedEffect("ID", fakeHandler, {skip}),
+                    {initialProps: {skip: false}},
+                );
+
+                // Act
+                await endTick();
+                let promise: Promise<unknown> | undefined;
+                act(() => {
+                    promise = result.current[1]();
+                });
+                rerender({skip: true});
+                const refetched = await act(() => {
+                    resolveInitial("DATA1");
+                    return promise;
+                });
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.success("DATA2"));
+            });
+        });
 
         it("should throw with FetchPolicy.CacheOnly", () => {
             // Arrange
@@ -774,10 +1384,18 @@ describe("#useCachedEffect", () => {
                         fetchPolicy,
                     }),
                 );
-                act(refetch);
-                act(refetch);
-                act(refetch);
-                act(refetch);
+                act(() => {
+                    void refetch();
+                });
+                act(() => {
+                    void refetch();
+                });
+                act(() => {
+                    void refetch();
+                });
+                act(() => {
+                    void refetch();
+                });
                 await act(() => response);
 
                 // Assert

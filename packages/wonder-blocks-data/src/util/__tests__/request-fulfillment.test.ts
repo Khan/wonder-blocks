@@ -158,6 +158,242 @@ describe("RequestFulfillment", () => {
         });
     });
 
+    describe("#fulfill with the fresh option", () => {
+        it("should make a new request when there is no inflight request", () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs.fn(() => Promise.resolve("DATA"));
+
+            // Act
+            void requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+
+            // Assert
+            expect(fakeRequestHandler).toHaveBeenCalledTimes(1);
+        });
+
+        it("should make a new request when the inflight request started in an earlier tick", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs.fn(
+                () => new Promise<string>(() => {}),
+            );
+            const inflight = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+            await Promise.resolve();
+
+            // Act
+            const result = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+
+            // Assert
+            expect(result).not.toBe(inflight);
+        });
+
+        it("should share the inflight request when it started in the same tick", () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs.fn(
+                () => new Promise<string>(() => {}),
+            );
+            const inflight = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+
+            // Act
+            const result = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+
+            // Assert
+            expect(result).toBe(inflight);
+        });
+
+        it("should not share a request for a different ID that started in the same tick", () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs.fn(
+                () => new Promise<string>(() => {}),
+            );
+            void requestFulfillment.fulfill("ID1", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+
+            // Act
+            void requestFulfillment.fulfill("ID2", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+
+            // Assert
+            expect(fakeRequestHandler).toHaveBeenCalledTimes(2);
+        });
+
+        it("should share the new request with later calls that do not use the option", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs.fn(
+                () => new Promise<string>(() => {}),
+            );
+            void requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+            await Promise.resolve();
+            const fresh = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+
+            // Act
+            const result = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toBe(fresh);
+        });
+
+        it("should keep sharing the new request once the request it replaced ends", async () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+            const fakeRequestHandler = rs
+                .fn()
+                .mockResolvedValueOnce("OLDER")
+                .mockReturnValueOnce(new Promise<string>(() => {}));
+            const older = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+            await Promise.resolve();
+            const fresh = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+                fresh: true,
+            });
+            await older;
+
+            // Act
+            const result = requestFulfillment.fulfill("ID", {
+                handler: fakeRequestHandler,
+            });
+
+            // Assert
+            expect(result).toBe(fresh);
+        });
+    });
+
+    describe("#claimResult", () => {
+        /**
+         * Make two requests for the same ID, in separate ticks.
+         *
+         * @returns The fulfillment, and the two requests in the order they
+         * were made.
+         */
+        const makeTwoRequests = async () => {
+            const requestFulfillment = new RequestFulfillment();
+            const handler = () => new Promise<string>(() => {});
+            const older = requestFulfillment.fulfill("ID", {handler});
+            await Promise.resolve();
+            const newer = requestFulfillment.fulfill("ID", {
+                handler,
+                fresh: true,
+            });
+            return {requestFulfillment, older, newer};
+        };
+
+        it("should return true for the first request to be claimed", async () => {
+            // Arrange
+            const {requestFulfillment, older} = await makeTwoRequests();
+
+            // Act
+            const result = requestFulfillment.claimResult("ID", older);
+
+            // Assert
+            expect(result).toBe(true);
+        });
+
+        it("should return true for a request that is newer than the last one claimed", async () => {
+            // Arrange
+            const {requestFulfillment, older, newer} = await makeTwoRequests();
+            requestFulfillment.claimResult("ID", older);
+
+            // Act
+            const result = requestFulfillment.claimResult("ID", newer);
+
+            // Assert
+            expect(result).toBe(true);
+        });
+
+        it("should return false for a request that is older than the last one claimed", async () => {
+            // Arrange
+            const {requestFulfillment, older, newer} = await makeTwoRequests();
+            requestFulfillment.claimResult("ID", newer);
+
+            // Act
+            const result = requestFulfillment.claimResult("ID", older);
+
+            // Assert
+            expect(result).toBe(false);
+        });
+
+        it("should return true for a request that has already been claimed", async () => {
+            // Arrange
+            const {requestFulfillment, newer} = await makeTwoRequests();
+            requestFulfillment.claimResult("ID", newer);
+
+            // Act
+            const result = requestFulfillment.claimResult("ID", newer);
+
+            // Assert
+            expect(result).toBe(true);
+        });
+
+        it("should return true for an older request with a different ID", async () => {
+            // Arrange
+            const {requestFulfillment, older, newer} = await makeTwoRequests();
+            requestFulfillment.claimResult("ID", newer);
+
+            // Act
+            const result = requestFulfillment.claimResult("OTHER_ID", older);
+
+            // Assert
+            expect(result).toBe(true);
+        });
+
+        it("should return false for an older request after all requests are aborted", async () => {
+            // Arrange
+            const {requestFulfillment, older, newer} = await makeTwoRequests();
+            requestFulfillment.claimResult("ID", newer);
+            requestFulfillment.abortAll();
+
+            // Act
+            const result = requestFulfillment.claimResult("ID", older);
+
+            // Assert
+            expect(result).toBe(false);
+        });
+
+        it("should return true for a promise that is not one of its requests", () => {
+            // Arrange
+            const requestFulfillment = new RequestFulfillment();
+
+            // Act
+            const result = requestFulfillment.claimResult(
+                "ID",
+                Promise.resolve({status: "success", data: "DATA"}),
+            );
+
+            // Assert
+            expect(result).toBe(true);
+        });
+    });
+
     describe("#abort", () => {
         it("should delete the given request from the inflight requests", () => {
             // Arrange
