@@ -170,7 +170,17 @@ const parameters: Preview["parameters"] = {
 const withThemeSwitcher: Decorator = (Story, {globals: {theme}}) => {
     // Keep track of the theme locally so we can re-render the story after the
     // attribute is updated.
-    const [localTheme, setLocalTheme] = React.useState(null);
+    // NOTE: The state starts with the current theme (and the attribute is set
+    // before the first render) so the `key` below only changes when the theme
+    // is switched. Starting from `null` would remount every story right after
+    // it loads, which races with the story's `play` function (e.g. the
+    // function clicks an element that is then replaced by the remount).
+    const [localTheme, setLocalTheme] = React.useState(() => {
+        if (theme) {
+            document.body.setAttribute(THEME_DATA_ATTRIBUTE, theme);
+        }
+        return theme;
+    });
     React.useEffect(() => {
         if (theme) {
             // Switch the body class based on the theme.
@@ -427,11 +437,9 @@ const preview: Preview = {
         // (`pnpm test:storybook`) can be run once per theme. Each run
         // re-renders every story under the given theme so axe's
         // color-contrast and any theme-specific markup are audited correctly.
-        // When unset (local runs and the Storybook UI), no initial theme is
-        // set, which is equivalent to the "default" theme.
-        ...(import.meta.env.VITE_WB_THEME
-            ? {theme: import.meta.env.VITE_WB_THEME}
-            : {}),
+        // When unset (local runs and the Storybook UI), the site uses the
+        // "thunderblocks" theme by default.
+        theme: import.meta.env.VITE_WB_THEME || "thunderblocks",
     },
 };
 
