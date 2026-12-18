@@ -65,12 +65,10 @@ export class RequestFulfillment {
             handled = Promise.reject(error);
         }
         const request = handled
-            .then(
-                (data: TData): Result<TData> => ({
-                    status: "success",
-                    data,
-                }),
-            )
+            .then((data: TData): Result<TData> => ({
+                status: "success",
+                data,
+            }))
             .catch((error?: string | Error | null): Result<TData> => {
                 const actualError =
                     typeof error === "string" || error == null

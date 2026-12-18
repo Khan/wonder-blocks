@@ -21,7 +21,8 @@ addons.setConfig({
 addons.register("theme", (api) => {
     api.on("globalsUpdated", ({globals}) => {
         const {theme} = globals;
-        const storybookTheme = theme === "syl-dark" ? wonderBlocksDarkTheme : wonderBlocksTheme;
+        const storybookTheme =
+            theme === "syl-dark" ? wonderBlocksDarkTheme : wonderBlocksTheme;
         addons.setConfig({theme: storybookTheme});
     });
 });
