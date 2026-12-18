@@ -6,6 +6,7 @@ import path from "node:path";
 import themeDefault from "../theme/default";
 import themeThunderblocks from "../theme/thunderblocks";
 import themeSylDark from "../theme/syl-dark";
+import themeLofi from "../theme/lofi";
 import {graphicsPalette} from "../theme/semantic/internal/primitive-color-thunderblocks";
 import {breakpoint} from "../tokens/media-queries";
 import {CSS_VAR_PREFIX} from "../util/constants";
@@ -20,6 +21,7 @@ const themes: ReadonlyArray<{
     {id: "default", label: "Default", theme: themeDefault},
     {id: "thunderblocks", label: "Thunderblocks", theme: themeThunderblocks},
     {id: "syl-dark", label: "Syl Dark", theme: themeSylDark},
+    {id: "lofi", label: "LoFi", theme: themeLofi},
 ];
 
 export function flattenToMap(

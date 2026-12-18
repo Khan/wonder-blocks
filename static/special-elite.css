@@ -1,0 +1,14 @@
+/*
+ * Special Elite is used by the LoFi theme.
+ * Source: https://github.com/google/fonts/tree/main/apache/specialelite
+ * License: Apache 2.0 (see fonts/special-elite/LICENSE.txt)
+ *
+ * NOTE: Special Elite only ships a regular (400) weight.
+ */
+@font-face {
+    font-display: swap;
+    font-family: "Special Elite";
+    font-style: normal;
+    font-weight: 400;
+    src: url("fonts/special-elite/SpecialElite-Regular.woff2") format("woff2");
+}

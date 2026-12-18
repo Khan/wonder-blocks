@@ -380,6 +380,11 @@ const preview: Preview = {
                         icon: "moon",
                         title: "Shape Your Learning - Dark (syl-dark)",
                     },
+                    {
+                        value: "lofi",
+                        icon: "edit",
+                        title: "LoFi (lofi)",
+                    },
                 ],
                 // Change title based on selected value
                 dynamicTitle: true,
