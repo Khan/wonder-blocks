@@ -81,22 +81,9 @@ type CachedEffectOptions<TData extends ValidCacheData> = {
     scope?: string;
 };
 
-type PendingRequest<TData extends ValidCacheData> = {
+type InflightRequest<TData extends ValidCacheData> = {
+    requestId: string;
     request: Promise<Result<TData>>;
-    /**
-     * Resolves once this hook has finished with the request.
-     *
-     * This is the request's result once the hook has dealt with it, or an
-     * aborted result if the hook stopped caring about the request.
-     */
-    outcome: Promise<Result<TData>>;
-    /**
-     * Whether the request was started by an explicit refetch.
-     */
-    explicit: boolean;
-    /**
-     * Stop this hook from using the result of the request.
-     */
     cancel(): void;
 };
 
@@ -116,22 +103,7 @@ const DefaultScope = "useCachedEffect";
  * in-flight request, and subsequent renders will grab from the cache.
  *
  * Once the request has been tried once and a non-loading response has been
- * cached, the request will not be made again, unless the returned refetch
- * function is called.
- *
- * The refetch function always makes a request that starts after it is called,
- * so its data is never older than the call. If a request is already inflight,
- * the new one starts once that ends. The promise it returns resolves with the
- * result of that request, once the result is cached and the hook has asked for
- * a re-render (or called `onResultChanged`). A later call to refetch does not
- * change what an earlier call resolves with. It never rejects: a failed request
- * resolves with an error result. It resolves with an aborted result if the
- * hook stops caring about the request first (the `requestId` or `fetchPolicy`
- * changes, or the component unmounts).
- *
- * @returns The current result, and a function to refetch it.
- * @throws {DataError} From the refetch function, if the fetch policy is
- * `FetchPolicy.CacheOnly`.
+ * cached, the request will not executed made again.
  */
 export const useCachedEffect = <TData extends ValidCacheData>(
     requestId: string,
@@ -139,7 +111,7 @@ export const useCachedEffect = <TData extends ValidCacheData>(
     options: CachedEffectOptions<TData> = {} as Partial<
         CachedEffectOptions<TData>
     >,
-): [Result<TData>, () => Promise<Result<TData>>] => {
+): [Result<TData>, () => void] => {
     const {
         fetchPolicy = FetchPolicy.CacheBeforeNetwork,
         skip: hardSkip = false,
@@ -175,56 +147,23 @@ export const useCachedEffect = <TData extends ValidCacheData>(
     // So we need somewhere else to store the network value.
     const networkResultRef = React.useRef<Result<TData> | null>();
 
-    // The requests we are waiting on. There can be more than one when a
-    // refetch is waiting for an inflight request to end.
-    const pendingRequestsRef = React.useRef(new Set<PendingRequest<TData>>());
-    // The most recently made of those requests.
-    const currentRequestRef = React.useRef<PendingRequest<TData> | null>(null);
-    // Identifies the fetch functions that are current, so that ones held
-    // from an earlier render cannot affect this one.
-    const fetchGenerationRef = React.useRef<unknown>(null);
-    const isUnmountedRef = React.useRef(false);
-
-    // Set up the functions that will do the fetching.
-    const [fetchRequest, refetch] = React.useMemo(() => {
+    // Set up the function that will do the fetching.
+    const currentRequestRef = React.useRef<InflightRequest<TData> | null>();
+    const fetchRequest = React.useMemo(() => {
         // We aren't using useCallback here because we need to make sure that
         // if we are rememo-izing, we cancel any inflight request for the old
         // callback.
-        [...pendingRequestsRef.current].forEach((pending) => pending.cancel());
+        currentRequestRef.current?.cancel();
+        currentRequestRef.current = null;
         networkResultRef.current = null;
 
-        const generation = {};
-        fetchGenerationRef.current = generation;
-
-        // Requests are numbered so that an older result can never replace a
-        // newer one, whatever order they arrive in.
-        let lastSequence = 0;
-        let lastAppliedSequence = 0;
-
-        const fetchFn = (explicit: boolean): Promise<Result<TData>> => {
+        const fetchFn = () => {
             if (fetchPolicy === FetchPolicy.CacheOnly) {
                 throw new DataError(
                     "Cannot fetch with CacheOnly policy",
                     DataErrors.NotAllowed,
                 );
             }
-
-            if (
-                fetchGenerationRef.current !== generation ||
-                (explicit && isUnmountedRef.current)
-            ) {
-                // This function is from before the request changed, or the
-                // component has unmounted; the hook no longer cares.
-                return Promise.resolve(Status.aborted<TData>());
-            }
-
-            const currentRequest = currentRequestRef.current;
-            if (!explicit && currentRequest != null) {
-                // We are already waiting on a request, and it is at least as
-                // recent as the one we would share here, so stick with it.
-                return currentRequest.outcome;
-            }
-
             // We use our request fulfillment here so that in-flight
             // requests are shared. In order to ensure that we don't share
             // in-flight requests for different scopes, we add the scope to the
@@ -235,119 +174,72 @@ export const useCachedEffect = <TData extends ValidCacheData>(
             // stories.
             // Since this only occurs here, nothing else will care about this
             // change except the request tracking.
-            const fulfillmentId = `${requestId}|${scope}`;
-            const fulfillOptions = {handler: interceptedHandler};
-            // An explicit refetch means the caller has reason to think the
-            // data has changed, so an inflight request may be stale. In that
-            // case, we need a request that starts after this call.
-            const request = explicit
-                ? RequestFulfillment.Default.refulfill(
-                      fulfillmentId,
-                      fulfillOptions,
-                  )
-                : RequestFulfillment.Default.fulfill(
-                      fulfillmentId,
-                      fulfillOptions,
-                  );
+            const request = RequestFulfillment.Default.fulfill(
+                `${requestId}|${scope}`,
+                {
+                    handler: interceptedHandler,
+                },
+            );
 
-            if (request === currentRequest?.request) {
-                // We're already waiting on this request, so do nothing.
-                return currentRequest.outcome;
+            if (request === currentRequestRef.current?.request) {
+                // The request inflight is the same, so do nothing.
+                // NOTE: Perhaps if invoked via a refetch, we will want to
+                // override this behavior and force a new request?
+                return;
             }
 
             // Clear the last network result.
             networkResultRef.current = null;
 
-            const sequence = ++lastSequence;
-            let resolveOutcome: (outcome: Result<TData>) => void = () => {};
-            const outcome = new Promise<Result<TData>>((resolve) => {
-                resolveOutcome = resolve;
-            });
+            // Cancel the previous request.
+            currentRequestRef.current?.cancel();
 
             // TODO(somewhatabstract, FEI-4276):
             // Until our RequestFulfillment API supports cancelling/aborting, we
             // will have to do it.
             let cancel = false;
 
-            const pending: PendingRequest<TData> = {
-                request,
-                outcome,
-                explicit,
-                cancel() {
-                    cancel = true;
-                    stopTracking();
-                    // We resolve now rather than when the request ends, so
-                    // that nothing is left waiting on a request we have
-                    // given up on.
-                    resolveOutcome(Status.aborted<TData>());
-                    RequestFulfillment.Default.abort(requestId);
-                },
-            };
-            const stopTracking = () => {
-                pendingRequestsRef.current.delete(pending);
-                if (currentRequestRef.current === pending) {
-                    currentRequestRef.current = null;
-                }
-            };
-
-            const applyResult = (result: Result<TData>) => {
-                try {
-                    if (sequence > lastAppliedSequence) {
-                        lastAppliedSequence = sequence;
-
-                        // Now we need to update the cache and notify or force
-                        // a rerender.
-                        setMostRecentResult(result);
-                        networkResultRef.current = result;
-
-                        const onResultChanged = onResultChangedRef.current;
-                        if (onResultChanged != null) {
-                            // If we have a callback, call it to let our caller
-                            // know we got a result.
-                            onResultChanged(result);
-                        } else {
-                            // If there's no callback, and this is using cache
-                            // in some capacity, just force a rerender.
-                            forceUpdate();
-                        }
-                    }
-                } finally {
-                    // Anything awaiting this request gets its result, even
-                    // if a newer result was applied first. Callers get what
-                    // they asked for; only the cache has to be the newest.
-                    resolveOutcome(result);
-                }
-            };
-
             // NOTE: Our request fulfillment handles the error cases here.
             // Catching shouldn't serve a purpose.
             // eslint-disable-next-line promise/catch-or-return
             request.then((result) => {
+                currentRequestRef.current = null;
                 if (cancel) {
                     // We don't modify our result if the request was cancelled
                     // as it means that this hook no longer cares about that old
                     // request.
-                    return null;
+                    return;
                 }
-                stopTracking();
-                applyResult(result);
-                return null;
+
+                // Now we need to update the cache and notify or force a rerender.
+                setMostRecentResult(result);
+                networkResultRef.current = result;
+
+                const onResultChanged = onResultChangedRef.current;
+                if (onResultChanged != null) {
+                    // If we have a callback, call it to let our caller know we
+                    // got a result.
+                    onResultChanged(result);
+                } else {
+                    // If there's no callback, and this is using cache in some
+                    // capacity, just force a rerender.
+                    forceUpdate();
+                }
+                return; // Shut up eslint always-return rule.
             });
 
-            pendingRequestsRef.current.add(pending);
-            currentRequestRef.current = pending;
-            return outcome;
+            currentRequestRef.current = {
+                requestId,
+                request,
+                cancel() {
+                    cancel = true;
+                    RequestFulfillment.Default.abort(requestId);
+                },
+            };
         };
 
-        // Now we can return the new fetch functions; one for the hook to
-        // use, and one for callers to trigger an explicit refetch.
-        return [
-            () => {
-                // The outcome never rejects, and the hook has no use for it.
-                void fetchFn(false);
-            },
-            () => fetchFn(true),
-        ] as const;
+        // Now we can return the new fetch function.
+        return fetchFn;
 
         // We deliberately ignore the handler here because we want folks to use
         // interceptor functions inline in props for simplicity. This is OK
@@ -389,26 +281,11 @@ export const useCachedEffect = <TData extends ValidCacheData>(
             return;
         }
         fetchRequest();
-        const pendingRequests = pendingRequestsRef.current;
         return () => {
-            // An explicit refetch was asked for by the caller rather than by
-            // this effect, so it is not ours to cancel.
-            [...pendingRequests]
-                .filter((pending) => !pending.explicit)
-                .forEach((pending) => pending.cancel());
+            currentRequestRef.current?.cancel();
+            currentRequestRef.current = null;
         };
     }, [shouldFetch, fetchRequest]);
-
-    // Nothing should update once we have unmounted, so cancel whatever is
-    // still inflight, including explicit refetches.
-    React.useEffect(() => {
-        isUnmountedRef.current = false;
-        const pendingRequests = pendingRequestsRef.current;
-        return () => {
-            isUnmountedRef.current = true;
-            [...pendingRequests].forEach((pending) => pending.cancel());
-        };
-    }, []);
 
     // We track the last result we returned in order to support the
     // "retainResultOnChange" option. To begin, the last result is no-data.
@@ -436,5 +313,5 @@ export const useCachedEffect = <TData extends ValidCacheData>(
     lastResultAgnosticOfIdRef.current = result;
 
     // We return the result and a function for triggering a refetch.
-    return [result, refetch];
+    return [result, fetchRequest];
 };

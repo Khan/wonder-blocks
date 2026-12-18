@@ -9,36 +9,12 @@ function useCachedEffect<TData: ValidCacheData>(
     requestId: string,
     handler: () => Promise<TData>,
     options?: CachedEffectOptions<TData>,
-): [Result<TData>, () => Promise<Result<TData>>];
+): [Result<TData>, () => void];
 ```
 
 This hook invokes the given handler and caches the result using the <a href="./?path=/docs/packages-data-exports-usesharedcache--docs">`useSharedCache`</a> hook. The `requestId` is used to both identify inflight requests that can be shared, and to identify the cached value to use.
 
-The hook returns an array containing the current state of the request (including data or error if the request has been fulfilled), and a function that can be used to `refetch` that request on demand.
-
-## Refetching
-
-Call `refetch` when you have reason to think the data has changed, such as after a mutation. It always makes a request that starts after the call, so the data it fetches is never older than the call. If a request for the given `requestId` is already inflight, the new request starts once that one ends, and calls made while waiting share that one new request. The hook still updates with the result of the inflight request when it ends, and then again with the result of the new one.
-
-`refetch` returns a promise that you can await to know when the refetch is done. The promise resolves with the result of the request that the call made, once that result is cached and the hook has asked for a re-render (or called `onResultChanged`). The component may not have rendered again when your code continues, so use the result the promise gives you rather than the one the hook returned earlier. If you call `refetch` again before an earlier call has resolved, each promise resolves with the result of its own request; a later call does not delay an earlier one. Calls made while the same request is waiting to start share that request. The hook's own result and the cache always keep the newest result.
-
-```ts
-const [result, refetch] = useCachedEffect("my-request", fetchMyData);
-
-const handleSave = async () => {
-    await saveMyData();
-    const refetched = await refetch();
-    if (refetched.status === "success") {
-        closeTheModal();
-    }
-};
-```
-
-The promise never rejects. A request that fails resolves with an `error` result, just as the hook returns it. The promise resolves with an `aborted` result, without waiting for the request to end, when the hook stops caring about the request: the `requestId` or `fetchPolicy` changes, or the component unmounts. Calling a `refetch` function from before such a change, or after the component unmounts, also gives an `aborted` result and makes no request. A refetch that is inflight when `skip` becomes `true` still completes.
-
-With `FetchPolicy.CacheOnly`, there is nothing to fetch, so calling `refetch` throws.
-
-## Options
+The hook returns an array containing the current state of the request (including data or error if the request has been fulfilled), and a function that can be used to `refetch` that request on demand. Calling `refetch` while an inflight request is in progress for the given `requestId` will be a no-op.
 
 The behavior of the hook can be modified with the options.
 
