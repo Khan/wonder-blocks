@@ -29,9 +29,9 @@ pnpm lint
 
 You should see ESLint errors in the example files.
 
-> **Note:** The demo directory is listed in the repo's `.eslintignore`, so lint
-> errors in these files will **not** appear in your IDE and will **not** fail
-> the root's `pnpm lint` script or the pre-push hook. This is intentional — the
+> **Note:** The demo directory is listed in `ignorePatterns` in the repo's
+> `.oxlintrc.json`, so lint errors in these files will **not** appear in your
+> IDE and will **not** fail the root's `pnpm lint` script or the pre-push hook. This is intentional — the
 > demo files are meant to contain invalid code to verify rule output. To see the
 > errors, run `pnpm lint` from within this directory directly (step 3 above).
 

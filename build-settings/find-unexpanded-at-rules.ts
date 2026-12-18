@@ -1,4 +1,4 @@
-import postcss from "postcss";
+import {parse} from "postcss";
 
 /**
  * At-rules that the PostCSS pipeline in `postcss.config.cjs` resolves at build
@@ -38,7 +38,7 @@ export const findUnexpandedAtRules = (
     from?: string,
 ): Array<UnexpandedAtRule> => {
     const found: Array<UnexpandedAtRule> = [];
-    postcss.parse(css, {from}).walkAtRules((atRule) => {
+    parse(css, {from}).walkAtRules((atRule) => {
         if (DISALLOWED_AT_RULES.has(atRule.name)) {
             found.push({
                 name: atRule.name,

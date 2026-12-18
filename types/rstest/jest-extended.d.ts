@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-empty-interface */
-/* eslint-disable jsdoc/valid-types */
+/* eslint-disable jsdoc-js/valid-types */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**
