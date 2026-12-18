@@ -274,11 +274,16 @@ export const StartAndEndIcons: StoryComponentType = {
  * recommended to use inline links within paragraphs and sentences.
  */
 export const Inline: StoryComponentType = {
-    render: () => (
-        // NOTE: The `<br />` in the external link makes it wrap between
-        // "external" and "link" in every theme. Its fonts have different widths,
-        // so a width alone can't place the line break there.
-        <BodyText style={{width: 600}}>
+    render: (args, {globals}) => (
+        <BodyText
+            style={{
+                // Wraps the external link between "external" and "link". The
+                // themes use fonts with different widths (Lato in "default",
+                // Plus Jakarta Sans in the others), so each needs its own
+                // width for the line to break there.
+                width: globals.theme === "default" ? 536 : 564,
+            }}
+        >
             This is an inline{" "}
             <Link href="#link" inline={true}>
                 regular link
@@ -289,8 +294,7 @@ export const Inline: StoryComponentType = {
                 inline={true}
                 target="_blank"
             >
-                external <br />
-                link
+                external link
             </Link>
             .
         </BodyText>
