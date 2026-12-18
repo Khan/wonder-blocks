@@ -1,5 +1,11 @@
 # @khanacademy/eslint-plugin-wonder-blocks
 
+## 2.2.1
+
+### Patch Changes
+
+- 04b4f29: Exclude the `scripts` directory and `CONTRIBUTING.md` from the published package
+
 ## 2.2.0
 
 ### Minor Changes
