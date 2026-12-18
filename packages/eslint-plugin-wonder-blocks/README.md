@@ -103,6 +103,7 @@ The following shows what rules are enabled in each config:
 | [`no-raw-checkbox-input`](docs/no-raw-checkbox-input.md)| | |✅|
 | [`no-raw-heading`](docs/no-raw-heading.md)| | |✅|
 | [`no-raw-link`](docs/no-raw-link.md)| | |✅|
+| [`no-raw-paragraph`](docs/no-raw-paragraph.md)| | |✅|
 | [`no-raw-radio-input`](docs/no-raw-radio-input.md)| | |✅|
 | [`no-raw-search-input`](docs/no-raw-search-input.md)| | |✅|
 | [`no-raw-select`](docs/no-raw-select.md)| | |✅|

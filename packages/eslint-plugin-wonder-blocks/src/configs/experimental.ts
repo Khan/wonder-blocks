@@ -30,5 +30,6 @@ export default {
         "@khanacademy/wonder-blocks/no-raw-switch": "error",
         "@khanacademy/wonder-blocks/no-deprecated-wb-token": "error",
         "@khanacademy/wonder-blocks/no-raw-heading": "error",
+        "@khanacademy/wonder-blocks/no-raw-paragraph": "error",
     },
 };
