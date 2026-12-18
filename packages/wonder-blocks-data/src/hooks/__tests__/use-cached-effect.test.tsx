@@ -371,7 +371,7 @@ describe("#useCachedEffect", () => {
                 expect(refetched).toStrictEqual(Status.success("FRESH"));
             });
 
-            it("should resolve an earlier refetch with the most recent result", async () => {
+            it("should resolve an earlier refetch with the result of its own request", async () => {
                 // Arrange
                 const fakeHandler = rs
                     .fn()
@@ -388,7 +388,29 @@ describe("#useCachedEffect", () => {
                 });
 
                 // Assert
-                expect(refetched).toStrictEqual(Status.success("FRESH"));
+                expect(refetched).toStrictEqual(Status.success("STALE"));
+            });
+
+            it("should resolve a refetch when another refetch is made during every request", async () => {
+                // Arrange
+                const fakeHandler = rs.fn().mockResolvedValueOnce("DATA1");
+                const {result} = await renderSettledHook(fakeHandler);
+                // Each refetch request makes another refetch before it ends,
+                // so there is always a newer request waiting.
+                let count = 0;
+                fakeHandler.mockImplementation(async () => {
+                    const data = `REFETCH${++count}`;
+                    if (count < 5) {
+                        void result.current[1]();
+                    }
+                    return data;
+                });
+
+                // Act
+                const refetched = await act(() => result.current[1]());
+
+                // Assert
+                expect(refetched).toStrictEqual(Status.success("REFETCH1"));
             });
 
             it("should apply the result of the request that was inflight when refetch was called", async () => {

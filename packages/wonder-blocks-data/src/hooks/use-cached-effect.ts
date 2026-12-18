@@ -86,21 +86,14 @@ type PendingRequest<TData extends ValidCacheData> = {
     /**
      * Resolves once this hook has finished with the request.
      *
-     * This is the request's result once the hook has applied it, the outcome
-     * of a newer request if one was made in the meantime, or an aborted
-     * result if the hook stopped caring about the request.
+     * This is the request's result once the hook has dealt with it, or an
+     * aborted result if the hook stopped caring about the request.
      */
     outcome: Promise<Result<TData>>;
     /**
      * Whether the request was started by an explicit refetch.
      */
     explicit: boolean;
-    /**
-     * Point anything that awaits this request at a newer one.
-     *
-     * @param newerOutcome The outcome of the newer request.
-     */
-    supersede(newerOutcome: Promise<Result<TData>>): void;
     /**
      * Stop this hook from using the result of the request.
      */
@@ -129,8 +122,9 @@ const DefaultScope = "useCachedEffect";
  * The refetch function always makes a request that starts after it is called,
  * so its data is never older than the call. If a request is already inflight,
  * the new one starts once that ends. The promise it returns resolves with the
- * most recent result once that result is cached and the hook has asked for a
- * re-render (or called `onResultChanged`). It never rejects: a failed request
+ * result of that request, once the result is cached and the hook has asked for
+ * a re-render (or called `onResultChanged`). A later call to refetch does not
+ * change what an earlier call resolves with. It never rejects: a failed request
  * resolves with an error result. It resolves with an aborted result if the
  * hook stops caring about the request first (the `requestId` or `fetchPolicy`
  * changes, or the component unmounts).
@@ -265,13 +259,10 @@ export const useCachedEffect = <TData extends ValidCacheData>(
             networkResultRef.current = null;
 
             const sequence = ++lastSequence;
-            let resolveOutcome: (
-                outcome: Result<TData> | Promise<Result<TData>>,
-            ) => void = () => {};
+            let resolveOutcome: (outcome: Result<TData>) => void = () => {};
             const outcome = new Promise<Result<TData>>((resolve) => {
                 resolveOutcome = resolve;
             });
-            let newerOutcome: Promise<Result<TData>> | undefined;
 
             // TODO(somewhatabstract, FEI-4276):
             // Until our RequestFulfillment API supports cancelling/aborting, we
@@ -282,16 +273,13 @@ export const useCachedEffect = <TData extends ValidCacheData>(
                 request,
                 outcome,
                 explicit,
-                supersede(newer) {
-                    newerOutcome = newer;
-                },
                 cancel() {
                     cancel = true;
                     stopTracking();
                     // We resolve now rather than when the request ends, so
                     // that nothing is left waiting on a request we have
                     // given up on.
-                    resolveOutcome(newerOutcome ?? Status.aborted<TData>());
+                    resolveOutcome(Status.aborted<TData>());
                     RequestFulfillment.Default.abort(requestId);
                 },
             };
@@ -324,9 +312,10 @@ export const useCachedEffect = <TData extends ValidCacheData>(
                         }
                     }
                 } finally {
-                    // Anything awaiting this request gets the outcome of the
-                    // newest request, so that it sees the most recent result.
-                    resolveOutcome(newerOutcome ?? result);
+                    // Anything awaiting this request gets its result, even
+                    // if a newer result was applied first. Callers get what
+                    // they asked for; only the cache has to be the newest.
+                    resolveOutcome(result);
                 }
             };
 
@@ -344,11 +333,6 @@ export const useCachedEffect = <TData extends ValidCacheData>(
                 applyResult(result);
                 return null;
             });
-
-            // We still apply the result of the request we were waiting on,
-            // as it is the best data we have until this one ends, but
-            // anything that awaits it should get the result of this one.
-            currentRequest?.supersede(outcome);
 
             pendingRequestsRef.current.add(pending);
             currentRequestRef.current = pending;
