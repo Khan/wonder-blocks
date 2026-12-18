@@ -40,7 +40,7 @@ const handleSave = async () => {
 
 The promise never rejects. A request that fails resolves with an `error` result, just as the hook returns it. The promise resolves with an `aborted` result, without waiting for the request to end, when the hook stops caring about the request: the `requestId` or `fetchPolicy` changes, or the component unmounts. Calling a `refetch` function from before the `requestId` or `fetchPolicy` changed also gives an `aborted` result and makes no request. A refetch that is inflight when `skip` becomes `true` still completes.
 
-With `FetchPolicy.CacheOnly`, there is nothing to fetch, so calling `refetch` throws.
+With `FetchPolicy.CacheOnly`, there is nothing to fetch, so calling `refetch` throws. It also throws if the handler throws instead of returning a promise; that is a bug in the handler, not a failed request.
 
 ## Options
 
