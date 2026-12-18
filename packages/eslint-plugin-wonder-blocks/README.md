@@ -101,6 +101,7 @@ The following shows what rules are enabled in each config:
 | [`no-invalid-token-modifications`](docs/no-invalid-token-modifications.md)|✅|✅|✅|
 | [`no-raw-button`](docs/no-raw-button.md)| |✅|✅|
 | [`no-raw-checkbox-input`](docs/no-raw-checkbox-input.md)| | |✅|
+| [`no-raw-heading`](docs/no-raw-heading.md)| | |✅|
 | [`no-raw-link`](docs/no-raw-link.md)| | |✅|
 | [`no-raw-radio-input`](docs/no-raw-radio-input.md)| | |✅|
 | [`no-raw-search-input`](docs/no-raw-search-input.md)| | |✅|
