@@ -27,6 +27,11 @@ export class RequestFulfillment {
     _requests: RequestCache = {};
 
     /**
+     * Requests waiting to start once the inflight request for their ID ends.
+     */
+    _queuedRequests: RequestCache = {};
+
+    /**
      * Get a promise of a request for a given handler and options.
      *
      * This will return an inflight request if one exists, otherwise it will
@@ -95,6 +100,51 @@ export class RequestFulfillment {
     };
 
     /**
+     * Get a promise of a request that starts no earlier than this call.
+     *
+     * Use this when the data may have changed since an inflight request
+     * started, so sharing that request could return stale data.
+     *
+     * If there is no inflight request, this makes a new request, just like
+     * `fulfill`. If there is one, the new request starts once the inflight
+     * request ends, so that responses can never arrive out of order. Calls
+     * made while waiting for the same inflight request share one new request.
+     *
+     * @param id The ID of the request.
+     * @param options The handler and options for making the request.
+     * @returns A promise of the result of a request that started after this
+     * call was made.
+     */
+    refulfill: <TData extends ValidCacheData>(
+        id: string,
+        options: FulfillOptions<TData>,
+    ) => Promise<Result<TData>> = <TData extends ValidCacheData>(
+        id: string,
+        options: FulfillOptions<TData>,
+    ): Promise<Result<TData>> => {
+        const inflight = this._requests[id];
+        if (!inflight) {
+            return this.fulfill(id, options);
+        }
+
+        const queued = this._queuedRequests[id];
+        if (queued) {
+            return queued;
+        }
+
+        const request = inflight.then(() => {
+            if (this._queuedRequests[id] === request) {
+                delete this._queuedRequests[id];
+            }
+            // If something else has started a request since the inflight
+            // one ended, this shares it; it still started after this call.
+            return this.fulfill(id, options);
+        });
+        this._queuedRequests[id] = request;
+        return request;
+    };
+
+    /**
      * Abort an inflight request.
      *
      * NOTE: Currently, this does not perform an actual abort. It merely
@@ -107,6 +157,7 @@ export class RequestFulfillment {
         // When abort is implemented, the `finally` in the `fulfill` method
         // would handle the deletion.
         delete this._requests[id];
+        delete this._queuedRequests[id];
     };
 
     /**
@@ -116,6 +167,9 @@ export class RequestFulfillment {
      * removes the requests from our tracking.
      */
     abortAll: () => void = (): void => {
-        Object.keys(this._requests).forEach((id) => this.abort(id));
+        [
+            ...Object.keys(this._requests),
+            ...Object.keys(this._queuedRequests),
+        ].forEach((id) => this.abort(id));
     };
 }
