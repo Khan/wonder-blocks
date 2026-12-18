@@ -732,8 +732,8 @@ import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
 | \`semanticColor.link.hover\` | \`--wb-semanticColor-link-hover\` | \`#1865f2\` | \`#363498\` | \`#DFEAFF\` | \`#252531\` |
 | \`semanticColor.link.press\` | \`--wb-semanticColor-link-press\` | \`#1b50b3\` | \`#363498\` | \`#DFEAFF\` | \`#252531\` |
 | \`semanticColor.link.disabled\` | \`--wb-semanticColor-link-disabled\` | \`#b8b9bb\` | \`#CBCBCD\` | \`#717279\` | \`#CBCBCD\` |
-| \`semanticColor.khanmigo.primary\` | \`--wb-semanticColor-khanmigo-primary\` | \`#5f1e5c\` | \`#5f1e5c\` | \`#5f1e5c\` | \`#5f1e5c\` |
-| \`semanticColor.khanmigo.secondary\` | \`--wb-semanticColor-khanmigo-secondary\` | \`#f2edf2\` | \`#f2edf2\` | \`#f2edf2\` | \`#f2edf2\` |
+| \`semanticColor.khanmigo.primary\` | \`--wb-semanticColor-khanmigo-primary\` | \`#5f1e5c\` | \`#5f1e5c\` | \`#5f1e5c\` | \`#252531\` |
+| \`semanticColor.khanmigo.secondary\` | \`--wb-semanticColor-khanmigo-secondary\` | \`#f2edf2\` | \`#f2edf2\` | \`#f2edf2\` | \`#F6F6F6\` |
 | \`semanticColor.mastery.primary\` | \`--wb-semanticColor-mastery-primary\` | \`#9059ff\` | \`#9059ff\` | \`#9059ff\` | \`#9059ff\` |
 | \`semanticColor.dataVisualization.heatmap.mastery.background.band_000\` | \`--wb-semanticColor-dataVisualization-heatmap-mastery-background-band_000\` | \`#F97F7F\` | \`#F97F7F\` | \`#E22D2D\` | \`rgba(21,21,33,0.00)\` |
 | \`semanticColor.dataVisualization.heatmap.mastery.background.band_010\` | \`--wb-semanticColor-dataVisualization-heatmap-mastery-background-band_010\` | \`#FBB1B1\` | \`#FBB1B1\` | \`#BE2626\` | \`rgba(21,21,33,0.10)\` |

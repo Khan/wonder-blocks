@@ -199,7 +199,7 @@ const greenFleshTokens = {
  *
  * It reuses the Thunder Blocks component token mappings with the LoFi `core`
  * tokens. Tokens that are not defined in the LoFi theme (e.g. the graphics
- * palette, status and focus colors) inherit their Thunder Blocks values.
+ * palette and focus colors) inherit their Thunder Blocks values.
  */
 export const semanticColor = mergeTheme(createSemanticColor(core), {
     chonky: {
@@ -213,6 +213,28 @@ export const semanticColor = mergeTheme(createSemanticColor(core), {
                 tertiary: transparent,
             },
         },
+    },
+    status: {
+        critical: {
+            background: color.gray_90,
+            foreground: color.gray_10,
+        },
+        warning: {
+            background: color.gray_90,
+            foreground: color.gray_05,
+        },
+        success: {
+            background: color.gray_90,
+            foreground: color.gray_10,
+        },
+        notice: {
+            background: color.gray_90,
+            foreground: color.gray_10,
+        },
+    },
+    khanmigo: {
+        primary: color.gray_05,
+        secondary: color.gray_90,
     },
     learning: {
         math: {
