@@ -36,9 +36,7 @@ async function main() {
     }
 
     // eslint-disable-next-line no-console
-    console.log(
-        `✅ Generated types for ${files.length} CSS Module file(s).`,
-    );
+    console.log(`✅ Generated types for ${files.length} CSS Module file(s).`);
 }
 
 main().catch((err) => {
