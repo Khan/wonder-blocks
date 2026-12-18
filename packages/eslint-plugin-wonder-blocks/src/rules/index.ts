@@ -2,6 +2,7 @@ import {TSESLint} from "@typescript-eslint/utils";
 
 import noCustomTabRole from "./no-custom-tab-role";
 import noDeprecatedWbApi from "./no-deprecated-wb-api";
+import noDeprecatedWbToken from "./no-deprecated-wb-token";
 import noExcessiveBodyTextChildren from "./no-excessive-bodytext-children";
 import noHardcodedColor from "./no-hardcoded-color";
 import noHeadingInAccordionHeader from "./no-heading-in-accordion-header";
@@ -23,6 +24,7 @@ import requireLogicalPropertiesForRtl from "./require-logical-properties-for-rtl
 const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-custom-tab-role": noCustomTabRole,
     "no-deprecated-wb-api": noDeprecatedWbApi,
+    "no-deprecated-wb-token": noDeprecatedWbToken,
     "no-excessive-bodytext-children": noExcessiveBodyTextChildren,
     "no-hardcoded-color": noHardcodedColor,
     "no-heading-in-accordion-header": noHeadingInAccordionHeader,
