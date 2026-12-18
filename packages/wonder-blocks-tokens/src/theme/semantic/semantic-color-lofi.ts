@@ -199,8 +199,7 @@ const greenFleshTokens = {
  *
  * It reuses the Thunder Blocks component token mappings with the LoFi `core`
  * tokens. Tokens that are not defined in the LoFi theme (e.g. the graphics
- * palette, external brands, status and focus colors) inherit their Thunder
- * Blocks values.
+ * palette, status and focus colors) inherit their Thunder Blocks values.
  */
 export const semanticColor = mergeTheme(createSemanticColor(core), {
     chonky: {
@@ -354,6 +353,15 @@ export const semanticColor = mergeTheme(createSemanticColor(core), {
             },
         },
     },
+    /**
+     * All the graphics tokens are grayscale in LoFi, except for the graphics
+     * palette, which keeps the Thunder Blocks colors.
+     *
+     * NOTE: The gray values for the tokens that are not defined in the LoFi
+     * Figma tokens (e.g. backgrounds, roles and external brands) use the gray
+     * at the same step as the Thunder Blocks color (e.g. `yellow_70` ->
+     * `gray_70`).
+     */
     graphics: {
         characters: {
             flesh: {
@@ -364,7 +372,32 @@ export const semanticColor = mergeTheme(createSemanticColor(core), {
                 orange: fleshTokens,
             },
         },
+        /**
+         * Each part of a brand logo uses a different gray, so that the logo
+         * shapes are still distinguishable.
+         */
+        externalBrands: {
+            google: {
+                red: graphicsPalette.gray_20,
+                yellow: graphicsPalette.gray_50,
+                green: graphicsPalette.gray_30,
+                blue: graphicsPalette.gray_10,
+            },
+            facebook: {
+                blue: graphicsPalette.gray_10,
+            },
+            microsoft: {
+                red: graphicsPalette.gray_20,
+                green: graphicsPalette.gray_30,
+                blue: graphicsPalette.gray_40,
+                yellow: graphicsPalette.gray_50,
+            },
+        },
         gems: {
+            background: {
+                subtle: graphicsPalette.gray_90,
+                default: graphicsPalette.gray_80,
+            },
             foreground: {
                 subtle: graphicsPalette.gray_60,
                 default: graphicsPalette.gray_30,
@@ -373,6 +406,10 @@ export const semanticColor = mergeTheme(createSemanticColor(core), {
         },
         progress: {
             attempted: {
+                background: {
+                    subtle: graphicsPalette.gray_90,
+                    default: graphicsPalette.gray_70,
+                },
                 foreground: {
                     subtle: graphicsPalette.gray_50,
                     strong: graphicsPalette.gray_10,
@@ -385,16 +422,53 @@ export const semanticColor = mergeTheme(createSemanticColor(core), {
                 },
             },
             complete: {
+                background: {
+                    subtle: graphicsPalette.gray_90,
+                    default: graphicsPalette.gray_70,
+                },
                 foreground: {
                     strong: graphicsPalette.gray_10,
                 },
             },
         },
+        role: {
+            all: {
+                current: {
+                    background: graphicsPalette.gray_90,
+                    foreground: graphicsPalette.gray_80,
+                },
+            },
+            administrator: {
+                background: graphicsPalette.gray_60,
+                foreground: graphicsPalette.gray_40,
+            },
+            learner: {
+                background: graphicsPalette.gray_60,
+                foreground: graphicsPalette.gray_30,
+            },
+            parent: {
+                background: graphicsPalette.gray_60,
+                foreground: graphicsPalette.gray_40,
+            },
+            teacher: {
+                background: graphicsPalette.gray_60,
+                foreground: graphicsPalette.gray_30,
+            },
+        },
         streaks: {
+            background: {
+                subtle: graphicsPalette.gray_80,
+                default: graphicsPalette.gray_70,
+            },
             foreground: {
                 subtle: graphicsPalette.gray_60,
                 default: graphicsPalette.gray_30,
                 strong: graphicsPalette.gray_10,
+            },
+        },
+        neutral: {
+            background: {
+                default: graphicsPalette.gray_90,
             },
         },
     },
