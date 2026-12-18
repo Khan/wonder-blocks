@@ -1,0 +1,90 @@
+# no-raw-link
+
+Disallow raw `<a href>` elements and `addStyle("a")` components in favor of
+Wonder Blocks `Link`.
+
+## Rule Details
+
+This rule flags raw HTML `<a>` elements that have an `href`, and components
+created via `addStyle("a")` that are given an `href`. Raw links skip the
+behavior that Wonder Blocks components provide:
+
+- **Focus styles**: correct `:focus-visible` rings that meet WCAG contrast
+  requirements
+- **Client-side routing**: React Router navigation when the app has a router
+- **External links**: an external link icon and a translated label for screen
+  readers when `target="_blank"` is used
+- **Theme support**: colors that adapt to themes and dark mode via
+  `semanticColor` tokens
+
+Anchors without an `href` (for example `<a id="section">` anchor targets)
+aren't links, so they are not flagged. Links inside an `<svg>` are SVG links,
+which WB `Link` can't replace, so they are not flagged either (unless they're
+inside a `<foreignObject>`).
+
+### Examples of **incorrect** code
+
+```tsx
+<a href="/courses">Courses</a>
+```
+
+```tsx
+<a href="https://example.com" target="_blank" rel="noopener noreferrer">
+    Docs
+</a>
+```
+
+```tsx
+const StyledLink = addStyle("a");
+
+function MyComponent() {
+    return <StyledLink href="/courses">Courses</StyledLink>;
+}
+```
+
+### Examples of **correct** code
+
+Use `Link` for text links.
+
+```tsx
+import Link from "@khanacademy/wonder-blocks-link";
+
+<Link href="/courses">Courses</Link>
+```
+
+```tsx
+import Link from "@khanacademy/wonder-blocks-link";
+
+<Link href="https://example.com" target="_blank">
+    Docs
+</Link>
+```
+
+Use `Button` or `IconButton` with `href` for links that look like buttons:
+
+```tsx
+import Button from "@khanacademy/wonder-blocks-button";
+
+<Button href="/signup">Sign up</Button>
+```
+
+```tsx
+import IconButton from "@khanacademy/wonder-blocks-icon-button";
+import gearIcon from "@phosphor-icons/core/regular/gear.svg";
+
+<IconButton href="/settings" icon={gearIcon} aria-label="Settings" />
+```
+
+Anchor targets without `href` and SVG links are allowed:
+
+```tsx
+<a id="section-1" />
+```
+
+```tsx
+<svg>
+    <a href="/courses">
+        <circle cx="5" cy="5" r="5" />
+    </a>
+</svg>
+```

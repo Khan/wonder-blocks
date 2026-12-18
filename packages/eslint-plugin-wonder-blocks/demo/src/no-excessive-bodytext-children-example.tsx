@@ -6,6 +6,7 @@
 
 import * as React from "react";
 
+import Link from "@khanacademy/wonder-blocks-link";
 import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
 // ✅ Valid: five or fewer direct child elements
@@ -27,7 +28,7 @@ export function ValidTextNodes() {
         <BodyText>
             Some text <strong>bold</strong> more text <em>emphasis</em> and more
             text <span>inline</span> even more text <code>code</code> and
-            finally <a href="#">a link</a>.
+            finally <Link href="#">a link</Link>.
         </BodyText>
     );
 }

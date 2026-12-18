@@ -9,6 +9,14 @@ import noInvalidBodyTextChildren from "./no-invalid-bodytext-children";
 import noInvalidBodyTextParent from "./no-invalid-bodytext-parent";
 import noInvalidTokenModifications from "./no-invalid-token-modifications";
 import noRawButton from "./no-raw-button";
+import noRawCheckboxInput from "./no-raw-checkbox-input";
+import noRawLink from "./no-raw-link";
+import noRawRadioInput from "./no-raw-radio-input";
+import noRawSearchInput from "./no-raw-search-input";
+import noRawSelect from "./no-raw-select";
+import noRawSwitch from "./no-raw-switch";
+import noRawTextInput from "./no-raw-text-input";
+import noRawTextarea from "./no-raw-textarea";
 import preferSemanticColorOverGraphicsPalette from "./prefer-semantic-color-over-graphics-palette";
 import requireLogicalPropertiesForRtl from "./require-logical-properties-for-rtl";
 
@@ -22,6 +30,14 @@ const rules: Record<string, TSESLint.RuleModule<string, readonly unknown[]>> = {
     "no-invalid-bodytext-parent": noInvalidBodyTextParent,
     "no-invalid-token-modifications": noInvalidTokenModifications,
     "no-raw-button": noRawButton,
+    "no-raw-checkbox-input": noRawCheckboxInput,
+    "no-raw-link": noRawLink,
+    "no-raw-radio-input": noRawRadioInput,
+    "no-raw-search-input": noRawSearchInput,
+    "no-raw-select": noRawSelect,
+    "no-raw-switch": noRawSwitch,
+    "no-raw-text-input": noRawTextInput,
+    "no-raw-textarea": noRawTextarea,
     "prefer-semantic-color-over-graphics-palette":
         preferSemanticColorOverGraphicsPalette,
     "require-logical-properties-for-rtl": requireLogicalPropertiesForRtl,

@@ -79,6 +79,8 @@ export default defineConfig({
             "packages/**/*.typestest.{ts,tsx}",
             "packages/**/types.{ts,tsx}",
             "packages/**/dist/**",
+            // The demo files break the lint rules on purpose and aren't tested.
+            "packages/eslint-plugin-wonder-blocks/demo/**",
             "**/node_modules/**",
         ],
     },
