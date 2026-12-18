@@ -1,9 +1,8 @@
 {
     "editor.renderWhitespace": "boundary",
     "editor.codeActionsOnSave": {
-        "source.fixAll.eslint": "explicit"
+        "source.fixAll.oxc": "explicit"
     },
-    "eslint.enable": true,
     "files.trimTrailingWhitespace": true,
     "js/ts.validate.enabled": true,
     "js/ts.format.enabled": false,

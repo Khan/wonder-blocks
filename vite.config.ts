@@ -6,6 +6,7 @@ import {defineConfig} from "vite";
 // produce byte-identical hashed CSS Modules class names from the same
 // `.module.css` source. Drift between the two would mean Storybook
 // previews reference selectors that don't exist in the shipped CSS.
+// oxlint-disable-next-line import/extensions -- Node needs the extension to load an .mjs file
 import {generateScopedName} from "./build-settings/css-modules-scoped-name.mjs";
 
 export default defineConfig({

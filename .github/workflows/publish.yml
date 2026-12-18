@@ -85,11 +85,14 @@ jobs:
 
             - name: Create Release Pull Request or Publish to npm
               id: changesets
-              uses: changesets/action@v1
+              uses: changesets/action@v2
               with:
-                  publish: pnpm publish:ci
+                  publish-script: pnpm publish:ci
+                  github-token: ${{ secrets.KHAN_ACTIONS_BOT_TOKEN }}
+                  # Push the release branch and tags with git, like v1 did,
+                  # so they go through the SSH key from the checkout step.
+                  push-with-git-cli: true
               env:
-                  GITHUB_TOKEN: ${{ secrets.KHAN_ACTIONS_BOT_TOKEN }}
                   # Note: we no longer use the NPM_TOKEN secret because we've enabled
                   # Trusted Publishing (https://docs.npmjs.com/trusted-publishers) on
                   # the npmjs.com side. Eg:
@@ -129,7 +132,7 @@ jobs:
               # - LIVE: https://renehernandez.io/snippets/multiline-strings-as-a-job-output-in-github-actions/
               # - ARCHIVE: https://web.archive.org/web/20211115000540/https://renehernandez.io/snippets/multiline-strings-as-a-job-output-in-github-actions/
               run: |
-                  UPDATED_PACKAGES=$(jq -r '[group_by(.name) | .[] | " - "+.[].name+"@"+.[].version] | join("\n")' <<< '${{ steps.changesets.outputs.publishedPackages }}')
+                  UPDATED_PACKAGES=$(jq -r '[group_by(.name) | .[] | " - "+.[].name+"@"+.[].version] | join("\n")' <<< '${{ steps.changesets.outputs.published-packages }}')
                   UPDATED_PACKAGES="${UPDATED_PACKAGES//'%'/'%25'}"
                   UPDATED_PACKAGES="${UPDATED_PACKAGES//$'\n'/'%0A'}"
                   UPDATED_PACKAGES="${UPDATED_PACKAGES//$'\r'/'%0D'}"
