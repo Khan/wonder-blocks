@@ -35,16 +35,22 @@ since the final value can't be known.
 
 ### Examples of **incorrect** code
 
+A raw `<label>` linked to a field with `htmlFor`:
+
 ```tsx
 <label htmlFor="name">Name</label>
 <TextField id="name" value={name} onChange={setName} />
 ```
+
+A raw `<label>` wrapping its field:
 
 ```tsx
 <label>
     <input type="checkbox" /> Remember me
 </label>
 ```
+
+A component created with `addStyle("label")`:
 
 ```tsx
 import {addStyle} from "@khanacademy/wonder-blocks-core";
@@ -56,6 +62,8 @@ function MyComponent() {
 }
 ```
 
+A Wonder Blocks component rendered as a label with `tag="label"`:
+
 ```tsx
 <BodyText tag="label" htmlFor="name">
     Name
@@ -63,6 +71,8 @@ function MyComponent() {
 ```
 
 ### Examples of **correct** code
+
+`LabeledField` wrapping the field:
 
 ```tsx
 import {LabeledField} from "@khanacademy/wonder-blocks-labeled-field";
@@ -74,16 +84,13 @@ import {TextField} from "@khanacademy/wonder-blocks-form";
 />
 ```
 
+`Checkbox` with its own `label` prop:
+
 ```tsx
 import {Checkbox} from "@khanacademy/wonder-blocks-form";
 
 <Checkbox label="Remember me" checked={checked} onChange={setChecked} />
 ```
-
-## When Not To Use It
-
-In code that hasn't moved to Wonder Blocks form components yet, or for labels
-of custom controls that `LabeledField` can't wrap.
 
 ## Further Reading
 
