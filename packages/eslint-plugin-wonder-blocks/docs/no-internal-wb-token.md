@@ -21,9 +21,6 @@ Internal tokens are reported where they're accessed or destructured,
 including through aliased and namespace imports. Type-only uses (e.g.
 `keyof typeof semanticColor.action`) aren't reported.
 
-The Wonder Blocks repo doesn't use this rule, since its components are where
-these tokens belong.
-
 To mark another group of tokens as internal, add an entry to `INTERNAL_PATHS`
 in the rule's source.
 
