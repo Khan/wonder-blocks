@@ -28,6 +28,7 @@ ruleTester.run(ruleName, rule, {
         },
     ],
     invalid: [
+        // Each heading level
         {
             code: `<h1>Title</h1>`,
             errors: [
@@ -37,6 +38,52 @@ ruleTester.run(ruleName, rule, {
                 },
             ],
         },
+        {
+            code: `<h2>Title</h2>`,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<h2>", tag: "h2"},
+                },
+            ],
+        },
+        {
+            code: `<h3>Title</h3>`,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<h3>", tag: "h3"},
+                },
+            ],
+        },
+        {
+            code: `<h4>Title</h4>`,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<h4>", tag: "h4"},
+                },
+            ],
+        },
+        {
+            code: `<h5>Title</h5>`,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<h5>", tag: "h5"},
+                },
+            ],
+        },
+        {
+            code: `<h6>Title</h6>`,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<h6>", tag: "h6"},
+                },
+            ],
+        },
+        // Other props don't change the result
         {
             code: `<h6 className="x">Title</h6>`,
             errors: [
@@ -53,7 +100,7 @@ ruleTester.run(ruleName, rule, {
                 {messageId: "noRawHeading", data: {element: "<h3>", tag: "h3"}},
             ],
         },
-        // addStyle versions
+        // addStyle versions of each heading level
         {
             code: `
                 const StyledH1 = addStyle("h1");
@@ -63,6 +110,66 @@ ruleTester.run(ruleName, rule, {
                 {
                     messageId: "noRawHeading",
                     data: {element: "<StyledH1>", tag: "h1"},
+                },
+            ],
+        },
+        {
+            code: `
+                const StyledH2 = addStyle("h2");
+                function C() { return <StyledH2>Hi</StyledH2>; }
+            `,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<StyledH2>", tag: "h2"},
+                },
+            ],
+        },
+        {
+            code: `
+                const StyledH3 = addStyle("h3");
+                function C() { return <StyledH3>Hi</StyledH3>; }
+            `,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<StyledH3>", tag: "h3"},
+                },
+            ],
+        },
+        {
+            code: `
+                const StyledH4 = addStyle("h4");
+                function C() { return <StyledH4>Hi</StyledH4>; }
+            `,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<StyledH4>", tag: "h4"},
+                },
+            ],
+        },
+        {
+            code: `
+                const StyledH5 = addStyle("h5");
+                function C() { return <StyledH5>Hi</StyledH5>; }
+            `,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<StyledH5>", tag: "h5"},
+                },
+            ],
+        },
+        {
+            code: `
+                const StyledH6 = addStyle("h6");
+                function C() { return <StyledH6>Hi</StyledH6>; }
+            `,
+            errors: [
+                {
+                    messageId: "noRawHeading",
+                    data: {element: "<StyledH6>", tag: "h6"},
                 },
             ],
         },
