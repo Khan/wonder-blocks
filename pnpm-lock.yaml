@@ -396,9 +396,6 @@ importers:
       postcss-import:
         specifier: ^16.1.1
         version: 16.1.1(postcss@8.5.34)
-      prettier:
-        specifier: ^3.4.2
-        version: 3.4.2
       react-refresh:
         specifier: ^0.16.0
         version: 0.16.0
@@ -17427,7 +17424,8 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier@3.4.2: {}
+  prettier@3.4.2:
+    optional: true
 
   pretty-format@27.5.1:
     dependencies:
