@@ -96,6 +96,7 @@ The following shows what rules are enabled in each config:
 | [`no-excessive-bodytext-children`](docs/no-excessive-bodytext-children.md)| |✅|✅|
 | [`no-hardcoded-color`](docs/no-hardcoded-color.md)| |✅|✅|
 | [`no-heading-in-accordion-header`](docs/no-heading-in-accordion-header.md)|✅|✅|✅|
+| [`no-internal-wb-token`](docs/no-internal-wb-token.md)| | |✅|
 | [`no-invalid-bodytext-children`](docs/no-invalid-bodytext-children.md)|✅|✅|✅|
 | [`no-invalid-bodytext-parent`](docs/no-invalid-bodytext-parent.md)| |✅|✅|
 | [`no-invalid-token-modifications`](docs/no-invalid-token-modifications.md)|✅|✅|✅|
