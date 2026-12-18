@@ -34,7 +34,12 @@ const config: StorybookConfig = {
     features: {
         componentsManifest: true,
     },
-    staticDirs: ["../static"],
+    staticDirs: [
+        "../static",
+        // Serve the Wonder Blocks tokens CSS so the manager UI can use the
+        // tokens (see `manager-head.html`). The preview imports it directly.
+        {from: "../packages/wonder-blocks-tokens/dist/css", to: "/wb-tokens"},
+    ],
     core: {
         builder: "@storybook/builder-vite",
         disableTelemetry: true,

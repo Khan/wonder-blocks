@@ -1,5 +1,9 @@
 /**
  * Overrides for the Storybook preview iframe.
+ *
+ * Use the Wonder Blocks tokens (CSS variables) instead of raw values. They're
+ * loaded in `.storybook/preview.tsx`, and match the theme selected in the
+ * "Theme" toolbar.
  */
 html {
     font-size: 62.5%;
@@ -20,13 +24,13 @@ html {
 
 /* These overrides depend on a Base 10 font size */
 .sb-show-main.sb-main-padded {
-    padding: 0.8rem;
+    padding: var(--wb-sizing-size_080);
 }
 
 .sbdocs.sbdocs-wrapper {
     /* create stacking context for docs so modals sit on top */
     position: relative;
-    gap: 2.4rem;
+    gap: var(--wb-sizing-size_240);
     z-index: 0;
 }
 
@@ -35,7 +39,7 @@ html {
 .sbdocs p,
 .sbdocs p *:not(a) {
     /* By default, Storybook uses a font size of 14px. Increasing to 16px */
-    font-size: 1.6rem;
+    font-size: var(--wb-font-body-size-medium);
 }
 
 .sbdocs h2 {
@@ -54,14 +58,15 @@ html {
     text-decoration: underline;
 }
 
-/* Give the automatic TOC column more width instead of awkward scrolling */
+/* Give the automatic TOC column more width instead of awkward scrolling.
+ * NOTE: There's no sizing token for layout widths like this one. */
 .sbdocs-toc--custom,
 .sbdocs-toc--custom nav {
     width: 22rem !important;
 }
 
 .showAnnouncer.sb-show-main [id^="wbAnnounce"] {
-    background-color: white;
+    background-color: var(--wb-semanticColor-core-background-base-default);
     bottom: 0;
     display: block !important;
     clip: revert !important;
@@ -70,27 +75,30 @@ html {
 }
 
 .showAnnouncer.sb-show-main .wbARegion {
-    border: 1px solid red;
-    margin-bottom: 0.5em;
+    border: var(--wb-border-width-thin) solid
+        var(--wb-semanticColor-core-border-critical-default);
+    margin-bottom: var(--wb-sizing-size_080);
 }
 
 .showAnnouncer.sb-show-main .wbARegion::before {
     background-color: inherit;
-    border: 1px solid red;
+    border: var(--wb-border-width-thin) solid
+        var(--wb-semanticColor-core-border-critical-default);
     content: attr(id) / "";
     display: block;
-    padding: 0.25em;
+    padding: var(--wb-sizing-size_040);
 }
 
-/* TOC wrapper */
+/* TOC wrapper
+ * NOTE: There's no sizing token for layout widths like this one. */
 .sbdocs-content+div {
     width: 16rem;
 }
 
 .sbdocs-content+div>* {
     width: 16rem;
-    padding-top: 6.4rem;
-    padding-bottom: 3.2rem;
+    padding-top: var(--wb-sizing-size_640);
+    padding-bottom: var(--wb-sizing-size_320);
 }
 
 /**

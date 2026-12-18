@@ -1,0 +1,39 @@
+/*
+ * The banner is artwork designed at 1920x1080 (the cover of the "⚡️ Components"
+ * Figma library), so every size and position below is the value from the
+ * design, multiplied by `--px` (1 design pixel). This scales the whole banner
+ * with its width, keeping its proportions.
+ */
+.banner {
+    --px: calc(100cqi / 1920);
+
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    margin-block-end: var(--wb-sizing-size_320);
+    /* stylelint-disable-next-line declaration-property-value-disallowed-list -- The banner is artwork: its background is the same in every theme, like in the Figma design */
+    background-color: var(--wb-graphicsPalette-blue_05);
+    color: var(--wb-semanticColor-core-foreground-knockout-default);
+}
+
+/* Only positions the title: its font comes from the `Heading` styles. */
+.title {
+    position: absolute;
+
+    /* The title is aligned to the bottom of its box in the design (y=692). */
+    inset-block-end: calc((1080 - 692) * var(--px));
+    inset-inline-start: calc(100 * var(--px));
+    inline-size: calc(1130 * var(--px));
+}
+
+/* The illustration overflows the banner, so the exported image only includes
+ * its visible part, which ends at the bottom right corner of the banner. */
+.illustration {
+    position: absolute;
+    inset-block-start: calc(346 * var(--px));
+    inset-inline-start: calc(1188 * var(--px));
+    display: block;
+    inline-size: calc(732 * var(--px));
+    block-size: calc(734 * var(--px));
+}

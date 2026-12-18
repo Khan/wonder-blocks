@@ -1,71 +1,23 @@
 import {Meta} from "@storybook/addon-docs/blocks";
-import {StyleSheet} from "aphrodite";
-
-import {addStyle, View} from "@khanacademy/wonder-blocks-core";
-import {Strut} from "@khanacademy/wonder-blocks-layout";
-import {sizing} from "@khanacademy/wonder-blocks-tokens";
-import {BodyText} from "@khanacademy/wonder-blocks-typography";
 
 import ComponentGallery from "./components/gallery/component-gallery";
+import {OverviewBanner} from "./components/overview-banner";
 
 <Meta title="Overview" />
 
 export default function Layout({children}) {
-    return <main>{children}</main>;
+    // `toc-top-level-only` keeps the table of contents to the `h2` headings
+    // of this page, without the headings of the component gallery.
+    return <main className="toc-top-level-only">{children}</main>;
 }
 
-export const StyledImage = addStyle("img");
-export const mobile = "@media (max-width: 1023px)";
+<OverviewBanner />
 
-export const styles = StyleSheet.create({
-    heroWrapper: {
-        flexDirection: "row",
-        minHeight: "50vh",
-        marginBottom: sizing.size_240,
-        [mobile]: {
-            flexDirection: "column",
-            minHeight: "auto",
-            marginTop: sizing.size_240,
-        },
-    },
-    heroBody: {
-        alignSelf: "center",
-        gap: sizing.size_160,
-        padding: `0 ${sizing.size_640} 0 0`,
-        [mobile]: {
-            padding: 0,
-        },
-    },
-    heroImage: {
-        width: "auto",
-        height: "70vh",
-        objectFit: "cover",
-        objectPosition: "50% 50%",
-        [mobile]: {
-            height: "200px",
-        },
-    },
-});
+Components and utilities you can drop right into your experiences so you can
+focus on solving the problems that really matter.
 
-<View style={styles.heroWrapper}>
-    <View style={styles.heroBody}>
-        <h1>Wonder Blocks (Web)</h1>
-
-        Components and utilities you can drop right into your experiences so you
-        can focus on solving the problems that really matter.
-        <BodyText>
-            <strong>Note:</strong> These components are only available for use
-            on the web (including mobile web).
-        </BodyText>
-        <Strut size={24} />
-    </View>
-    <StyledImage
-        alt="A illustration that shows multiple components."
-        src="./wb-overview.png"
-        style={styles.heroImage}
-    />
-
-</View>
+**Note:** These components are only available for use on the web (including
+mobile web).
 
 ## Overview
 

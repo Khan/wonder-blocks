@@ -1,6 +1,5 @@
 import * as React from "react";
-import wonderBlocksTheme from "./wonder-blocks-theme";
-import wonderBlocksDarkTheme from "./wonder-blocks-dark-theme";
+import {DEFAULT_WB_THEME, getStorybookTheme} from "./storybook-theme";
 import {Decorator} from "@storybook/react-vite";
 import {DocsContainer} from "@storybook/addon-docs/blocks";
 import {semanticColor} from "@khanacademy/wonder-blocks-tokens";
@@ -86,9 +85,7 @@ function DocsContainerWithTheme({children, context, ...props}) {
         <DocsContainer
             context={context}
             {...props}
-            theme={
-                theme === "syl-dark" ? wonderBlocksDarkTheme : wonderBlocksTheme
-            }
+            theme={getStorybookTheme(theme)}
         >
             <ThemeSwitcher theme={theme}>{children}</ThemeSwitcher>
         </DocsContainer>
@@ -153,10 +150,13 @@ const parameters: Preview["parameters"] = {
             // Useful for MDX pages like "Using color".
             headingSelector: "h2, h3, h4",
             // Prevents including generic headings like "Stories" and "Usage".
+            // Pages can also wrap their content in `.toc-top-level-only` to
+            // only list their own `h2` headings, and skip the ones nested in
+            // components (e.g. the "Overview" page, where the component
+            // gallery has many headings).
             ignoreSelector:
-                ".docs-story h2, .docs-story h3, .sbdocs #stories, .sbdocs #usage, .sbdocs-subtitle",
+                ".docs-story h2, .docs-story h3, .sbdocs #stories, .sbdocs #usage, .sbdocs-subtitle, .toc-top-level-only :is(h3, h4), .toc-top-level-only * h2",
         },
-        theme: wonderBlocksTheme,
         components: {
             // Override the default link component to use the WB Link component.
             a: Link,
@@ -438,8 +438,8 @@ const preview: Preview = {
         // re-renders every story under the given theme so axe's
         // color-contrast and any theme-specific markup are audited correctly.
         // When unset (local runs and the Storybook UI), the site uses the
-        // "thunderblocks" theme by default.
-        theme: import.meta.env.VITE_WB_THEME || "thunderblocks",
+        // default theme (`DEFAULT_WB_THEME`, "thunderblocks").
+        theme: import.meta.env.VITE_WB_THEME || DEFAULT_WB_THEME,
     },
 };
 
