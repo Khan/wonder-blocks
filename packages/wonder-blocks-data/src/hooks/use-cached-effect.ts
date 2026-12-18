@@ -121,7 +121,8 @@ const DefaultScope = "useCachedEffect";
  *
  * The refetch function makes a new request straight away, even if a request
  * is already inflight, so its data is never older than the call. Refetches of
- * the same request made in the same tick share one request. The promise it
+ * the same request that are made synchronously, one after another, share one
+ * request. The promise it
  * returns resolves with the result of the request that the call made, once
  * the hook has dealt with that result and asked for a re-render (or called
  * `onResultChanged`). Other calls to refetch do not change what a call
@@ -186,21 +187,23 @@ export const useCachedEffect = <TData extends ValidCacheData>(
     const pendingRequestsRef = React.useRef(new Set<PendingRequest<TData>>());
     // The most recently made of those requests.
     const currentRequestRef = React.useRef<PendingRequest<TData> | null>(null);
-    // Identifies the fetch functions that are current, so that ones held
-    // from an earlier render cannot affect this one.
-    const fetchGenerationRef = React.useRef<unknown>(null);
-    const isUnmountedRef = React.useRef(false);
+    // Each set of fetch functions we make is numbered. We note the number of
+    // the set from the latest render to be committed, so that functions from
+    // before then can tell that they are out of date. A render that is thrown
+    // away never gets noted, so it cannot put the current functions out of
+    // date.
+    const lastGenerationRef = React.useRef(0);
+    const committedGenerationRef = React.useRef(0);
 
     // Set up the functions that will do the fetching.
-    const [fetchRequest, refetch] = React.useMemo(() => {
+    const [fetchRequest, refetch, generation] = React.useMemo(() => {
         // We aren't using useCallback here because we need to make sure that
         // if we are rememo-izing, we cancel any inflight request for the old
         // callback.
         [...pendingRequestsRef.current].forEach((pending) => pending.cancel());
         networkResultRef.current = null;
 
-        const generation = {};
-        fetchGenerationRef.current = generation;
+        const generation = ++lastGenerationRef.current;
 
         // The last result we told our caller about, so that we don't tell
         // them about the same one twice.
@@ -214,12 +217,9 @@ export const useCachedEffect = <TData extends ValidCacheData>(
                 );
             }
 
-            if (
-                fetchGenerationRef.current !== generation ||
-                (explicit && isUnmountedRef.current)
-            ) {
-                // This function is from before the request changed, or the
-                // component has unmounted; the hook no longer cares.
+            if (committedGenerationRef.current > generation) {
+                // This function is from before the request changed; the hook
+                // no longer cares.
                 return Promise.resolve(Status.aborted<TData>());
             }
 
@@ -305,13 +305,26 @@ export const useCachedEffect = <TData extends ValidCacheData>(
                         // A newer request, from this hook or another, has
                         // already had its result cached. Only the newest
                         // result matters, so we leave the cache alone and
-                        // give the cached result instead. If the cache has
-                        // been cleared since, ours is the best we have.
-                        currentResult =
-                            (SharedCache.get(scope, requestId) as
-                                | Result<TData>
-                                | null
-                                | undefined) ?? result;
+                        // give the cached result instead.
+                        const cachedResult = SharedCache.get(
+                            scope,
+                            requestId,
+                        ) as Result<TData> | null | undefined;
+                        if (cachedResult != null) {
+                            currentResult = cachedResult;
+                        } else if (onResultChangedRef.current == null) {
+                            // The cache has been cleared since the newer
+                            // result was cached, and our result is from
+                            // before that. We leave ourselves without a
+                            // result and rerender, so that we fetch again,
+                            // just as we would on any render after the cache
+                            // is cleared.
+                            networkResultRef.current = null;
+                            forceUpdate();
+                            return;
+                        }
+                        // Otherwise, our caller is tracking the result
+                        // themselves, and ours is the best we have for them.
                     }
                     networkResultRef.current = currentResult;
 
@@ -367,6 +380,7 @@ export const useCachedEffect = <TData extends ValidCacheData>(
                 void fetchFn(false);
             },
             () => fetchFn(true),
+            generation,
         ] as const;
 
         // We deliberately ignore the handler here because we want folks to use
@@ -419,13 +433,20 @@ export const useCachedEffect = <TData extends ValidCacheData>(
         };
     }, [shouldFetch, fetchRequest]);
 
+    // Note which fetch functions are current, now that the render that made
+    // them has been committed.
+    React.useEffect(() => {
+        committedGenerationRef.current = Math.max(
+            committedGenerationRef.current,
+            generation,
+        );
+    }, [generation]);
+
     // Nothing should update once we have unmounted, so cancel whatever is
     // still inflight, including explicit refetches.
     React.useEffect(() => {
-        isUnmountedRef.current = false;
         const pendingRequests = pendingRequestsRef.current;
         return () => {
-            isUnmountedRef.current = true;
             [...pendingRequests].forEach((pending) => pending.cancel());
         };
     }, []);

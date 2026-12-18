@@ -18,13 +18,13 @@ The hook returns an array containing the current state of the request (including
 
 ## Refetching
 
-Call `refetch` when you have reason to think the data has changed, such as after a mutation. It makes a new request straight away, even if a request for the given `requestId` is already inflight, so the data it fetches is never older than the call. Calls made in the same tick for the same `requestId` and `scope` share one request, so several components that refetch in response to the same event cause one request, not one each.
+Call `refetch` when you have reason to think the data has changed, such as after a mutation. It makes a new request straight away, even if a request for the given `requestId` is already inflight, so the data it fetches is never older than the call. Calls made synchronously, one after another, for the same `requestId` and `scope` share one request, so several components that refetch in response to the same event cause one request, not one each.
 
 `refetch` returns a promise that you can await to know when the refetch is done. The promise resolves with the result of the request that the call made, once the hook has dealt with that result and asked for a re-render (or called `onResultChanged`). The component may not have rendered again when your code continues, so use the result the promise gives you rather than the one the hook returned earlier. Other calls to `refetch` do not change or delay what a call resolves with.
 
 Only the result of the newest request is kept. Requests can end in a different order to the one they were made in. A result is cached, and returned by the hook, unless a newer request for the same `requestId` and `scope` has already had its result cached; in that case, the hook returns the cached result instead. This applies to requests made by any `useCachedEffect` with that `requestId` and `scope`, but not to code that changes the cache directly.
 
-Each call to `refetch` in a different tick makes a network request, so take care when calling it repeatedly, such as on a timer.
+Otherwise, each call to `refetch` makes a network request, so take care when calling it repeatedly, such as on a timer.
 
 ```ts
 const [result, refetch] = useCachedEffect("my-request", fetchMyData);
@@ -38,7 +38,7 @@ const handleSave = async () => {
 };
 ```
 
-The promise never rejects. A request that fails resolves with an `error` result, just as the hook returns it. The promise resolves with an `aborted` result, without waiting for the request to end, when the hook stops caring about the request: the `requestId` or `fetchPolicy` changes, or the component unmounts. Calling a `refetch` function from before such a change, or after the component unmounts, also gives an `aborted` result and makes no request. A refetch that is inflight when `skip` becomes `true` still completes.
+The promise never rejects. A request that fails resolves with an `error` result, just as the hook returns it. The promise resolves with an `aborted` result, without waiting for the request to end, when the hook stops caring about the request: the `requestId` or `fetchPolicy` changes, or the component unmounts. Calling a `refetch` function from before the `requestId` or `fetchPolicy` changed also gives an `aborted` result and makes no request. A refetch that is inflight when `skip` becomes `true` still completes.
 
 With `FetchPolicy.CacheOnly`, there is nothing to fetch, so calling `refetch` throws.
 
