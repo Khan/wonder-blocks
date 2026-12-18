@@ -34,10 +34,10 @@ A component created with `addStyle("p")`:
 ```tsx
 import {addStyle} from "@khanacademy/wonder-blocks-core";
 
-const Intro = addStyle("p");
+const StyledP = addStyle("p");
 
 function MyComponent() {
-    return <Intro>Practice makes progress.</Intro>;
+    return <StyledP>Practice makes progress.</StyledP>;
 }
 ```
 

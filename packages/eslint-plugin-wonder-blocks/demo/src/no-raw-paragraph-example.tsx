@@ -20,8 +20,8 @@ export function InvalidRawParagraphExample() {
 }
 
 // ❌ Invalid: addStyle("p") wrapper
-const Intro = addStyle("p");
+const StyledP = addStyle("p");
 
 export function InvalidStyledParagraphExample() {
-    return <Intro>Practice makes progress.</Intro>;
+    return <StyledP>Practice makes progress.</StyledP>;
 }
