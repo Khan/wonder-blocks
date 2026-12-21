@@ -193,15 +193,174 @@ export default class Tooltip extends React.Component<Props, State> {
         props: Props,
         state: State,
     ): Partial<State> | null {
-        return {
-            active:
-                typeof props.opened === "boolean" ? props.opened : state.active,
-        };
+        if (typeof props.opened === "boolean") {
+            return {
+                active: props.opened,
+                activeBubble: props.opened ? state.activeBubble : false,
+            };
+        }
+        return null;
     }
 
     state: State = {
         active: false,
         activeBubble: false,
+    };
+
+    componentDidMount() {
+        this._updateEscapeListener();
+    }
+
+    componentDidUpdate() {
+        this._updateEscapeListener();
+    }
+
+    componentWillUnmount() {
+        this._removeEscapeListener();
+        this._clearEscapeKeyUpSuppression();
+    }
+
+    _anchorRef: React.RefObject<TooltipAnchor> = React.createRef();
+    _isEscapeListenerAttached = false;
+    _isSuppressingEscapeKeyUp = false;
+
+    _isControlled(): boolean {
+        return typeof this.props.opened === "boolean";
+    }
+
+    _shouldBeVisible(): boolean {
+        const {autoUpdate} = this.props;
+        const {active, activeBubble, anchorElement} = this.state;
+        const popperHost = this._getHost();
+
+        // Only render the popper if the anchor element is available so that we
+        // can position the popper correctly. If autoUpdate is false, we don't
+        // need to wait for the anchor element to render the popper.
+        const shouldAnchorExist = autoUpdate ? anchorElement : true;
+        return Boolean(
+            popperHost && (active || activeBubble) && shouldAnchorExist,
+        );
+    }
+
+    _updateEscapeListener() {
+        const shouldListen = !this._isControlled() && this._shouldBeVisible();
+        if (shouldListen && !this._isEscapeListenerAttached) {
+            this._clearEscapeKeyUpSuppression();
+            window.addEventListener("keydown", this._handleKeyDown, true);
+            document.addEventListener("keyup", this._handleKeyUp);
+            this._isEscapeListenerAttached = true;
+        } else if (!shouldListen && this._isEscapeListenerAttached) {
+            this._removeEscapeListener();
+        }
+    }
+
+    _removeEscapeListener() {
+        if (this._isEscapeListenerAttached) {
+            window.removeEventListener("keydown", this._handleKeyDown, true);
+            document.removeEventListener("keyup", this._handleKeyUp);
+            this._isEscapeListenerAttached = false;
+        }
+    }
+
+    _armEscapeKeyUpSuppression() {
+        if (!this._isSuppressingEscapeKeyUp) {
+            window.addEventListener("keyup", this._handleSuppressedKeyUp, true);
+            window.addEventListener(
+                "keydown",
+                this._handleKeyDownWhileSuppressing,
+                true,
+            );
+            window.addEventListener("blur", this._clearEscapeKeyUpSuppression);
+            this._isSuppressingEscapeKeyUp = true;
+        }
+    }
+
+    _clearEscapeKeyUpSuppression: () => void = () => {
+        if (this._isSuppressingEscapeKeyUp) {
+            window.removeEventListener(
+                "keyup",
+                this._handleSuppressedKeyUp,
+                true,
+            );
+            window.removeEventListener(
+                "keydown",
+                this._handleKeyDownWhileSuppressing,
+                true,
+            );
+            window.removeEventListener(
+                "blur",
+                this._clearEscapeKeyUpSuppression,
+            );
+            this._isSuppressingEscapeKeyUp = false;
+        }
+    };
+
+    _dismiss() {
+        this._removeEscapeListener();
+        this._anchorRef.current?.dismiss();
+        this.setState({
+            active: false,
+            activeBubble: false,
+        });
+    }
+
+    _handleKeyDown: (e: KeyboardEvent) => void = (e) => {
+        // We check the key as that's keyboard layout agnostic and also avoids
+        // the minefield of deprecated number type properties like keyCode.
+        if (
+            e.key === "Escape" &&
+            !this._isControlled() &&
+            this._shouldBeVisible()
+        ) {
+            // Stop the event going any further in the capture phase so
+            // keydown-based overlays (e.g. Popover / Floating useDismiss) do
+            // not also close on the same Escape press. Also suppress the paired
+            // keyup so keyup-based overlays (e.g. ModalLauncher /
+            // DrawerLauncher) do not close when the key is released.
+            e.preventDefault();
+            e.stopPropagation();
+            this._dismiss();
+            this._armEscapeKeyUpSuppression();
+        }
+    };
+
+    _handleKeyUp: (e: KeyboardEvent) => void = (e) => {
+        // Fallback for synthetic Escape keyup events dispatched without a
+        // preceding keydown.
+        if (
+            e.key === "Escape" &&
+            !this._isControlled() &&
+            this._shouldBeVisible()
+        ) {
+            e.preventDefault();
+            e.stopPropagation();
+            this._dismiss();
+        }
+    };
+
+    _handleSuppressedKeyUp: (e: KeyboardEvent) => void = (e) => {
+        if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            this._clearEscapeKeyUpSuppression();
+        }
+    };
+
+    _handleKeyDownWhileSuppressing: (e: KeyboardEvent) => void = (e) => {
+        if (e.key !== "Escape") {
+            return;
+        }
+        if (e.repeat) {
+            // Keep suppressing auto-repeated Escape keydowns from the same
+            // held keypress so keydown-based enclosing overlays stay open.
+            e.preventDefault();
+            e.stopPropagation();
+        } else {
+            // If a fresh non-repeat Escape keydown arrives before the paired
+            // keyup (e.g. synthetic keydown-only dispatch), clear the stale
+            // suppressor so it cannot swallow the subsequent Escape keyup.
+            this._clearEscapeKeyUpSuppression();
+        }
     };
 
     _updateAnchorElement(ref?: Element | null) {
@@ -272,17 +431,9 @@ export default class Tooltip extends React.Component<Props, State> {
     }
 
     _renderTooltipAnchor(uniqueId: string): React.ReactNode {
-        const {autoUpdate, children, forceAnchorFocusivity} = this.props;
-        const {active, activeBubble} = this.state;
-
+        const {children, forceAnchorFocusivity} = this.props;
         const popperHost = this._getHost();
-
-        // Only render the popper if the anchor element is available so that we
-        // can position the popper correctly. If autoUpdate is false, we don't
-        // need to wait for the anchor element to render the popper.
-        const shouldAnchorExist = autoUpdate ? this.state.anchorElement : true;
-        const shouldBeVisible =
-            popperHost && (active || activeBubble) && shouldAnchorExist;
+        const shouldBeVisible = this._shouldBeVisible();
 
         const ariaContentId = `${uniqueId}-aria-content`;
 
@@ -290,6 +441,7 @@ export default class Tooltip extends React.Component<Props, State> {
         return (
             <React.Fragment>
                 <TooltipAnchor
+                    ref={this._anchorRef}
                     forceAnchorFocusivity={forceAnchorFocusivity}
                     anchorRef={(r) => this._updateAnchorElement(r)}
                     onActiveChanged={(active) => this.setState({active})}
@@ -300,6 +452,7 @@ export default class Tooltip extends React.Component<Props, State> {
                     {children}
                 </TooltipAnchor>
                 {shouldBeVisible &&
+                    popperHost &&
                     ReactDOM.createPortal(
                         this._renderPopper(ariaContentId),
                         popperHost,
