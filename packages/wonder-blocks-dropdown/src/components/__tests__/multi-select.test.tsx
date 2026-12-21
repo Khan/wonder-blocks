@@ -2988,6 +2988,26 @@ describe("MultiSelect", () => {
         });
     });
 
+    describe("a11y > aria-multiselectable", () => {
+        it("should set aria-multiselectable='true' on the listbox when opened", async () => {
+            // Arrange
+            const {userEvent} = doRender(
+                <MultiSelect onChange={rs.fn()} aria-label="Students">
+                    <OptionItem label="item 1" value="1" />
+                    <OptionItem label="item 2" value="2" />
+                </MultiSelect>,
+            );
+
+            // Act
+            await userEvent.click(await screen.findByRole("combobox"));
+
+            // Assert
+            expect(
+                await screen.findByRole("listbox", {hidden: true}),
+            ).toHaveAttribute("aria-multiselectable", "true");
+        });
+    });
+
     describe("a11y > aria-haspopup", () => {
         it("should have aria-haspopup set on the opener", async () => {
             // Arrange

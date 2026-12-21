@@ -2101,6 +2101,30 @@ describe("SingleSelect", () => {
         });
     });
 
+    describe("a11y > aria-multiselectable", () => {
+        it("should not set aria-multiselectable on the listbox when opened", async () => {
+            // Arrange
+            const {userEvent} = doRender(
+                <SingleSelect
+                    placeholder="Choose"
+                    onChange={rs.fn()}
+                    aria-label="Students"
+                >
+                    <OptionItem label="item 1" value="1" />
+                    <OptionItem label="item 2" value="2" />
+                </SingleSelect>,
+            );
+
+            // Act
+            await userEvent.click(await screen.findByRole("combobox"));
+
+            // Assert
+            expect(
+                await screen.findByRole("listbox", {hidden: true}),
+            ).not.toHaveAttribute("aria-multiselectable");
+        });
+    });
+
     describe("a11y > aria-haspopup", () => {
         it("should have aria-haspopup set on the opener", async () => {
             // Arrange

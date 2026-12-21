@@ -1037,11 +1037,17 @@ const DropdownCore = (props: Props) => {
                             minInlineSize: minDropdownWidth,
                         },
                     ]}
-                    // Only the `listbox` role supports aria-invalid and aria-required because
-                    // the `menu` role is not a form control.
+                    // Only the `listbox` role supports aria-invalid,
+                    // aria-required, and aria-multiselectable because the
+                    // `menu` role is not a form control.
                     aria-invalid={role === "listbox" ? ariaInvalid : undefined}
                     aria-required={
                         role === "listbox" ? ariaRequired : undefined
+                    }
+                    aria-multiselectable={
+                        role === "listbox" && selectionType === "multi"
+                            ? true
+                            : undefined
                     }
                 >
                     {listRenderer}

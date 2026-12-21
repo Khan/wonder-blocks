@@ -1907,6 +1907,70 @@ describe("DropdownCore", () => {
             // Assert
             expect(onClick).toHaveBeenCalledTimes(1);
         });
+
+        it("should set aria-multiselectable='true' when role is listbox and selectionType is multi", () => {
+            // Arrange
+
+            // Act
+            render(
+                <DropdownCore
+                    items={items}
+                    role="listbox"
+                    selectionType="multi"
+                    open={true}
+                    opener={<button />}
+                    onOpenChanged={rs.fn()}
+                />,
+            );
+
+            // Assert
+            expect(screen.getByRole("listbox", {hidden: true})).toHaveAttribute(
+                "aria-multiselectable",
+                "true",
+            );
+        });
+
+        it("should not set aria-multiselectable when role is listbox and selectionType is single", () => {
+            // Arrange
+
+            // Act
+            render(
+                <DropdownCore
+                    items={items}
+                    role="listbox"
+                    selectionType="single"
+                    open={true}
+                    opener={<button />}
+                    onOpenChanged={rs.fn()}
+                />,
+            );
+
+            // Assert
+            expect(
+                screen.getByRole("listbox", {hidden: true}),
+            ).not.toHaveAttribute("aria-multiselectable");
+        });
+
+        it("should not set aria-multiselectable when role is menu even if selectionType is multi", () => {
+            // Arrange
+
+            // Act
+            render(
+                <DropdownCore
+                    items={items}
+                    role="menu"
+                    selectionType="multi"
+                    open={true}
+                    opener={<button />}
+                    onOpenChanged={rs.fn()}
+                />,
+            );
+
+            // Assert
+            expect(
+                screen.getByRole("menu", {hidden: true}),
+            ).not.toHaveAttribute("aria-multiselectable");
+        });
     });
 
     describe("VirtualizedList keyboard navigation", () => {
