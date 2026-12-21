@@ -155,6 +155,68 @@ type DefaultProps = {
 };
 
 /**
+ * Tracks whether a tooltip-dismissing Escape keydown has armed suppression for
+ * its paired keyup and any auto-repeated Escape keydowns. Kept at module scope
+ * so unmounting or reopening a Tooltip between Escape keydown and keyup still
+ * prevents the same keypress from closing an enclosing overlay.
+ */
+let isSuppressingEscapeKeyUp = false;
+let armedEscapeKeyDownEvent: KeyboardEvent | null = null;
+
+function clearEscapeKeyUpSuppression() {
+    if (isSuppressingEscapeKeyUp) {
+        window.removeEventListener("keyup", handleSuppressedEscapeKeyUp, true);
+        window.removeEventListener(
+            "keydown",
+            handleEscapeKeyDownWhileSuppressing,
+            true,
+        );
+        window.removeEventListener("blur", clearEscapeKeyUpSuppression);
+        isSuppressingEscapeKeyUp = false;
+        armedEscapeKeyDownEvent = null;
+    }
+}
+
+function handleSuppressedEscapeKeyUp(e: KeyboardEvent) {
+    if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        clearEscapeKeyUpSuppression();
+    }
+}
+
+function handleEscapeKeyDownWhileSuppressing(e: KeyboardEvent) {
+    if (e === armedEscapeKeyDownEvent || e.key !== "Escape") {
+        return;
+    }
+    if (e.repeat) {
+        // Keep suppressing auto-repeated Escape keydowns from the same
+        // held keypress so keydown-based enclosing overlays stay open.
+        e.preventDefault();
+        e.stopPropagation();
+    } else {
+        // If a fresh non-repeat Escape keydown arrives before the paired
+        // keyup (e.g. synthetic keydown-only dispatch), clear the stale
+        // suppressor so it cannot swallow the subsequent Escape keyup.
+        clearEscapeKeyUpSuppression();
+    }
+}
+
+function armEscapeKeyUpSuppression(event: KeyboardEvent) {
+    armedEscapeKeyDownEvent = event;
+    if (!isSuppressingEscapeKeyUp) {
+        window.addEventListener("keyup", handleSuppressedEscapeKeyUp, true);
+        window.addEventListener(
+            "keydown",
+            handleEscapeKeyDownWhileSuppressing,
+            true,
+        );
+        window.addEventListener("blur", clearEscapeKeyUpSuppression);
+        isSuppressingEscapeKeyUp = true;
+    }
+}
+
+/**
  * Use a tooltip to help describe an on screen object.
  *
  * Tooltips:
@@ -217,12 +279,10 @@ export default class Tooltip extends React.Component<Props, State> {
 
     componentWillUnmount() {
         this._removeEscapeListener();
-        this._clearEscapeKeyUpSuppression();
     }
 
     _anchorRef: React.RefObject<TooltipAnchor> = React.createRef();
     _isEscapeListenerAttached = false;
-    _isSuppressingEscapeKeyUp = false;
 
     _isControlled(): boolean {
         return typeof this.props.opened === "boolean";
@@ -242,12 +302,20 @@ export default class Tooltip extends React.Component<Props, State> {
         );
     }
 
+    _hasExpandedAnchorPopup(): boolean {
+        const {anchorElement} = this.state;
+        return Boolean(
+            anchorElement &&
+            (anchorElement.getAttribute("aria-expanded") === "true" ||
+                anchorElement.querySelector('[aria-expanded="true"]')),
+        );
+    }
+
     _updateEscapeListener() {
         const shouldListen = !this._isControlled() && this._shouldBeVisible();
         if (shouldListen && !this._isEscapeListenerAttached) {
-            this._clearEscapeKeyUpSuppression();
             window.addEventListener("keydown", this._handleKeyDown, true);
-            document.addEventListener("keyup", this._handleKeyUp);
+            document.addEventListener("keyup", this._handleKeyUp, true);
             this._isEscapeListenerAttached = true;
         } else if (!shouldListen && this._isEscapeListenerAttached) {
             this._removeEscapeListener();
@@ -257,54 +325,24 @@ export default class Tooltip extends React.Component<Props, State> {
     _removeEscapeListener() {
         if (this._isEscapeListenerAttached) {
             window.removeEventListener("keydown", this._handleKeyDown, true);
-            document.removeEventListener("keyup", this._handleKeyUp);
+            document.removeEventListener("keyup", this._handleKeyUp, true);
             this._isEscapeListenerAttached = false;
         }
     }
 
-    _armEscapeKeyUpSuppression() {
-        if (!this._isSuppressingEscapeKeyUp) {
-            window.addEventListener("keyup", this._handleSuppressedKeyUp, true);
-            window.addEventListener(
-                "keydown",
-                this._handleKeyDownWhileSuppressing,
-                true,
-            );
-            window.addEventListener("blur", this._clearEscapeKeyUpSuppression);
-            this._isSuppressingEscapeKeyUp = true;
-        }
-    }
-
-    _clearEscapeKeyUpSuppression: () => void = () => {
-        if (this._isSuppressingEscapeKeyUp) {
-            window.removeEventListener(
-                "keyup",
-                this._handleSuppressedKeyUp,
-                true,
-            );
-            window.removeEventListener(
-                "keydown",
-                this._handleKeyDownWhileSuppressing,
-                true,
-            );
-            window.removeEventListener(
-                "blur",
-                this._clearEscapeKeyUpSuppression,
-            );
-            this._isSuppressingEscapeKeyUp = false;
-        }
-    };
-
     _dismiss() {
         this._removeEscapeListener();
-        this._anchorRef.current?.dismiss();
         this.setState({
             active: false,
             activeBubble: false,
         });
+        this._anchorRef.current?.dismiss();
     }
 
     _handleKeyDown: (e: KeyboardEvent) => void = (e) => {
+        if (e.isComposing || (isSuppressingEscapeKeyUp && e.repeat)) {
+            return;
+        }
         // We check the key as that's keyboard layout agnostic and also avoids
         // the minefield of deprecated number type properties like keyCode.
         if (
@@ -312,6 +350,13 @@ export default class Tooltip extends React.Component<Props, State> {
             !this._isControlled() &&
             this._shouldBeVisible()
         ) {
+            if (this._hasExpandedAnchorPopup()) {
+                // When the anchor owns an expanded popup (e.g. SingleSelect,
+                // ActionMenu, DatePicker), dismiss the tooltip without
+                // stopping propagation so Escape still closes the popup.
+                this._dismiss();
+                return;
+            }
             // Stop the event going any further in the capture phase so
             // keydown-based overlays (e.g. Popover / Floating useDismiss) do
             // not also close on the same Escape press. Also suppress the paired
@@ -320,11 +365,14 @@ export default class Tooltip extends React.Component<Props, State> {
             e.preventDefault();
             e.stopPropagation();
             this._dismiss();
-            this._armEscapeKeyUpSuppression();
+            armEscapeKeyUpSuppression(e);
         }
     };
 
     _handleKeyUp: (e: KeyboardEvent) => void = (e) => {
+        if (e.isComposing) {
+            return;
+        }
         // Fallback for synthetic Escape keyup events dispatched without a
         // preceding keydown.
         if (
@@ -332,34 +380,13 @@ export default class Tooltip extends React.Component<Props, State> {
             !this._isControlled() &&
             this._shouldBeVisible()
         ) {
+            if (this._hasExpandedAnchorPopup()) {
+                this._dismiss();
+                return;
+            }
             e.preventDefault();
             e.stopPropagation();
             this._dismiss();
-        }
-    };
-
-    _handleSuppressedKeyUp: (e: KeyboardEvent) => void = (e) => {
-        if (e.key === "Escape") {
-            e.preventDefault();
-            e.stopPropagation();
-            this._clearEscapeKeyUpSuppression();
-        }
-    };
-
-    _handleKeyDownWhileSuppressing: (e: KeyboardEvent) => void = (e) => {
-        if (e.key !== "Escape") {
-            return;
-        }
-        if (e.repeat) {
-            // Keep suppressing auto-repeated Escape keydowns from the same
-            // held keypress so keydown-based enclosing overlays stay open.
-            e.preventDefault();
-            e.stopPropagation();
-        } else {
-            // If a fresh non-repeat Escape keydown arrives before the paired
-            // keyup (e.g. synthetic keydown-only dispatch), clear the stale
-            // suppressor so it cannot swallow the subsequent Escape keyup.
-            this._clearEscapeKeyUpSuppression();
         }
     };
 

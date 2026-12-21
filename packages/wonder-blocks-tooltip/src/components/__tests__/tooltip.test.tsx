@@ -1240,13 +1240,252 @@ describe("Tooltip", () => {
             // Act
             try {
                 // eslint-disable-next-line testing-library/prefer-user-event
-                fireEvent.keyUp(document, {key: "Escape"});
+                fireEvent.keyUp(node, {key: "Escape"});
             } finally {
                 window.removeEventListener("keyup", stopWindowKeyUp, true);
             }
 
             // Assert
             expect(screen.getByRole("tooltip")).toBeInTheDocument();
+        });
+
+        it("should stop a standalone synthetic Escape keyup on the anchor before ancestor onKeyUp and document bubble handlers", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            const ancestorKeyUpHandler = rs.fn();
+            const outerDocKeyUpHandler = rs.fn();
+            document.addEventListener("keyup", outerDocKeyUpHandler);
+            render(
+                <View onKeyUp={ancestorKeyUpHandler}>
+                    <Tooltip title="Title" content="Content">
+                        <View>Anchor</View>
+                    </Tooltip>
+                </View>,
+            );
+            const node = await screen.findByText("Anchor");
+            await ue.hover(node);
+            await act(() => rs.runOnlyPendingTimersAsync());
+            await screen.findByRole("tooltip");
+
+            // Act
+            try {
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyUp(node, {key: "Escape"});
+            } finally {
+                document.removeEventListener("keyup", outerDocKeyUpHandler);
+            }
+
+            // Assert
+            expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+            expect(ancestorKeyUpHandler).not.toHaveBeenCalled();
+            expect(outerDocKeyUpHandler).not.toHaveBeenCalled();
+        });
+
+        it("should dismiss and allow Escape to reach the popup handler when the anchor has aria-expanded='true'", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            const popupKeyDownHandler = rs.fn();
+            const popupKeyUpHandler = rs.fn();
+            render(
+                <View>
+                    <Tooltip title="Title" content="Content">
+                        <button
+                            type="button"
+                            aria-expanded="true"
+                            onKeyDown={popupKeyDownHandler}
+                            onKeyUp={popupKeyUpHandler}
+                        >
+                            Anchor
+                        </button>
+                    </Tooltip>
+                </View>,
+            );
+            const button = await screen.findByRole("button", {name: "Anchor"});
+            await ue.hover(button);
+            button.focus();
+            await act(() => rs.runOnlyPendingTimersAsync());
+            await screen.findByRole("tooltip");
+
+            // Act
+            await ue.keyboard("{Escape}");
+
+            // Assert
+            expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+            expect(popupKeyDownHandler).toHaveBeenCalledTimes(1);
+            expect(popupKeyUpHandler).toHaveBeenCalledTimes(1);
+        });
+
+        it("should dismiss and allow Escape to reach the popup handler when a descendant inside the anchor has aria-expanded='true'", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            const popupKeyDownHandler = rs.fn();
+            const popupKeyUpHandler = rs.fn();
+            render(
+                <View>
+                    <Tooltip title="Title" content="Content">
+                        <View>
+                            <button
+                                type="button"
+                                aria-expanded="true"
+                                onKeyDown={popupKeyDownHandler}
+                                onKeyUp={popupKeyUpHandler}
+                            >
+                                Anchor
+                            </button>
+                        </View>
+                    </Tooltip>
+                </View>,
+            );
+            const button = await screen.findByRole("button", {name: "Anchor"});
+            await ue.hover(button);
+            button.focus();
+            await act(() => rs.runOnlyPendingTimersAsync());
+            await screen.findByRole("tooltip");
+
+            // Act
+            await ue.keyboard("{Escape}");
+
+            // Assert
+            expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+            expect(popupKeyDownHandler).toHaveBeenCalledTimes(1);
+            expect(popupKeyUpHandler).toHaveBeenCalledTimes(1);
+        });
+
+        it("should still suppress auto-repeat Escape keydown and paired keyup when unmounted between Escape keydown and keyup", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            const outerKeyDownHandler = rs.fn();
+            const outerKeyUpHandler = rs.fn();
+            document.addEventListener("keydown", outerKeyDownHandler);
+            window.addEventListener("keyup", outerKeyUpHandler);
+            const {unmount} = render(
+                <View>
+                    <Tooltip title="Title" content="Content">
+                        <View>Anchor</View>
+                    </Tooltip>
+                </View>,
+            );
+            const node = await screen.findByText("Anchor");
+            await ue.hover(node);
+            await act(() => rs.runOnlyPendingTimersAsync());
+            await screen.findByRole("tooltip");
+
+            // Act
+            try {
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyDown(document, {key: "Escape", repeat: false});
+                unmount();
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyDown(document, {key: "Escape", repeat: true});
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyUp(document, {key: "Escape"});
+
+                expect(outerKeyDownHandler).not.toHaveBeenCalled();
+                expect(outerKeyUpHandler).not.toHaveBeenCalled();
+
+                // A subsequent Escape press should reach the enclosing overlay.
+                await ue.keyboard("{Escape}");
+            } finally {
+                document.removeEventListener("keydown", outerKeyDownHandler);
+                window.removeEventListener("keyup", outerKeyUpHandler);
+            }
+
+            // Assert
+            expect(outerKeyDownHandler).toHaveBeenCalledTimes(1);
+            expect(outerKeyUpHandler).toHaveBeenCalledTimes(1);
+        });
+
+        it("should still suppress auto-repeat Escape keydown and paired keyup when another tooltip opens before Escape release", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            const outerKeyDownHandler = rs.fn();
+            const outerKeyUpHandler = rs.fn();
+            document.addEventListener("keydown", outerKeyDownHandler);
+            window.addEventListener("keyup", outerKeyUpHandler);
+            render(
+                <View>
+                    <Tooltip title="Title 1" content="Content 1">
+                        <View>Anchor 1</View>
+                    </Tooltip>
+                    <Tooltip title="Title 2" content="Content 2">
+                        <View>Anchor 2</View>
+                    </Tooltip>
+                </View>,
+            );
+            const anchor1 = await screen.findByText("Anchor 1");
+            const anchor2 = await screen.findByText("Anchor 2");
+            await ue.hover(anchor1);
+            await act(() => rs.runOnlyPendingTimersAsync());
+            await screen.findByText("Content 1");
+
+            // Act: Escape down -> second tooltip opens -> repeat Escape down -> Escape up
+            try {
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyDown(document, {key: "Escape", repeat: false});
+                await ue.hover(anchor2);
+                await act(() => rs.runOnlyPendingTimersAsync());
+                await screen.findByText("Content 2");
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyDown(document, {key: "Escape", repeat: true});
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyUp(document, {key: "Escape"});
+            } finally {
+                document.removeEventListener("keydown", outerKeyDownHandler);
+                window.removeEventListener("keyup", outerKeyUpHandler);
+            }
+
+            // Assert
+            expect(outerKeyDownHandler).not.toHaveBeenCalled();
+            expect(outerKeyUpHandler).not.toHaveBeenCalled();
+            expect(screen.getByText("Content 2")).toBeInTheDocument();
+        });
+
+        it("should not dismiss on Escape during IME composition", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            const outerKeyDownHandler = rs.fn();
+            const outerKeyUpHandler = rs.fn();
+            document.addEventListener("keydown", outerKeyDownHandler);
+            window.addEventListener("keyup", outerKeyUpHandler);
+            render(
+                <View>
+                    <Tooltip title="Title" content="Content">
+                        <View>Anchor</View>
+                    </Tooltip>
+                </View>,
+            );
+            const node = await screen.findByText("Anchor");
+            await ue.hover(node);
+            await act(() => rs.runOnlyPendingTimersAsync());
+            await screen.findByRole("tooltip");
+
+            // Act
+            try {
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyDown(node, {key: "Escape", isComposing: true});
+                // eslint-disable-next-line testing-library/prefer-user-event
+                fireEvent.keyUp(node, {key: "Escape", isComposing: true});
+            } finally {
+                document.removeEventListener("keydown", outerKeyDownHandler);
+                window.removeEventListener("keyup", outerKeyUpHandler);
+            }
+
+            // Assert
+            expect(screen.getByRole("tooltip")).toBeInTheDocument();
+            expect(outerKeyDownHandler).toHaveBeenCalledTimes(1);
+            expect(outerKeyUpHandler).toHaveBeenCalledTimes(1);
         });
     });
 });
