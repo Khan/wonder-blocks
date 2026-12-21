@@ -160,9 +160,6 @@ export default class TooltipAnchor
                 this._handleMouseLeave,
             );
         }
-        if (this.state.active) {
-            document.removeEventListener("keyup", this._handleKeyUp);
-        }
     }
 
     activeStateStolen: () => void = () => {
@@ -250,11 +247,6 @@ export default class TooltipAnchor
         instant = instant || (active && TRACKER.steal(this));
 
         if (instant) {
-            if (active) {
-                document.addEventListener("keyup", this._handleKeyUp);
-            } else {
-                document.removeEventListener("keyup", this._handleKeyUp);
-            }
             this.setState({active});
             this.props.onActiveChanged(active);
             if (!this._stolenFromUs && !active) {
@@ -291,26 +283,15 @@ export default class TooltipAnchor
         this._updateActiveState(false, this._focused);
     };
 
-    _handleKeyUp: (e: KeyboardEvent) => void = (e) => {
-        // We check the key as that's keyboard layout agnostic and also avoids
-        // the minefield of deprecated number type properties like keyCode and
-        // which, with the replacement code, which uses a string instead.
-        if (e.key === "Escape" && this.state.active) {
-            // Stop the event going any further.
-            // For cancellation events, like the Escape key, we generally should
-            // air on the side of caution and only allow it to cancel one thing.
-            // So, it's polite for us to stop propagation of the event.
-            // Otherwise, we end up with UX where one Escape key press
-            // unexpectedly cancels multiple things.
-            //
-            // For example, using Escape to close a tooltip or a dropdown while
-            // displaying a modal and having the modal close as well. This would
-            // be annoyingly bad UX.
-            e.preventDefault();
-            e.stopPropagation();
-            this._updateActiveState(false, false);
-        }
-    };
+    /**
+     * Immediately dismisses the anchor's active state, clearing hover/focus
+     * tracking and any pending appearance or disappearance timer.
+     */
+    dismiss() {
+        this._hovered = false;
+        this._focused = false;
+        this._setActiveState(false, true);
+    }
 
     _renderAnchorableChildren(): React.ReactElement<any> {
         const {children} = this.props;

@@ -1,6 +1,6 @@
 import * as React from "react";
 import {View} from "@khanacademy/wonder-blocks-core";
-import {render, screen} from "@testing-library/react";
+import {act, render, screen} from "@testing-library/react";
 import {userEvent} from "@testing-library/user-event";
 
 import TooltipAnchor from "../tooltip-anchor";
@@ -810,158 +810,19 @@ describe("TooltipAnchor", () => {
         });
     });
 
-    // TODO(FEI-5533): Key press events aren't working correctly with
-    // user-event v14. We need to investigate and fix this.
-    describe.skip("dismiss behavior", () => {
-        test("subscribes to keydown event on active", async () => {
+    describe("dismiss", () => {
+        it("should immediately deactivate an active anchor", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: rs.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const spy = rs.spyOn(document, "addEventListener");
-            render(
-                <TooltipAnchor
-                    anchorRef={rs.fn()}
-                    onActiveChanged={() => {}}
-                    aria-describedby="tooltip-description"
-                >
-                    Anchor Text
-                </TooltipAnchor>,
-            );
-
-            // Act
-            await ue.hover(await screen.findByText("Anchor Text"));
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipAppearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
-
-            // Assert
-            expect(spy).toHaveBeenCalledTimes(1);
-            expect(spy).toHaveBeenLastCalledWith("keyup", expect.any(Function));
-        });
-
-        test("does not subscribe to keydown event if already active", async () => {
-            // Arrange
-            const ue = userEvent.setup({
-                advanceTimers: rs.advanceTimersByTime,
-            });
-            const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const spy = rs.spyOn(document, "addEventListener");
-            render(
-                <TooltipAnchor
-                    anchorRef={rs.fn()}
-                    onActiveChanged={() => {}}
-                    aria-describedby="tooltip-description"
-                >
-                    Anchor Text
-                </TooltipAnchor>,
-            );
-
-            // Focus the anchor
-            await ue.tab();
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipAppearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
-            expect(spy).toHaveBeenCalledTimes(1);
-            expect(spy).toHaveBeenLastCalledWith("keyup", expect.any(Function));
-            spy.mockClear();
-
-            // Act
-            await ue.hover(await screen.findByText("Anchor Text"));
-
-            // Assert
-            expect(spy).not.toHaveBeenCalled();
-        });
-
-        test("unsubscribes from keydown event on inactive", async () => {
-            // Arrange
-            const ue = userEvent.setup({
-                advanceTimers: rs.advanceTimersByTime,
-            });
-            const timeoutSpy = rs.spyOn(global, "setTimeout");
-            const spy = rs.spyOn(document, "removeEventListener");
-            render(
-                <TooltipAnchor
-                    anchorRef={rs.fn()}
-                    onActiveChanged={() => {}}
-                    aria-describedby="tooltip-description"
-                >
-                    Anchor Text
-                </TooltipAnchor>,
-            );
-
-            // Focus the anchor
-            await ue.tab();
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipAppearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
-
-            // Act
-            // Blur the anchor
-            await ue.tab();
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipDisappearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
-
-            // Assert
-            expect(spy).toHaveBeenCalledTimes(1);
-            expect(spy).toHaveBeenLastCalledWith("keyup", expect.any(Function));
-        });
-
-        test("unsubscribes from keydown event on unmount", async () => {
-            // Arrange
-            const ue = userEvent.setup({
-                advanceTimers: rs.advanceTimersByTime,
-            });
-            const timeoutSpy = rs.spyOn(global, "setTimeout");
-
-            const spy = rs.spyOn(document, "removeEventListener");
-            const {unmount} = render(
-                <TooltipAnchor
-                    anchorRef={rs.fn()}
-                    onActiveChanged={() => {}}
-                    aria-describedby="tooltip-description"
-                >
-                    Anchor Text
-                </TooltipAnchor>,
-            );
-
-            // Focus the anchor
-            await ue.tab();
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipAppearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
-
-            // Act
-            unmount();
-
-            // Assert
-            expect(spy).toHaveBeenCalledTimes(1);
-            expect(spy).toHaveBeenLastCalledWith("keyup", expect.any(Function));
-        });
-
-        test("when active, escape dismisses tooltip", async () => {
-            // Arrange
-            const ue = userEvent.setup({
-                advanceTimers: rs.advanceTimersByTime,
-            });
-            const timeoutSpy = rs.spyOn(global, "setTimeout");
+            const anchorRef = React.createRef<TooltipAnchor>();
             let activeState = false;
             render(
                 <TooltipAnchor
+                    ref={anchorRef}
                     anchorRef={rs.fn()}
-                    onActiveChanged={(active: any) => {
+                    onActiveChanged={(active: boolean) => {
                         activeState = active;
                     }}
                     aria-describedby="tooltip-description"
@@ -969,66 +830,79 @@ describe("TooltipAnchor", () => {
                     Anchor Text
                 </TooltipAnchor>,
             );
-
-            // Focus the anchor
-            await ue.tab();
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipAppearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
+            await ue.hover(await screen.findByText("Anchor Text"));
+            await act(() => rs.runOnlyPendingTimersAsync());
 
             // Act
-            await ue.keyboard("{esc}");
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipDisappearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
+            act(() => {
+                anchorRef.current?.dismiss();
+            });
 
             // Assert
             expect(activeState).toBe(false);
         });
 
-        test("when active, escape stops event propagation", async () => {
+        it("should give up active tracker state when dismissing an active anchor", async () => {
             // Arrange
             const ue = userEvent.setup({
-                advanceTimers: rs.advanceTimersByTime,
+                advanceTimers: rs.advanceTimersByTimeAsync,
             });
-            const timeoutSpy = rs.spyOn(global, "setTimeout");
+            const {default: ActiveTracker} =
+                await import("../../util/active-tracker");
+            // @ts-expect-error [FEI-5019] - TS2339 - Property 'mock' does not exist on type 'typeof ActiveTracker'.
+            const mockTracker = ActiveTracker.mock.instances[0];
+            const anchorRef = React.createRef<TooltipAnchor>();
             render(
                 <TooltipAnchor
+                    ref={anchorRef}
                     anchorRef={rs.fn()}
-                    onActiveChanged={() => {}}
+                    onActiveChanged={rs.fn()}
                     aria-describedby="tooltip-description"
                 >
                     Anchor Text
                 </TooltipAnchor>,
             );
-
-            // Focus the anchor
-            await ue.tab();
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipAppearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
-            const event: KeyboardEvent = document.createEvent("Event") as any;
-            const spyOnStopPropagation = rs.spyOn(event, "stopPropagation");
-            // @ts-expect-error [FEI-5019] - TS2540 - Cannot assign to 'key' because it is a read-only property.
-            event.key = "Escape";
-            event.initEvent("keyup", true, true);
+            await ue.hover(await screen.findByText("Anchor Text"));
+            await act(() => rs.runOnlyPendingTimersAsync());
 
             // Act
-            document.dispatchEvent(event);
-            expect(timeoutSpy).toHaveBeenCalledWith(
-                expect.any(Function),
-                TooltipDisappearanceDelay,
-            );
-            rs.runOnlyPendingTimers();
+            act(() => {
+                anchorRef.current?.dismiss();
+            });
 
             // Assert
-            expect(spyOnStopPropagation).toHaveBeenCalled();
+            expect(mockTracker.giveup).toHaveBeenCalledTimes(1);
+        });
+
+        it("should cancel a pending appearance timer on dismiss", async () => {
+            // Arrange
+            const ue = userEvent.setup({
+                advanceTimers: rs.advanceTimersByTimeAsync,
+            });
+            const anchorRef = React.createRef<TooltipAnchor>();
+            let activeState = false;
+            render(
+                <TooltipAnchor
+                    ref={anchorRef}
+                    anchorRef={rs.fn()}
+                    onActiveChanged={(active: boolean) => {
+                        activeState = active;
+                    }}
+                    aria-describedby="tooltip-description"
+                >
+                    Anchor Text
+                </TooltipAnchor>,
+            );
+            await ue.hover(await screen.findByText("Anchor Text"));
+
+            // Act
+            act(() => {
+                anchorRef.current?.dismiss();
+            });
+            await act(() => rs.runOnlyPendingTimersAsync());
+
+            // Assert
+            expect(activeState).toBe(false);
         });
     });
 });
