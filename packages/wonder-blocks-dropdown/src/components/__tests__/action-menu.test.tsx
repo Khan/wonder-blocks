@@ -1346,6 +1346,30 @@ describe("ActionMenu", () => {
         });
     });
 
+    describe("a11y > aria-multiselectable", () => {
+        it("should not set aria-multiselectable on the menu when opened", async () => {
+            // Arrange
+            render(
+                <ActionMenu
+                    menuText="Action menu!"
+                    onChange={onChange}
+                    selectedValues={[]}
+                >
+                    <ActionItem label="Action" onClick={onClick} />
+                    <OptionItem label="Toggle" value="toggle" />
+                </ActionMenu>,
+            );
+
+            // Act
+            await userEvent.click(await screen.findByRole("button"));
+
+            // Assert
+            expect(
+                await screen.findByRole("menu", {hidden: true}),
+            ).not.toHaveAttribute("aria-multiselectable");
+        });
+    });
+
     describe("a11y > aria-label", () => {
         it("should set aria-label to the button when provided", () => {
             // Arrange
